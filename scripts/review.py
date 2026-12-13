@@ -20,7 +20,7 @@ import sys
 
 import lib
 
-REPO = "https://github.com/pugarte7/spanish-top-tech-companies"
+REPO = "https://github.com/Sathapana/french-top-tech-companies"
 FULL_LIST = f"{REPO}/blob/main/data/review.md"
 
 

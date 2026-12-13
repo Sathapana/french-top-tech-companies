@@ -14,11 +14,11 @@ BRANCH=main
 before=""
 
 main() {
-  local logs="$HOME/Library/Logs/spanish-top-tech-companies"
+  local logs="$HOME/Library/Logs/french-top-tech-companies"
   mkdir -p "$logs"
   exec >>"$logs/weekly.log" 2>&1
   echo "=== $(date '+%F %T')"
-  trap 'osascript -e "display notification \"See ~/Library/Logs/spanish-top-tech-companies/weekly.log\" with title \"Salary refresh failed\""' ERR
+  trap 'osascript -e "display notification \"See ~/Library/Logs/french-top-tech-companies/weekly.log\" with title \"Salary refresh failed\""' ERR
   trap 'rm -f "$before"' EXIT
 
   # Right after waking from sleep the network can take a while to come back,
@@ -29,7 +29,7 @@ main() {
     sleep 30
   done
 
-  cd "$HOME/.local/share/spanish-top-tech-companies"
+  cd "$HOME/.local/share/french-top-tech-companies"
   git fetch -q origin "$BRANCH"
   # -B also moves a clone left on another branch.
   git checkout -q -f -B "$BRANCH" "origin/$BRANCH"

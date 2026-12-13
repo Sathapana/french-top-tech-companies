@@ -8,7 +8,7 @@
 // no cookie, no IP. The legal page says so.
 import { after, capture, event, origin } from "./_track.js";
 
-const REPO = "https://github.com/pugarte7/spanish-top-tech-companies";
+const REPO = "https://github.com/Sathapana/french-top-tech-companies";
 // mcp-search and mcp-sent were the notes on find_jobs and report_application
 // (2026-11-14 to 2026-11-18); mcp-weekly was application_guide's weekly ask (to 2026-11-27).
 const VIA = ["mcp-search", "mcp-sent", "mcp-weekly"];

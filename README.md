@@ -4,9 +4,9 @@
 
 <p align="center">Haz que tu agente aplique por ti. Gratis.</p>
 
-<p align="center"><a href="https://spanishtoptechcompanies.com/es/">spanishtoptechcompanies.com</a> · <b>🇪🇸</b> / <a href="./README.en.md">🇬🇧</a></p>
+<p align="center"><a href="https://french-top-tech-companies.vercel.app/es/">french-top-tech-companies.vercel.app</a> · <b>🇪🇸</b> / <a href="./README.en.md">🇬🇧</a></p>
 
-<p align="center"><a href="https://github.com/pugarte7/spanish-top-tech-companies/stargazers"><img alt="Estrellas en GitHub" src="https://img.shields.io/github/stars/pugarte7/spanish-top-tech-companies?style=flat&logo=github&label=stars&color=0000f2"></a> <a href="https://github.com/pugarte7/spanish-top-tech-companies/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/pugarte7/spanish-top-tech-companies/actions/workflows/ci.yml/badge.svg?branch=main"></a> <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/license-MIT-0000f2?style=flat"></a> <a href="https://github.com/pugarte7/spanish-top-tech-companies/commits/main"><img alt="Último cambio" src="https://img.shields.io/github/last-commit/pugarte7/spanish-top-tech-companies?style=flat&color=0000f2"></a> <a href="https://glama.ai/mcp/servers/pugarte7/spanish-top-tech-companies"><img alt="Nota del servidor MCP en Glama" src="https://glama.ai/mcp/servers/pugarte7/spanish-top-tech-companies/badges/score.svg"></a></p>
+<p align="center"><a href="https://github.com/Sathapana/french-top-tech-companies/stargazers"><img alt="Estrellas en GitHub" src="https://img.shields.io/github/stars/Sathapana/french-top-tech-companies?style=flat&logo=github&label=stars&color=0000f2"></a> <a href="https://github.com/Sathapana/french-top-tech-companies/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/Sathapana/french-top-tech-companies/actions/workflows/ci.yml/badge.svg?branch=main"></a> <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/license-MIT-0000f2?style=flat"></a> <a href="https://github.com/Sathapana/french-top-tech-companies/commits/main"><img alt="Último cambio" src="https://img.shields.io/github/last-commit/Sathapana/french-top-tech-companies?style=flat&color=0000f2"></a> <a href="https://glama.ai/mcp/servers/Sathapana/french-top-tech-companies"><img alt="Nota del servidor MCP en Glama" src="https://glama.ai/mcp/servers/Sathapana/french-top-tech-companies/badges/score.svg"></a></p>
 
 <h3 align="center">⭐ ¿Te sirve? Dale una estrella: botón <b>Star</b>, arriba a la derecha de esta página</h3>
 
@@ -17,7 +17,7 @@
 Pega este enlace en el chat de tu agente y él se conecta solo.
 
 ```text
-https://spanishtoptechcompanies.com/mcp
+https://french-top-tech-companies.vercel.app/mcp
 ```
 
 Sin registro, sin claves y sin instalar nada. Funciona con cualquier agente que admita MCP: Claude Code, Codex, Cursor, Hermes, Grok, Instinct y los demás.
@@ -101,7 +101,7 @@ Súbelo a [Levels.fyi](https://www.levels.fyi/salaries/add). Es anónimo y cuent
 <details>
 <summary>Herramientas del MCP</summary>
 
-El servidor se llama `tech-pay-spain`. Tu agente elige la herramienta, no tienes que nombrarla.
+El servidor se llama `tech-pay-france`. Tu agente elige la herramienta, no tienes que nombrarla.
 
 - `find_jobs` busca entre las ofertas abiertas del día por texto, rol, región, modalidad, nivel, años de experiencia, empresa y sueldo mínimo. Por defecto exige que la oferta publique un mínimo bruto anual en euros que alcance el umbral. Con `salary_mode: "compatible"` también admite rangos cuyo máximo lo alcance y, si falta la cifra, la mediana de la empresa para el rol. Si nada encaja, dice qué filtro sobra y propone las más cercanas.
   Para exigir dos tecnologías usa `must_have: ["python", "django"]`. Puedes priorizar otras con `nice_to_have`, excluir empresas o palabras, y filtrar por idioma, antigüedad de la oferta, contrato, jornada, visado y días de oficina. Usa `compact: true` o `fields` y pasa `next_cursor` como `cursor` con los mismos filtros.
@@ -127,10 +127,10 @@ El servidor se llama `tech-pay-spain`. Tu agente elige la herramienta, no tienes
 <details>
 <summary>Servidor, datos y código</summary>
 
-- Streamable HTTP en `https://spanishtoptechcompanies.com/mcp`, sin autenticación y con CORS abierto.
+- Streamable HTTP en `https://french-top-tech-companies.vercel.app/mcp`, sin autenticación y con CORS abierto.
 - El mismo servidor por stdio, con Node 22 o posterior y sin dependencias: `node scripts/mcp-stdio.mjs`.
-- Los datos en [data.json](https://spanishtoptechcompanies.com/api/v1/data.json), las ofertas en [jobs.json](https://spanishtoptechcompanies.com/api/v1/jobs.json) y un resumen en [llms.txt](https://spanishtoptechcompanies.com/llms.txt).
-- Una [skill para agentes](skills/tech-pay-spain/SKILL.md) con cómo leer las cifras.
+- Los datos en [data.json](https://french-top-tech-companies.vercel.app/api/v1/data.json), las ofertas en [jobs.json](https://french-top-tech-companies.vercel.app/api/v1/jobs.json) y un resumen en [llms.txt](https://french-top-tech-companies.vercel.app/llms.txt).
+- Una [skill para agentes](skills/tech-pay-france/SKILL.md) con cómo leer las cifras.
 
 </details>
 
@@ -149,4 +149,4 @@ El código es [MIT](LICENSE) y los datos de `data/` [CC BY-SA 4.0](LICENSE-DATA)
 
 > Data source: Levels.fyi (https://www.levels.fyi)
 
-Proyecto independiente, sin relación con Levels.fyi ni con ninguna de las empresas. Las cifras resumen salarios que otras personas han reportado. Pueden estar incompletas, desactualizadas o mal, y no son ofertas ni asesoramiento financiero o legal. Si quieres que se quite o corrija algo, sobre una empresa o sobre ti, abre un [issue](../../issues/new/choose) o escribe a ugartep117@gmail.com. Quién está detrás y qué datos se tratan: [aviso legal y privacidad](https://spanishtoptechcompanies.com/es/legal/).
+Proyecto independiente, sin relación con Levels.fyi ni con ninguna de las empresas. Las cifras resumen salarios que otras personas han reportado. Pueden estar incompletas, desactualizadas o mal, y no son ofertas ni asesoramiento financiero o legal. Si quieres que se quite o corrija algo, sobre una empresa o sobre ti, abre un [issue](../../issues/new/choose) o escribe a ugartep117@gmail.com. Quién está detrás y qué datos se tratan: [aviso legal y privacidad](https://french-top-tech-companies.vercel.app/es/legal/).

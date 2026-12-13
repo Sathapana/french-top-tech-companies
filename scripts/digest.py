@@ -17,7 +17,7 @@ import sys
 import lib
 
 # The README no longer lists companies, so the post sends readers to the site.
-SITE = "https://spanishtoptechcompanies.com"
+SITE = "https://french-top-tech-companies.vercel.app"
 POST_LIMIT = 280
 LINK_LENGTH = 23  # X counts every link as 23 characters
 MAIN, BEHIND = "60k+", "need to improve"

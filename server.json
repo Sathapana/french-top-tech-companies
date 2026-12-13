@@ -1,20 +1,20 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.pugarte7/spanish-top-tech-companies",
-  "title": "Spanish Top Tech Companies",
-  "description": "Find tech jobs in Spain or remote, see the salary each company pays, and apply with your agent.",
-  "version": "3.6.0",
-  "websiteUrl": "https://spanishtoptechcompanies.com/en/",
+  "name": "io.github.Sathapana/french-top-tech-companies",
+  "title": "French Top Tech Companies",
+  "description": "Find tech and data jobs in Paris, France or remote Europe, and apply with your agent.",
+  "version": "4.0.0",
+  "websiteUrl": "https://french-top-tech-companies.vercel.app/en/",
   "icons": [
     {
-      "src": "https://spanishtoptechcompanies.com/favicon.svg",
+      "src": "https://french-top-tech-companies.vercel.app/favicon.svg",
       "mimeType": "image/svg+xml",
       "sizes": [
         "any"
       ]
     },
     {
-      "src": "https://spanishtoptechcompanies.com/apple-touch-icon.png",
+      "src": "https://french-top-tech-companies.vercel.app/apple-touch-icon.png",
       "mimeType": "image/png",
       "sizes": [
         "180x180"
@@ -22,13 +22,13 @@
     }
   ],
   "repository": {
-    "url": "https://github.com/pugarte7/spanish-top-tech-companies",
+    "url": "https://github.com/Sathapana/french-top-tech-companies",
     "source": "github"
   },
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://spanishtoptechcompanies.com/mcp"
+      "url": "https://french-top-tech-companies.vercel.app/mcp"
     }
   ]
 }

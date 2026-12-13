@@ -93,7 +93,7 @@ MAX_OFFSET = 990
 # than a file, so no backup, sync folder or tool reading ~/.config picks up a
 # live login in plaintext. The pool's region and the site's web client are
 # the `iss` and `aud` of Levels.fyi's id tokens.
-KEYCHAIN_SERVICE = "spanish-top-tech-companies"
+KEYCHAIN_SERVICE = "french-top-tech-companies"
 KEYCHAIN_ACCOUNT = "levels-refresh-token"
 COGNITO = "https://cognito-idp.us-west-2.amazonaws.com/"
 COGNITO_CLIENT = "76of0ich18hd8uehju7fniv2u1"

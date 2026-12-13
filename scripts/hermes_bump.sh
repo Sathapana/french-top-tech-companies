@@ -20,9 +20,9 @@ set -euo pipefail
 upstream="NousResearch/hermes-agent"
 owner="${GITHUB_REPOSITORY_OWNER:?}"
 fork="$owner/hermes-agent"
-entry="plugin-catalog/spanish-top-tech-companies.yaml"
+entry="plugin-catalog/french-top-tech-companies.yaml"
 words="scripts/hermes_entry.yaml"
-branch="bump-spanish-top-tech-companies"
+branch="bump-french-top-tech-companies"
 new="${GITHUB_SHA:?}"
 
 gh api "repos/$upstream/contents/$entry" --jq .content | base64 -d > entry.yaml
@@ -69,7 +69,7 @@ print(" and ".join(filter(None, [", ".join(f"`{k}`" for k in changed[:-1]), *(f"
 PY
 )"
 fi
-title="chore(plugin-catalog): bump spanish-top-tech-companies to $version"
+title="chore(plugin-catalog): bump french-top-tech-companies to $version"
 body="Moves the pin from \`$old\` to \`$new\`; the card image and \`docs_url\` follow it. I own the plugin repo.
 
 Changed under \`hermes-plugin/\` in that range:

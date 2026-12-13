@@ -7,7 +7,7 @@
 #     scripts/openai_zip.sh [out.zip]
 set -eu
 cd "$(dirname "$0")/../hermes-plugin"
-out="${1:-${TMPDIR:-/tmp}/spanish-top-tech-companies-plugin.zip}"
+out="${1:-${TMPDIR:-/tmp}/french-top-tech-companies-plugin.zip}"
 rm -f "$out"
 zip -qr "$out" plugin.json mcp.json skills assets/logo.png
 echo "$out"

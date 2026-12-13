@@ -32,7 +32,7 @@ const SUPPORTED = [MODERN, ...LEGACY];
 const META = "io.modelcontextprotocol/";
 // How long a client may cache the tool list: tools change with a deploy, data weekly.
 const TTL_MS = 3_600_000;
-const SERVER = { name: "tech-pay-spain", title: "Spanish Top Tech Companies", version: "3.6.0" };
+const SERVER = { name: "tech-pay-france", title: "French Top Tech Companies", version: "4.0.0" };
 // What every agent is told is data.instructions, written by scripts/site.py
 // (mcp_instructions) beside llms.txt: the server holds no text of its own.
 
@@ -1519,7 +1519,7 @@ export async function findJobs(data, input = {}, env = {}, profile = false) {
 const LIVE_PER_REQUEST = 5;
 const DESCRIPTION_CHARS = 6000;
 // What the form readers (api/_forms.js) send the boards as their User-Agent.
-const BOARD_AGENT = `${SERVER.name}/${SERVER.version} (+https://spanishtoptechcompanies.com/mcp)`;
+const BOARD_AGENT = `${SERVER.name}/${SERVER.version} (+https://french-top-tech-companies.vercel.app/mcp)`;
 
 function untrusted(text) {
   if (!text) return null;

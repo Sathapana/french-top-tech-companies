@@ -71,7 +71,7 @@ const ELSEWHERE_TITLE = /\b(?:north america|americas|latam|apac|asia|us|usa|unit
 const WORKPLACES = new Set(["remote", "hybrid", "onsite"]);
 const PERIODS = new Set(["year", "month", "hour"]);
 
-const SITE = (process.env.SITE_URL || "https://spanishtoptechcompanies.com").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://french-top-tech-companies.vercel.app").replace(/\/$/, "");
 const DEFAULTS = {
   boards: "_site/api/v1/boards-list.json",
   data: "_site/api/v1/data.json",

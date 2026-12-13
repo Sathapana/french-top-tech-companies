@@ -5,7 +5,7 @@ name: registry
 # PulseMCP read. Runs when server.json changes on main: the registry takes each
 # version once, so a new listing needs a new version there (tests/mcp.test.mjs
 # keeps it equal to the server's own). Signs in with the workflow's OIDC token,
-# which owns io.github.pugarte7/*: no secret.
+# which owns io.github.Sathapana/*: no secret.
 
 on:
   push:

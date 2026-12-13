@@ -16,7 +16,7 @@ import { respond } from "../api/mcp.js";
 
 const BUILT = new URL("../_site/api/v1/data.json", import.meta.url);
 const source = process.argv[2] ?? process.env.TECH_PAY_DATA
-  ?? (existsSync(BUILT) ? BUILT : "https://spanishtoptechcompanies.com/api/v1/data.json");
+  ?? (existsSync(BUILT) ? BUILT : "https://french-top-tech-companies.vercel.app/api/v1/data.json");
 const jobsSource = process.argv[3] ?? process.env.TECH_PAY_JOBS
   ?? String(source).replace(/data\.json$/, "jobs.json");
 const companiesSource = process.argv[4] ?? process.env.TECH_PAY_COMPANIES

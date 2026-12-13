@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "tech-pay-spain": {
+    "tech-pay-france": {
       "type": "streamable-http",
-      "url": "https://spanishtoptechcompanies.com/mcp"
+      "url": "https://french-top-tech-companies.vercel.app/mcp"
     }
   }
 }

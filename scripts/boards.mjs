@@ -44,7 +44,7 @@ process.env.ATS_MIN_INTERVAL_MS ??= "700";
 process.env.ATS_WORKDAY_MAX_POSTINGS ??= "60";
 process.env.ATS_LOG_LEVEL ??= "error";
 process.env.ATS_USER_AGENT ??=
-  "spanishtoptechcompanies-boards/1 (+https://spanishtoptechcompanies.com; finds the job boards of listed companies)";
+  "spanishtoptechcompanies-boards/1 (+https://french-top-tech-companies.vercel.app; finds the job boards of listed companies)";
 if (Number(process.env.ATS_MIN_INTERVAL_MS) < 500) process.env.ATS_MIN_INTERVAL_MS = "500";
 
 const { fetchText } = await import("../lib/ats/sources/http.js");

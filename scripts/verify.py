@@ -39,10 +39,10 @@ import urllib.parse
 import lib
 import review
 
-PRIVATE_REPO = "pugarte7/spanish-top-tech-companies-data"
+PRIVATE_REPO = "Sathapana/french-top-tech-companies-data"
 INSTINCT = lib.ROOT / "instinct" / "verify"
 SCHEMA = INSTINCT / "schema.json"
-BRIEF = "https://github.com/pugarte7/spanish-top-tech-companies/blob/main/instinct/verify/brief.md"
+BRIEF = "https://github.com/Sathapana/french-top-tech-companies/blob/main/instinct/verify/brief.md"
 NONE = lib.ROOT / "data" / "verify.json"
 LABEL = "verify"
 LABELS = {LABEL: "5319e7", "needs-human": "d93f0b"}
@@ -57,7 +57,7 @@ RECHECK_DAYS = 180
 # too, so this script's own comments carry MARK to tell them apart. Issues
 # already open carry this text: under another, their answers would be read
 # again.
-ANSWERER = "pugarte7"
+ANSWERER = "Sathapana"
 MARK = "<!-- enrich.py -->"
 NEEDS_HUMAN = re.compile(r"^\s*NEEDS_HUMAN\b", re.M)
 # Hosts that are someone else's page about the company, not its own site.

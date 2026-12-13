@@ -7,7 +7,7 @@ name: refresh
 #
 # The private files (companies.csv, global.json, feed.json, usage.csv)
 # come encrypted from the private repo
-# pugarte7/spanish-top-tech-companies-data (scripts/private_data.sh) and go
+# Sathapana/french-top-tech-companies-data (scripts/private_data.sh) and go
 # back there before anything public moves. fetch_spain.py reads only what was
 # submitted since each role's cursor in feed.json, a quarter of the roles
 # whole every week.

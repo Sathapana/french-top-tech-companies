@@ -17,16 +17,16 @@ and write on the private repo only.
 1. It lists the unverified companies of the CSV, those with most salaries
    first, without the ones the agent could not find in the last 180 days.
 2. It opens issues of up to 50 companies, labelled `verify`, in the private
-   repo `pugarte7/spanish-top-tech-companies-data`, leaving out those already
+   repo `Sathapana/french-top-tech-companies-data`, leaving out those already
    asked. The agent sees only that repo's newest 100 issues, so no more than
    80 are ever open there. The body holds the input block of `verify/brief.md`.
-3. The agent answers with one comment, as `pugarte7`, holding one JSON block
+3. The agent answers with one comment, as `Sathapana`, holding one JSON block
    that follows `verify/schema.json`, or a line starting `NEEDS_HUMAN` and
    why. It cannot label issues, so it does not.
 4. The next run reads every open `verify` issue. Only the newest answer by
-   `pugarte7` counts: other accounts are ignored, and so are its comments
+   `Sathapana` counts: other accounts are ignored, and so are its comments
    without a JSON block. No answer yet: the issue is left as it is. The run's
-   own comments are `pugarte7`'s too (the token's owner) and carry
+   own comments are `Sathapana`'s too (the token's owner) and carry
    `verify.MARK`; an answer older than one of them was already handled.
 5. What passes is typed into the CSV, in its empty fields only, and pushed
    (`scripts/private_data.sh push`); a company not found is dated in
@@ -36,7 +36,7 @@ and write on the private repo only.
 
 ## What we check, without trusting the agent
 
-- The comment is `pugarte7`'s, parses and follows the schema; otherwise
+- The comment is `Sathapana`'s, parses and follows the schema; otherwise
   `needs-human` and nothing is written.
 - The answer is about a company the issue asked about.
 - A website or a LinkedIn page comes with its evidence, and nothing found

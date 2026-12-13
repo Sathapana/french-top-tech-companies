@@ -4,8 +4,8 @@
 # environment as the scheduled run.
 set -eu
 
-job="gui/$(id -u)/com.pugarte7.spanish-top-tech-companies.weekly"
-log="$HOME/Library/Logs/spanish-top-tech-companies/weekly.log"
+job="gui/$(id -u)/com.sathapana.french-top-tech-companies.weekly"
+log="$HOME/Library/Logs/french-top-tech-companies/weekly.log"
 
 running() { launchctl print "$job" | grep -q 'state = running'; }
 last_exit() { launchctl print "$job" | sed -n 's/.*last exit code = //p'; }

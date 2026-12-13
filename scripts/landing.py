@@ -17,8 +17,8 @@ from __future__ import annotations
 import html
 import re
 
-REPO = "https://github.com/pugarte7/spanish-top-tech-companies"
-MCP = "spanishtoptechcompanies.com/mcp"
+REPO = "https://github.com/Sathapana/french-top-tech-companies"
+MCP = "french-top-tech-companies.vercel.app/mcp"
 
 # (name, logo in web/agents/), in the order the maintainer ranks them at applying.
 AGENTS = [("Instinct", "instinct.jpg"), ("Claude Code", "claude-code.png"), ("Codex", "codex.png"),
@@ -48,9 +48,9 @@ MOON_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 # headline a link preview shows.
 TEXT = {
     "es": {
-        "name": "Spanish Top Tech Companies",
-        "title": "Aplica a miles de trabajos en tech con tu agente · Spanish Top Tech Companies",
-        "search": "Trabajo tech en España y en remoto: tu agente de IA aplica por ti · Spanish Top Tech Companies",
+        "name": "French Top Tech Companies",
+        "title": "Aplica a miles de trabajos en tech con tu agente · French Top Tech Companies",
+        "search": "Trabajo tech en España y en remoto: tu agente de IA aplica por ti · French Top Tech Companies",
         "description": ("Servidor MCP gratuito para Claude Code, Codex o Cursor: tu agente busca trabajo tech en "
                         "España o en remoto, te dice lo que paga cada empresa y aplica con tu sí."),
         "h1": "Aplica a **miles de trabajos** en tech con tu agente",
@@ -88,9 +88,9 @@ TEXT = {
         "readme": "GitHub", "legal": "Aviso legal y privacidad",
     },
     "en": {
-        "name": "Spanish Top Tech Companies",
-        "title": "Apply to thousands of tech jobs with your agent · Spanish Top Tech Companies",
-        "search": "Tech jobs in Spain and remote: your AI agent applies for you · Spanish Top Tech Companies",
+        "name": "French Top Tech Companies",
+        "title": "Apply to thousands of tech jobs with your agent · French Top Tech Companies",
+        "search": "Tech jobs in Spain and remote: your AI agent applies for you · French Top Tech Companies",
         "description": ("A free MCP server for Claude Code, Codex or Cursor: your agent finds tech jobs in Spain "
                         "or remote, tells you what each company pays and applies with your yes."),
         "h1": "Apply to **thousands of tech jobs** with your agent",

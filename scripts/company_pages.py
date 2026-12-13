@@ -31,7 +31,7 @@ SHARED_HOSTS = {"sfclassic"}
 # {name} is the company and {n} its postings. **Two asterisks** put words in the blue.
 TEXT = {
     "es": {
-        "title": "Trabajar en {name}: ofertas de empleo abiertas hoy · Spanish Top Tech Companies",
+        "title": "Trabajar en {name}: ofertas de empleo abiertas hoy · French Top Tech Companies",
         "description": ("{name} tiene {n} ofertas abiertas en España o en remoto. Tu agente te las enseña y aplica "
                         "por ti con tu sí. Gratis, sin registro."),
         "h1": "Ofertas de trabajo en **{name}**",
@@ -42,7 +42,7 @@ TEXT = {
         "other": "Otros roles",
     },
     "en": {
-        "title": "Jobs at {name} in Spain: openings today · Spanish Top Tech Companies",
+        "title": "Jobs at {name} in Spain: openings today · French Top Tech Companies",
         "description": ("{name} has {n} open postings in Spain or remote. Your agent shows them to you and applies "
                         "with your yes. Free, no sign-up."),
         "h1": "Jobs at **{name}** in Spain",

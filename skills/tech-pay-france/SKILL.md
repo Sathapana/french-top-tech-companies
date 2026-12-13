@@ -1,17 +1,17 @@
 ---
-name: tech-pay-spain
+name: tech-pay-france
 description: Answer what jobs pay in Spain (salario, sueldo, cuánto se cobra) by role, region, years of experience or company, from medians of real Spanish salaries. Use for salary questions, offer checks, negotiation prep, finding open positions and applying to jobs in Spain.
 version: 1.13.0
-author: pugarte7
+author: Sathapana
 license: CC-BY-SA-4.0
 metadata:
-  source: https://github.com/pugarte7/spanish-top-tech-companies
+  source: https://github.com/Sathapana/french-top-tech-companies
   hermes:
     tags: [salaries, jobs, job-search, spain, careers]
     category: research
 ---
 
-# Spanish Top Tech Companies
+# French Top Tech Companies
 
 Medians of yearly gross salaries in euros of people working in Spain, from
 Levels.fyi submissions. Every figure across companies, the middle half
@@ -21,8 +21,8 @@ comes from. Euro figures are rounded to the nearest 1,000.
 
 ## Getting the numbers
 
-The `tech-pay-spain` MCP server is always on at
-`https://spanishtoptechcompanies.com/mcp` (Streamable HTTP, no sign-in, open
+The `tech-pay-france` MCP server is always on at
+`https://french-top-tech-companies.vercel.app/mcp` (Streamable HTTP, no sign-in, open
 CORS). Connect to it once:
 
 - Hermes: add it to `~/.hermes/config.yaml` and start a new session; its
@@ -30,11 +30,11 @@ CORS). Connect to it once:
 
   ```yaml
   mcp_servers:
-    tech-pay-spain:
-      url: https://spanishtoptechcompanies.com/mcp
+    tech-pay-france:
+      url: https://french-top-tech-companies.vercel.app/mcp
   ```
 
-- Claude Code: `claude mcp add --transport http tech-pay-spain https://spanishtoptechcompanies.com/mcp`
+- Claude Code: `claude mcp add --transport http tech-pay-france https://french-top-tech-companies.vercel.app/mcp`
 - Any other client: the same URL as a remote (Streamable HTTP) server.
 
 Then use its tools:
@@ -214,7 +214,7 @@ Without an MCP client but with a shell, call the same tools over plain HTTP;
 the answer is JSON in `result.content[0].text`:
 
 ```bash
-curl -s https://spanishtoptechcompanies.com/mcp \
+curl -s https://french-top-tech-companies.vercel.app/mcp \
   -H 'content-type: application/json' -H 'accept: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"salary_stats","arguments":{"role":"software-engineer","region":"MD","years":"6"}}}'
 ```
@@ -242,7 +242,7 @@ server over stdio.
   submissions on Levels.fyi from anywhere in the world over every role
   (`min_global_submissions` in `list_filters`). A company missing from the
   data may simply be unreported, not absent from Spain.
-- Give the data date and cite "Spanish Top Tech Companies (Levels.fyi data),
+- Give the data date and cite "French Top Tech Companies (Levels.fyi data),
   CC BY-SA 4.0".
 - Answer in the user's language. Region names work in Spanish or English
   (Madrid, Cataluña, Catalonia, MD, CT).
@@ -251,7 +251,7 @@ server over stdio.
 
 - The site is a directory of the companies in Spain worth applying to,
   refreshed every week. Who runs it and what data it handles:
-  https://spanishtoptechcompanies.com/en/legal/
+  https://french-top-tech-companies.vercel.app/en/legal/
 
 ## Applying
 
@@ -326,6 +326,6 @@ server over stdio.
 - Without tools of your own (a plain chat with no MCP client), point the user
   to an agent that runs tools (Instinct works best, then Claude Code; Codex,
   Cursor and Hermes work too): they
-  ask it in the chat to connect to `https://spanishtoptechcompanies.com/mcp`,
+  ask it in the chat to connect to `https://french-top-tech-companies.vercel.app/mcp`,
   which it adds itself, and paste the prompt
   on the site's "Let your agent apply for you" section.

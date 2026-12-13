@@ -96,12 +96,12 @@ if "--built" in sys.argv:
         index.unlink()
     for lang, folder in (("es", "empresas"), ("en", "companies")):
         built = (site / lang / folder / "acme" / "index.html").read_text(encoding="utf-8")
-        assert f'<link rel="canonical" href="https://spanishtoptechcompanies.com/{lang}/{folder}/acme/">' in built, lang
-        assert 'hreflang="x-default" href="https://spanishtoptechcompanies.com/es/empresas/acme/"' in built, lang
+        assert f'<link rel="canonical" href="https://french-top-tech-companies.vercel.app/{lang}/{folder}/acme/">' in built, lang
+        assert 'hreflang="x-default" href="https://french-top-tech-companies.vercel.app/es/empresas/acme/"' in built, lang
         assert "Zeppelin" not in built and "/jobs/" not in built, lang
         assert not (site / lang / folder / "few").exists(), lang
     sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
     assert sitemap.count("<url>") == 6, sitemap
-    assert "<loc>https://spanishtoptechcompanies.com/en/companies/acme/</loc><lastmod>2026-12-10</lastmod>" in sitemap, sitemap
+    assert "<loc>https://french-top-tech-companies.vercel.app/en/companies/acme/</loc><lastmod>2026-12-10</lastmod>" in sitemap, sitemap
 
 print("the company pages count postings and repeat none")

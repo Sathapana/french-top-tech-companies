@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "tech-pay-spain": {
+    "tech-pay-france": {
       "type": "http",
-      "url": "https://spanishtoptechcompanies.com/mcp"
+      "url": "https://french-top-tech-companies.vercel.app/mcp"
     }
   }
 }

@@ -252,7 +252,7 @@ for (const [label, method, headers, payload, want] of cases) {
   const res = await mcp.fetch(new Request("https://x/mcp", { method, headers, body: payload }));
   const text = await res.text();
   let ok = res.status === want;
-  if (method === "GET") ok &&= res.headers.get("allow") === "POST, OPTIONS" && JSON.parse(text).server.name === "tech-pay-spain";
+  if (method === "GET") ok &&= res.headers.get("allow") === "POST, OPTIONS" && JSON.parse(text).server.name === "tech-pay-france";
   else if (method === "OPTIONS") ok &&= /mcp-method/i.test(res.headers.get("access-control-allow-headers"));
   else if (want === 202) ok &&= text === "";
   else ok &&= JSON.parse(text).jsonrpc === "2.0" || Array.isArray(JSON.parse(text));
@@ -264,13 +264,13 @@ const listing = JSON.parse(readFileSync("server.json", "utf8"));
 const greeted = (await respond(data, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } })).result;
 report("server.json, the MCP Registry's listing, names this server's version and its /mcp address",
        listing.version === greeted.serverInfo.version && listing.description.length <= 100 &&
-       listing.remotes[0].url === "https://spanishtoptechcompanies.com/mcp", [listing.version, greeted.serverInfo.version]);
+       listing.remotes[0].url === "https://french-top-tech-companies.vercel.app/mcp", [listing.version, greeted.serverInfo.version]);
 // Hermes' plugin catalog installs hermes-plugin/ at a pinned commit; its skill is a copy that must not drift.
 const hermesServers = JSON.parse(readFileSync("hermes-plugin/mcp.json", "utf8")).mcpServers;
-const skill = readFileSync("skills/tech-pay-spain/SKILL.md", "utf8");
+const skill = readFileSync("skills/tech-pay-france/SKILL.md", "utf8");
 report("the Hermes plugin points at /mcp and carries the current skill",
-       hermesServers["tech-pay-spain"]?.url === listing.remotes[0].url &&
-       readFileSync("hermes-plugin/skills/tech-pay-spain/SKILL.md", "utf8") === skill);
+       hermesServers["tech-pay-france"]?.url === listing.remotes[0].url &&
+       readFileSync("hermes-plugin/skills/tech-pay-france/SKILL.md", "utf8") === skill);
 // The catalog's entry takes its words from scripts/hermes_entry.yaml. It once went on naming a tool the server had
 // dropped (hiring_contact), and the marketplace searches only the first 280 characters of the description.
 const entryWords = Object.fromEntries(readFileSync("scripts/hermes_entry.yaml", "utf8").split("\n")
@@ -281,13 +281,13 @@ report("the Hermes catalog entry names only tools the server has",
        (pitch.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []).every((name) => toolsNow.includes(name)),
        pitch.match(/\b[a-z]+(?:_[a-z]+)+\b/g));
 report("the Hermes catalog entry leads with the words people search for",
-       ["jobs", "job search", "salary", "resume", "CV", "remote", "Spain", "apply", "Spanish Top Tech Companies"]
+       ["jobs", "job search", "resume", "CV", "remote", "Paris", "France", "apply", "French Top Tech Companies"]
          .every((w) => pitch.slice(0, 280).includes(w)), pitch.slice(0, 280));
 // The same folder is the plugin Claude's directory reads (.claude-plugin/, .mcp.json,
 // whose type must be http) and the ZIP ChatGPT's takes (plugin.json's com.openai).
 const plugin = JSON.parse(readFileSync("hermes-plugin/plugin.json", "utf8"));
 const claudePlugin = JSON.parse(readFileSync("hermes-plugin/.claude-plugin/plugin.json", "utf8"));
-const claudeServer = JSON.parse(readFileSync("hermes-plugin/.mcp.json", "utf8")).mcpServers["tech-pay-spain"];
+const claudeServer = JSON.parse(readFileSync("hermes-plugin/.mcp.json", "utf8")).mcpServers["tech-pay-france"];
 const openai = plugin.extensions["com.openai"];
 report("Claude's manifest is the plugin's own, and its server is /mcp over http",
        claudePlugin.name === plugin.name && claudePlugin.version === plugin.version &&
@@ -409,7 +409,7 @@ const p = call?.properties ?? {};
 report("a tool call is one $mcp_tool_call with what MCP Analytics needs", call?.event === "$mcp_tool_call" &&
   p.$mcp_source === "posthog_mcp_analytics" && p.$mcp_tool_name === "top_companies" &&
   p.$mcp_is_error === false && typeof p.$mcp_duration_ms === "number" && /^ses_/.test(p.$session_id) &&
-  call.distinct_id === p.$session_id && p.$mcp_server_name === "tech-pay-spain" &&
+  call.distinct_id === p.$session_id && p.$mcp_server_name === "tech-pay-france" &&
   p.$mcp_client_name === "test" && p.$process_person_profile === false && p.$geoip_country_code === "ES", p);
 report("the reason is kept, without the email or the phone", p.$mcp_intent ===
   "[redacted] wants pay, call [redacted]" && p.$mcp_intent_source === "context_parameter", p.$mcp_intent);

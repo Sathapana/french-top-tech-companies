@@ -56,10 +56,10 @@ OUT = lib.ROOT / "_site"
 # The aggregates the site is built from, committed: nothing in them is row-level.
 AGGREGATES = lib.ROOT / "data"
 WEB = lib.ROOT / "web"
-REPO = "https://github.com/pugarte7/spanish-top-tech-companies"
+REPO = "https://github.com/Sathapana/french-top-tech-companies"
 # Who answers for the site, on the legal page and in
 # security.txt: the maintainer chose name and email on 2026-11-02.
-OWNER = "Pablo Ugarte"
+OWNER = "Sathapana Chawananon"
 CONTACT = "ugartep117@gmail.com"
 # The branch the site, the MCP server and the skill live on, for links to the repository.
 BRANCH = "main"
@@ -88,7 +88,7 @@ POSTHOG_OPTIONS = {
     "capture_performance": {"web_vitals": True, "network_timing": True},
     "logs": {
         "captureConsoleLogs": True,
-        "serviceName": "spanish-top-tech-companies-web",
+        "serviceName": "french-top-tech-companies-web",
         "environment": os.environ.get("VERCEL_ENV", "production"),
     },
 }
@@ -103,7 +103,7 @@ VERCEL_SCRIPTS = ('<script defer src="/_vercel/insights/script.js"></script>\n'
                   + POSTHOG_SCRIPT if os.environ.get("VERCEL") else "")
 # Written out, not from SITE_URL: readers paste these into their agent, so they
 # are the public address whatever host built the page.
-PUBLIC = "https://spanishtoptechcompanies.com"
+PUBLIC = "https://french-top-tech-companies.vercel.app"
 MCP_URL = f"{PUBLIC}/mcp"
 REGIONS_ES = {
     "AN": "Andalucía", "AR": "Aragón", "AS": "Asturias", "CB": "Cantabria",
@@ -714,7 +714,7 @@ def repo_stars() -> int | None:
     shows the logo alone, as it did before the count."""
     req = urllib.request.Request(REPO.replace("https://github.com/", "https://api.github.com/repos/"),
                                  headers={"Accept": "application/vnd.github+json",
-                                          "User-Agent": "spanish-top-tech-companies"})
+                                          "User-Agent": "french-top-tech-companies"})
     if token := os.environ.get("GITHUB_TOKEN"):
         req.add_header("Authorization", f"Bearer {token}")
     try:
@@ -829,7 +829,7 @@ LEGAL = {
         "title": "Legal notice and privacy",
         "back": "Back to the companies",
         "sections": [
-            ("Who runs this", "Spanish Top Tech Companies (spanishtoptechcompanies.com) is a "
+            ("Who runs this", "French Top Tech Companies (french-top-tech-companies.vercel.app) is a "
              "personal, non-commercial, open-source project by {owner}. "
              "Contact: {contact}, or an issue on GitHub ({repo}). Nothing is sold and there "
              "are no ads."),
@@ -908,7 +908,7 @@ LEGAL = {
         "title": "Aviso legal y privacidad",
         "back": "Volver a las empresas",
         "sections": [
-            ("Quién está detrás", "Spanish Top Tech Companies (spanishtoptechcompanies.com) es "
+            ("Quién está detrás", "French Top Tech Companies (french-top-tech-companies.vercel.app) es "
              "un proyecto personal, sin ánimo de lucro y de código abierto de {owner}. Contacto: {contact}, o un issue en GitHub ({repo}). No se vende nada y "
              "no hay publicidad."),
             ("Qué publica la web", "Medianas de los sueldos que la gente ha reportado en "
@@ -1009,7 +1009,7 @@ def legal_page(lang: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(t['title'])} · Spanish Top Tech Companies</title>
+<title>{html.escape(t['title'])} · French Top Tech Companies</title>
 <meta name="color-scheme" content="light dark">
 <script>try {{ const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; }} catch (_) {{}}</script>
 {head_links(lang, f"/{lang}/legal/", {"es": "/es/legal/", "en": "/en/legal/"})}
@@ -1105,7 +1105,7 @@ def main(argv: list[str]) -> int:
         (OUT / ".well-known" / "openai-apps-challenge").write_text(challenge, encoding="utf-8")
     # Agent skills, by the well-known discovery path Hermes and other skills
     # clients read: /.well-known/skills/index.json lists them, each folder holds
-    # the files. `hermes skills install well-known:https://spanishtoptechcompanies.com/.well-known/skills/tech-pay-spain`.
+    # the files. `hermes skills install well-known:https://french-top-tech-companies.vercel.app/.well-known/skills/tech-pay-france`.
     index = []
     for folder in sorted((lib.ROOT / "skills").iterdir()):
         skill_md = folder / "SKILL.md"
@@ -1135,7 +1135,7 @@ def json_ld(lang: str, data: dict) -> str:
     }[lang]
     dataset = {
         "@context": "https://schema.org", "@type": "Dataset",
-        "name": "Spanish Top Tech Companies", "description": description, "inLanguage": lang,
+        "name": "French Top Tech Companies", "description": description, "inLanguage": lang,
         "url": SITE + "/" if SITE else REPO, "isAccessibleForFree": True,
         "license": "https://creativecommons.org/licenses/by-sa/4.0/",
         "dateModified": data["data_as_of"],
@@ -1245,12 +1245,12 @@ def mcp_instructions(data: dict) -> str:
         f"{data.get('min_global', lib.MIN_GLOBAL)} or more submissions on Levels.fyi from "
         "anywhere in the world over every role. Years are years of experience in buckets (0-1, 2-4, 5-7, 8-11, 12-19, 20+); "
         "pass a number and it is bucketed. Call list_filters first if unsure of a role or "
-        "region name. Cite the source as Spanish Top Tech Companies (Levels.fyi data), with "
+        "region name. Cite the source as French Top Tech Companies (Levels.fyi data), with "
         "the data date. " + agents_note())
 
 
 def llms_txt(data: dict) -> str:
-    return f"""# Spanish Top Tech Companies
+    return f"""# French Top Tech Companies
 
 > What tech and other professional jobs pay in Spain: medians of yearly gross
 > salaries in euros, by role, region and years of experience, from Levels.fyi
@@ -1286,7 +1286,7 @@ them the steps under Tools. The code is open at {REPO}.
 ## Tools
 
 - [MCP server]({SITE}/mcp): always on, Streamable HTTP, no sign-in; protocol 2026-07-28 and the handshake versions back to 2024-11-05; salary tools `salary_stats`, `top_companies`, `company_salaries`, `list_filters`, `salary_benchmark`. Use `job_changes`, `company_hiring` and `market_insights` for recent observations. Job tools include `match_jobs`, `get_jobs`, `compare_jobs`, `similar_jobs`, `check_jobs`, `application_requirements` and `find_jobs` (query, role, region or remote, workplace, location_scope, sort_by, diversify, seniority, the person's years of experience, company, min_salary_eur (published annual EUR base minimum by default, salary_mode=compatible also accepts a maximum or a role median estimate), `exclude` for the ids already applied to, limit; each posting with the roles its title reads as, its level (from the title, else from the years asked), its workplace (from the board, the location or the description), the years of experience its description asks, the keywords its description names (skills, tools, industries, spoken languages) and the company's median base for the role), `job_questions` (one posting's application form read live from its board, each question marked for the person or the agent, the posting text marked untrusted, the apply URL) `report_application` (id, status sent, uncertain, failed or handed_over, reason, and optionally what sending took: browser, steps, attempts, notes; the outcome of each application, nothing about the person), and `application_guide` (the procedure and a template for the notes the agent keeps for the person). `query` matches any of its words in the title or among the keywords, synonyms included (SRE, site reliability; golang, go), postings matching more of the words first, then rarer words and title matches, so a stack such as "angular typescript" works; `role` also takes specializations such as DevOps, SRE, backend or frontend, which Levels.fyi counts as software-engineer; with no match, `find_jobs` suggests the closest postings and says which filter they miss. The server stores nothing about the person
-- [Agent skill]({REPO}/tree/{BRANCH}/skills/tech-pay-spain): SKILL.md for Hermes and other agentskills.io agents; also at [{SITE}/.well-known/skills/index.json]({SITE}/.well-known/skills/index.json), installed in Hermes with `hermes skills install well-known:{SITE}/.well-known/skills/tech-pay-spain`
+- [Agent skill]({REPO}/tree/{BRANCH}/skills/tech-pay-france): SKILL.md for Hermes and other agentskills.io agents; also at [{SITE}/.well-known/skills/index.json]({SITE}/.well-known/skills/index.json), installed in Hermes with `hermes skills install well-known:{SITE}/.well-known/skills/tech-pay-france`
 
 ## Optional
 

@@ -115,7 +115,7 @@ an empty set once replaced every company's rows.
 Cognito pool `us-west-2_fUcfzSGdv`, web client `76of0ich18hd8uehju7fniv2u1`,
 no client secret. `fetch_spain.py --login` signs in by SRP (or takes a pasted
 refresh token when the email is left empty) and stores the refresh token in
-the macOS login Keychain (service `spanish-top-tech-companies`, account
+the macOS login Keychain (service `french-top-tech-companies`, account
 `levels-refresh-token`), reading stdin so it never lands in shell history.
 `refreshed()` mints an id token from it each run. On Actions `token()` signs
 in from `LEVELS_EMAIL` and `LEVELS_PASSWORD` each run: a runner has no
@@ -179,8 +179,8 @@ hours late).
 
 By hand from the Mac: `scripts/weekly.sh` does the same, syncing the private
 repo around it. `sh weekly run` starts the launchd job
-(`com.pugarte7.spanish-top-tech-companies.weekly`, its own clone in
-`~/.local/share/spanish-top-tech-companies`), `sh weekly status` and
+(`com.sathapana.french-top-tech-companies.weekly`, its own clone in
+`~/.local/share/french-top-tech-companies`), `sh weekly status` and
 `sh weekly log` report on it. `weekly.yml` opens the issue for a refresh
 pushed from the Mac and, on Tuesdays, "No salary refresh this week" when none
 landed.

@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # aggregates in data/ are published. STC_DATA points elsewhere. The parent
 # folder's own companies.csv is main's older dataset of senior engineers.
 DATA = pathlib.Path(os.environ.get("STC_DATA") or
-                    pathlib.Path.home() / ".local" / "share" / "spanish-top-tech-companies-data"
+                    pathlib.Path.home() / ".local" / "share" / "french-top-tech-companies-data"
                     / "website" / "companies.csv")
 
 # The weekly digest puts a company on its 60k+ list while the median base of

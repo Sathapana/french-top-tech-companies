@@ -1,7 +1,7 @@
-# spanish-top-tech-companies
+# french-top-tech-companies
 
 What tech companies in Spain pay and which of them are hiring: the MCP server
-at spanishtoptechcompanies.com/mcp (the core), the website and its JSON, built
+at french-top-tech-companies.vercel.app/mcp (the core), the website and its JSON, built
 from Levels.fyi submissions and the companies' own job boards. Read
 [docs/CONTEXT.md](docs/CONTEXT.md) before changing the data pipeline: it holds
 the Levels.fyi traps in detail.
@@ -12,10 +12,10 @@ After any data change: `python3 scripts/validate.py && python3 scripts/site.py
 ## Privacy
 
 - `companies.csv` is one row per person and private. It lives at `lib.DATA`
-  (`~/.local/share/spanish-top-tech-companies-data/website/companies.csv`, or
+  (`~/.local/share/french-top-tech-companies-data/website/companies.csv`, or
   `STC_DATA`) beside `global.json`, `feed.json` and `usage.csv`,
   all kept encrypted in the private repo
-  `pugarte7/spanish-top-tech-companies-data`: `scripts/private_data.sh pull`
+  `Sathapana/french-top-tech-companies-data`: `scripts/private_data.sh pull`
   before editing by hand, `push` after (passphrase `DATA_KEY`, in the Keychain
   and in Actions).
 - Never commit the CSV, link to it, or put one person's salary in anything
@@ -93,7 +93,7 @@ abroad. Each was tried and rejected.
    when `baseSalaryCurrency` is EUR; other rows convert at the feed's euro
    rows nearest in month (`euro_rates()`).
 5. The submissions table needs a sign-in. `fetch_spain.py` mints an id token
-   from the Keychain (service `spanish-top-tech-companies`, stored with
+   from the Keychain (service `french-top-tech-companies`, stored with
    `--login`), from `LEVELS_EMAIL` and `LEVELS_PASSWORD` on Actions, or takes
    `LEVELS_TOKEN`. Without a token it refuses to write (`--audit` only); a
    refused token stops the run.
@@ -214,7 +214,7 @@ pauses the refresh until its "Refresh paused" issue is closed.
   words of Hermes' catalog entry (title, category, description) are
   `scripts/hermes_entry.yaml`, changed there when a tool is added or dropped,
   with the words people search in the description's first 280 characters; a new
-  `version:` in `skills/tech-pay-spain/SKILL.md` is published to ClawHub;
+  `version:` in `skills/tech-pay-france/SKILL.md` is published to ClawHub;
   `server.json` goes to the MCP Registry through `registry.yml`. A new place
   that keeps a copy gets a job there.
 - `hermes-plugin/` is also the plugin Claude's directory reads from `main`

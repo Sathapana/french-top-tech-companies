@@ -74,7 +74,7 @@ const preview = (headline) => `${sheet}body { height: 630px; text-align: center;
 h1 { margin: 6px auto 0; max-width: 1000px; font-size: 76px; }
 p { margin: 22px 0 0; font-size: 26px; color: #6b6b6b; }
 </style>
-<div id="scene"></div><h1>${inked(headline)}</h1><p>spanishtoptechcompanies.com</p>
+<div id="scene"></div><h1>${inked(headline)}</h1><p>french-top-tech-companies.vercel.app</p>
 ${scene}`;
 // Hermes' marketplace shows the card two ways: a small tile whose lower third
 // fades out, and the listing's header, where the card's left quarter lies under

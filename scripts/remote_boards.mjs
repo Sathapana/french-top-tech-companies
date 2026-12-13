@@ -38,7 +38,7 @@ import { gunzipSync } from "node:zlib";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CC = "https://data.commoncrawl.org/cc-index/collections";
-const UA = "spanishtoptechcompanies-boards/1 (+https://spanishtoptechcompanies.com; finds job boards with postings open to Spain)";
+const UA = "spanishtoptechcompanies-boards/1 (+https://french-top-tech-companies.vercel.app; finds job boards with postings open to Spain)";
 
 /** ATS -> the SURT prefixes its boards live under, and where the board is:
  * the first path segment, or the host's first label. */

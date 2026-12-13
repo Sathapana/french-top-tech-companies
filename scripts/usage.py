@@ -23,7 +23,7 @@ import urllib.request
 import lib
 
 FILE = lib.DATA.parent / "usage.csv"
-REPOS = ["pugarte7/spanish-top-tech-companies"]
+REPOS = ["Sathapana/french-top-tech-companies"]
 PACKAGES: list[str] = []
 FIELDS = ["date", "source", "metric", "value"]
 

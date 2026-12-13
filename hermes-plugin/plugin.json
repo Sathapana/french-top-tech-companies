@@ -1,37 +1,51 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "spanish-top-tech-companies",
-  "version": "1.9.0",
-  "description": "Find tech jobs in Spain or remote and have your agent apply for you, with your yes: thousands of openings from company job boards, each with the salary that company pays the role, and forms filled in from your CV. Free, no API key.",
+  "name": "french-top-tech-companies",
+  "version": "2.0.0",
+  "description": "Find tech and data jobs in Paris, in France or remote and have your agent apply for you, with your yes: openings read every day from company job boards, Paris and remote first, and forms filled in from your CV. Free, no API key.",
   "author": {
-    "name": "pugarte7",
-    "url": "https://github.com/pugarte7"
+    "name": "Sathapana",
+    "url": "https://github.com/Sathapana"
   },
-  "homepage": "https://spanishtoptechcompanies.com",
-  "repository": "https://github.com/pugarte7/spanish-top-tech-companies",
+  "homepage": "https://french-top-tech-companies.vercel.app",
+  "repository": "https://github.com/Sathapana/french-top-tech-companies",
   "license": "CC-BY-SA-4.0",
-  "keywords": ["jobs", "job-search", "job-applications", "tech-jobs", "remote-jobs", "salaries", "resume", "spain", "careers", "recruiting", "mcp"],
+  "keywords": [
+    "jobs",
+    "job-search",
+    "job-applications",
+    "tech-jobs",
+    "data-science",
+    "machine-learning",
+    "remote-jobs",
+    "resume",
+    "france",
+    "paris",
+    "careers",
+    "recruiting",
+    "mcp"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Spanish Top Tech Companies",
-        "shortDescription": "Tech jobs and pay in Spain",
-        "longDescription": "Search the open tech postings at companies in Spain, and remote roles open to Spain or Europe, read every day from the companies' own job boards. Each posting comes with the company's median base salary for the role, from salaries people reported on Levels.fyi for jobs in Spain.\n\nSalaries: medians by role, region, years of experience and company, in euros per year. A figure across companies comes from 5 or more people, and every figure is rounded to 1,000 EUR.\n\nJobs: search by words, role, region, remote, seniority, years of experience, company or minimum salary.\n\nApplications: read one posting's application form, with each question marked as yours or as one the assistant can draft from your CV. You see the full application first, and nothing is sent without your yes.\n\nNo account and no sign-in. The server stores nothing about you: your CV, your answers and your applications stay in your conversation. Each call is counted as an anonymous usage statistic.\n\nNot affiliated with Levels.fyi or with any company listed. The figures are not offers or advice.",
-        "developerName": "Pablo Ugarte",
+        "displayName": "French Top Tech Companies",
+        "shortDescription": "Tech and data jobs in France",
+        "longDescription": "Search the open tech and data postings at companies in France, and remote roles open to France or Europe, read every day from the companies' own job boards. Offices in Paris and Île-de-France and remote roles come first; other French cities follow.\n\nJobs: search by words, role, region, remote, seniority, years of experience or company. Data science, machine learning and AI roles lead the defaults.\n\nApplications: read one posting's application form, with each question marked as yours or as one the assistant can draft from your CV. You see the full application first, and nothing is sent without your yes.\n\nNo account and no sign-in. The server stores nothing about you: your CV, your answers and your applications stay in your conversation.\n\nNot affiliated with any company listed. Based on Spanish Top Tech Companies by Pablo Ugarte (MIT).",
+        "developerName": "Sathapana Chawananon",
         "category": "Productivity",
         "capabilities": [
           "Search job postings",
-          "Read application forms",
-          "Look up salaries"
+          "Match postings to skills",
+          "Read application forms"
         ],
-        "websiteURL": "https://spanishtoptechcompanies.com/en/",
-        "supportURL": "https://github.com/pugarte7/spanish-top-tech-companies/issues",
-        "privacyPolicyURL": "https://spanishtoptechcompanies.com/en/legal/",
-        "termsOfServiceURL": "https://spanishtoptechcompanies.com/en/legal/",
+        "websiteURL": "https://french-top-tech-companies.vercel.app/en/",
+        "supportURL": "https://github.com/Sathapana/french-top-tech-companies/issues",
+        "privacyPolicyURL": "https://french-top-tech-companies.vercel.app/en/legal/",
+        "termsOfServiceURL": "https://french-top-tech-companies.vercel.app/en/legal/",
         "defaultPrompt": [
-          "Find remote senior backend jobs open to Spain",
-          "What does a software engineer with 6 years of experience earn in Madrid?",
-          "Which companies pay data scientists best in Spain?"
+          "Find data scientist jobs in Paris or remote",
+          "Match machine learning postings in France to Python, PyTorch and LangChain",
+          "Show me what this posting's application form asks"
         ],
         "logo": "./assets/logo.png"
       },
@@ -39,40 +53,40 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Median salary for a role, a region and years of experience",
-              "prompt": "What does a software engineer with 6 years of experience earn in Madrid?",
-              "tools_triggered": "salary_stats",
-              "expected_behavior": "Calls salary_stats with the role software-engineer, the region Madrid and 6 years. Answers with the median base, the middle half (p25 to p75), the median total and how many people the figure comes from, in euros per year, with the data date and the source."
-            },
-            {
-              "description": "Companies ranked by what they pay a role",
-              "prompt": "Which companies pay data scientists best in Spain?",
-              "tools_triggered": "top_companies",
-              "expected_behavior": "Calls top_companies with the role data-scientist. Lists companies by median base, each with how many salaries the figure comes from, and says so when a figure comes from few people."
-            },
-            {
-              "description": "One company's salaries",
-              "prompt": "How much does Glovo pay software engineers in Spain?",
-              "tools_triggered": "company_salaries",
-              "expected_behavior": "Calls company_salaries with the name Glovo and the role software-engineer. Answers with Glovo's median base and median total for the role and how many salaries they come from."
-            },
-            {
               "description": "Search of open postings",
-              "prompt": "Find remote senior backend engineer jobs open to Spain.",
+              "prompt": "Find data scientist jobs in Paris or remote.",
               "tools_triggered": "find_jobs",
-              "expected_behavior": "Calls find_jobs with the query backend, the seniority senior and remote. Shows the postings grouped by company: the company with its median base for the role, then its postings with their links."
+              "expected_behavior": "Calls find_jobs with the role data-scientist. Shows the postings grouped by company, Paris and remote postings first, each with its link."
+            },
+            {
+              "description": "Who is hiring",
+              "prompt": "Is Doctolib hiring data people right now?",
+              "tools_triggered": "company_hiring",
+              "expected_behavior": "Calls company_hiring with the name Doctolib. Says how many postings are open and lists the data and machine learning ones with their links."
+            },
+            {
+              "description": "Postings matched to skills",
+              "prompt": "Which machine learning postings in France mention Python, PyTorch and RAG?",
+              "tools_triggered": "match_jobs",
+              "expected_behavior": "Calls match_jobs with the skills Python, PyTorch and RAG. Lists postings ranked by the share of those skills they mention."
             },
             {
               "description": "A posting's application form",
-              "prompt": "Find a product manager opening in Madrid and show me what its application form asks.",
+              "prompt": "Find an ML engineer opening in Paris and show me what its application form asks.",
               "tools_triggered": "find_jobs, job_questions",
-              "expected_behavior": "Calls find_jobs for product manager postings in Madrid, then job_questions with the id of one of them. Lists the form's questions, says which are for the person to answer and which the assistant can draft from a CV, and gives the URL to apply at. Nothing is submitted."
+              "expected_behavior": "Calls find_jobs for machine learning engineer postings in Île-de-France, then job_questions with the id of one of them. Lists the form's questions, says which are for the person to answer and which the assistant can draft from a CV, and gives the URL to apply at. Nothing is submitted."
+            },
+            {
+              "description": "Postings like one already found",
+              "prompt": "Show me openings similar to this data scientist posting.",
+              "tools_triggered": "similar_jobs",
+              "expected_behavior": "Calls similar_jobs with the id of the posting. Lists comparable postings, Paris and remote ones first."
             }
           ],
           "negative": [
             {
-              "description": "Salaries outside Spain, which the data does not cover",
-              "prompt": "What is the average software engineer salary in Germany?"
+              "description": "Jobs outside France and remote Europe, which the index does not cover",
+              "prompt": "Find software engineer jobs in Tokyo."
             },
             {
               "description": "A coding task with no relation to jobs or pay",

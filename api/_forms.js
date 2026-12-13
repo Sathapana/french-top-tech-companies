@@ -49,7 +49,7 @@ const closedByBoard = (message = GONE, status = null) => new BoardError(message,
 export const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ""; } };
 
 // The readers name this server; api/mcp.js passes its version too (env.agent).
-const BOARD_UA = "tech-pay-spain (+https://spanishtoptechcompanies.com/mcp)";
+const BOARD_UA = "tech-pay-france (+https://french-top-tech-companies.vercel.app/mcp)";
 
 // Forms are read in Spanish: a site that picks its language by the request's (Bizneo's) answered a client that
 // named none in Portuguese ("Cidade", "Concelho", "Nº de identificação": 2026-12-04), whose labels no rule knows.

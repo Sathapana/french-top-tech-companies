@@ -9,7 +9,7 @@ name: deploy
 # Needs repository secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID
 # (the last two from .vercel/project.json after `vercel link`), optionally
 # BROWSERBASE_API_KEY (career sites that challenge the runner), and
-# optionally the variable SITE_URL (e.g. https://tech-pay-spain.vercel.app)
+# optionally the variable SITE_URL (e.g. https://tech-pay-france.vercel.app)
 # for absolute links in llms.txt. Without the token it builds and tests but
 # does not deploy.
 #
@@ -28,7 +28,7 @@ on:
   schedule:
     # GitHub starts this repo's schedules 7 to 9 hours late (04:17 UTC ran between
     # 11:03 and 13:26 UTC every day from 2026-11-05 to 11-17), so it is set for the
-    # evening before: late, it lands in the early morning in Madrid; on time, the
+    # evening before: late, it lands in the early morning in Paris; on time, the
     # postings are from that evening.
     - cron: "17 20 * * *"
   workflow_dispatch:

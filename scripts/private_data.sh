@@ -1,7 +1,7 @@
 #!/bin/bash
 # The private files beside companies.csv (lib.DATA): the CSV itself,
 # global.json, feed.json, usage.csv and contacts.json. They live
-# encrypted in the private repo pugarte7/spanish-top-tech-companies-data so the Monday refresh can run
+# encrypted in the private repo Sathapana/french-top-tech-companies-data so the Monday refresh can run
 # on GitHub Actions (refresh.yml) and the Mac can still edit them by hand.
 #
 #   scripts/private_data.sh pull   # private repo -> files beside lib.DATA
@@ -14,7 +14,7 @@
 #   scripts/private_data.sh failed [RUN]    # the failed runs with a log kept, or one's log
 #
 # Encrypted with AES-256 (openssl, PBKDF2) under DATA_KEY: the env variable
-# on Actions, the login Keychain on the Mac (service spanish-top-tech-companies,
+# on Actions, the login Keychain on the Mac (service french-top-tech-companies,
 # account data-key). A private repo alone would hand every row to anyone who
 # ever gets read access to it.
 #
@@ -23,7 +23,7 @@
 # that week. pull, edit, push.
 set -Eeuo pipefail
 
-REPO="${STC_PRIVATE_REPO:-git@github.com:pugarte7/spanish-top-tech-companies-data.git}"
+REPO="${STC_PRIVATE_REPO:-git@github.com:Sathapana/french-top-tech-companies-data.git}"
 FILES=(companies.csv global.json feed.json usage.csv contacts.json)
 BLOB=data.tar.gz.enc
 # What a refresh on Actions printed: its public log shows only which steps
@@ -35,14 +35,14 @@ HISTORY=logs/history.jsonl
 # The end of what a failed run's failed steps printed, one file per run.
 FAILED=logs/failed
 
-csv="${STC_DATA:-$HOME/.local/share/spanish-top-tech-companies-data/website/companies.csv}"
+csv="${STC_DATA:-$HOME/.local/share/french-top-tech-companies-data/website/companies.csv}"
 dir="$(dirname "$csv")"
 clone="$(dirname "$dir")/private-repo"
 pulled="$clone/.git/pulled"
 
 key() {
   if [ -n "${DATA_KEY:-}" ]; then return; fi
-  DATA_KEY="$(security find-generic-password -s spanish-top-tech-companies -a data-key -w 2>/dev/null)" \
+  DATA_KEY="$(security find-generic-password -s french-top-tech-companies -a data-key -w 2>/dev/null)" \
     || { echo "No DATA_KEY and none in the Keychain (account data-key)." >&2; exit 1; }
   export DATA_KEY
 }

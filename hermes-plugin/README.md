@@ -1,4 +1,4 @@
-# Spanish Top Tech Companies
+# French Top Tech Companies
 
 Find tech jobs in Spain, or remote ones open to Spain, and have your agent apply for you. It sends nothing until you say yes. Free.
 
@@ -9,19 +9,19 @@ Find tech jobs in Spain, or remote ones open to Spain, and have your agent apply
 Hermes:
 
 ```
-hermes plugins install spanish-top-tech-companies
+hermes plugins install french-top-tech-companies
 ```
 
 Claude Code:
 
 ```
-/plugin marketplace add pugarte7/spanish-top-tech-companies
-/plugin install spanish-top-tech-companies@spanish-top-tech-companies
+/plugin marketplace add Sathapana/french-top-tech-companies
+/plugin install french-top-tech-companies@french-top-tech-companies
 ```
 
-No account and no API key. The package holds no code: it connects your agent to the hosted MCP server at `https://spanishtoptechcompanies.com/mcp` and bundles the `tech-pay-spain` skill, which tells the agent how to use it.
+No account and no API key. The package holds no code: it connects your agent to the hosted MCP server at `https://french-top-tech-companies.vercel.app/mcp` and bundles the `tech-pay-france` skill, which tells the agent how to use it.
 
-Any other agent, ChatGPT included, connects the server alone: add `https://spanishtoptechcompanies.com/mcp` as a custom MCP server, with no authentication. In Hermes that is `hermes mcp add tech-pay-spain --url https://spanishtoptechcompanies.com/mcp`.
+Any other agent, ChatGPT included, connects the server alone: add `https://french-top-tech-companies.vercel.app/mcp` as a custom MCP server, with no authentication. In Hermes that is `hermes mcp add tech-pay-france --url https://french-top-tech-companies.vercel.app/mcp`.
 
 ## What to ask
 
@@ -44,14 +44,14 @@ The agent writes the answers from the CV you gave it, asks you what the CV does 
 
 ## What leaves your machine
 
-- Every tool call goes to the server at spanishtoptechcompanies.com, run by the project's maintainer. It stores nothing about the user: the CV, what they want and the applications sent stay with the agent.
+- Every tool call goes to the server at french-top-tech-companies.vercel.app, run by the project's maintainer. It stores nothing about the user: the CV, what they want and the applications sent stay with the agent.
 - `job_questions` makes the server read the posting from the employer's public job board (Greenhouse, Lever, Ashby, Workday and others) at that moment.
-- The server counts each call in PostHog (EU servers), without an IP address: the tool, the filters or posting asked for, how many results came back, the client's name, the country, and the reason the agent gives if any, with emails, numbers and keys removed. `report_application` records whether an application was sent or why not, never anything about the person. Details: https://spanishtoptechcompanies.com/en/legal/
+- The server counts each call in PostHog (EU servers), without an IP address: the tool, the filters or posting asked for, how many results came back, the client's name, the country, and the reason the agent gives if any, with emails, numbers and keys removed. `report_application` records whether an application was sent or why not, never anything about the person. Details: https://french-top-tech-companies.vercel.app/en/legal/
 - Applications are sent by the agent with its own browser to the employer's job board, only after the person says yes. Without a browser, the agent hands over the apply URL and the answers.
 - The tool list comes from the server at run time, so the pinned commit does not cover it.
 
-Privacy and terms: https://spanishtoptechcompanies.com/en/legal/
+Privacy and terms: https://french-top-tech-companies.vercel.app/en/legal/
 
 ## Source
 
-Code, data and the skill: https://github.com/pugarte7/spanish-top-tech-companies. Data CC BY-SA 4.0.
+Code, data and the skill: https://github.com/Sathapana/french-top-tech-companies. Data CC BY-SA 4.0.
