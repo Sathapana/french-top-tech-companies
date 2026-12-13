@@ -1,5 +1,5 @@
 name: Add a company
-description: An employer paying a software engineer 60k+ gross in Spain that isn't listed yet.
+description: An employer hiring tech, data, ML or AI people in Paris, elsewhere in France or remotely from France, not listed yet.
 title: "Add: "
 labels: ["new company"]
 body:
@@ -7,7 +7,6 @@ body:
     attributes:
       value: |
         Anything you write here is public and attached to your GitHub account.
-        If you're sharing your own salary, think about that first.
         Never include names, teams, or anything that identifies a person.
 
   - type: input
@@ -27,81 +26,40 @@ body:
   - type: input
     id: linkedin
     attributes:
-      label: LinkedIn company ID or URL
+      label: LinkedIn company page
       description: Optional, but it makes the entry much easier to verify.
+
+  - type: input
+    id: careers
+    attributes:
+      label: Careers page or job board
+      description: Where its postings are (Welcome to the Jungle, Greenhouse, Lever, Workday, its own site...).
+      placeholder: https://jobs.lever.co/acme
 
   - type: dropdown
     id: presence
     attributes:
-      label: How do they operate in Spain?
-      options:
-        - Headquartered in Spain
-        - Has an office or legal entity in Spain
-        - Fully remote, hires people living in Spain
-        - Only hires here through an employer of record
-    validations: { required: true }
-
-  - type: dropdown
-    id: contract
-    attributes:
-      label: How do they pay you?
+      label: How does it hire in France?
       multiple: true
       options:
-        - Spanish payroll (nómina)
-        - Employer of record (Deel, Remote, Oyster…)
-        - Contractor
-        - Freelance / autónomo
-    validations: { required: true }
-
-  - type: dropdown
-    id: work_model
-    attributes:
-      label: Work model
-      options: [remote, hybrid, onsite]
+        - Office in Paris or Île-de-France
+        - Office elsewhere in France
+        - Remote, open to people living in France
+        - Remote across Europe
     validations: { required: true }
 
   - type: input
-    id: band
+    id: sector
     attributes:
-      label: Base salary, gross annual, EUR
-      description: One software engineer's base salary, 60000 or more. Bonus and equity below.
-      placeholder: "72000"
-    validations: { required: true }
-
-  - type: input
-    id: years
-    attributes:
-      label: Years of experience
-      description: Any. What the company calls the level does not matter.
-      placeholder: "8"
-    validations: { required: true }
-
-  - type: input
-    id: extras
-    attributes:
-      label: Bonus and equity
-      placeholder: "10% target bonus, RSUs 4y/1y cliff"
-
-  - type: textarea
-    id: source
-    attributes:
-      label: Where does this come from?
-      description: A link, or say "my own offer" / "an offer I received". No source, no merge.
-    validations: { required: true }
-
-  - type: input
-    id: verified
-    attributes:
-      label: When was this true?
-      placeholder: "2026-08"
-    validations: { required: true }
+      label: Sector
+      placeholder: AI, health, energy, finance, consulting...
 
   - type: checkboxes
     id: confirm
     attributes:
       label: Before submitting
       options:
-        - label: This is one software engineer's base salary, gross, before IRPF, in euros.
+        - label: This is the employer itself, not a recruiter or a job aggregator.
           required: true
         - label: Nothing here identifies a specific person.
           required: true

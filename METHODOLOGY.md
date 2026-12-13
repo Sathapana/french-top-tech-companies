@@ -1,5 +1,17 @@
 # Methodology
 
+## The France edition: jobs first
+
+This edition starts with open postings and no salaries.
+
+- **Which companies.** A hand-picked list in `data/companies.json`: employers that hire tech, data, ML and AI people in Paris, elsewhere in France or remotely from France, in any sector (AI start-ups, Paris tech, health, energy, materials, finance, consulting, the French offices of big tech). A company needs a website or a LinkedIn page. Employers outside the list come in through `data/remote-boards.json` when their board has a technical posting open to France or Europe.
+- **Which postings.** Those in Paris or Île-de-France, elsewhere in France, or remote and open to France or Europe, read every day from the employers' own job boards. A city name that also exists elsewhere (Paris, Texas; Nice; Versailles, Kentucky) counts only with a French signal. Postings remote "anywhere in the world" or limited to other countries are left out.
+- **Order.** With no place asked, Paris and remote work open to France rank first for equal relevance, then remote in Europe, then the rest of France. Data, ML and AI roles come first in the site's lists and examples; every other role the boards list is kept.
+- **What is published.** Counts of postings per company, place and role, and the postings' public facts for the MCP server (title, place, workplace, roles, level, years asked, keywords, stated pay). A company page copies no posting text.
+- **Salaries.** None yet: `data.json` says `"salaries": false` and the salary tools are off. When Levels.fyi's French salaries are read, the rules below apply to France as they did to Spain.
+
+The rest of this file is the salary methodology of the original Spanish edition, kept as the rules the France salary phase will follow ("Spain" there reads "France").
+
 ## The website and the MCP server
 
 Every Spanish submission the fetcher can read is a row of one private file: every job family, every seniority, paid whatever they are paid. The website, its JSON and the MCP server read it this way:

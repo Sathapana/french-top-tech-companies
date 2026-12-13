@@ -6,15 +6,11 @@
   "regions": ["fra1"],
   "git": { "deploymentEnabled": false },
   "redirects": [
-    { "source": "/", "destination": "/es/", "permanent": false },
-    { "source": "/es/salarios", "destination": "/es/", "permanent": true },
-    { "source": "/es/salarios/:path(.*)", "destination": "/es/", "permanent": true },
-    { "source": "/en/salaries", "destination": "/en/", "permanent": true },
-    { "source": "/en/salaries/:path(.*)", "destination": "/en/", "permanent": true },
-    { "source": "/es/empresas", "destination": "/es/", "permanent": false },
+    { "source": "/", "destination": "/fr/", "permanent": false },
+    { "source": "/fr/entreprises", "destination": "/fr/", "permanent": false },
     { "source": "/en/companies", "destination": "/en/", "permanent": false },
-    { "source": "/:lang(es|en)", "destination": "/:lang/", "permanent": true },
-    { "source": "/:lang(es|en)/:path((?:[^/.]+/)*[^/.]+)", "destination": "/:lang/:path/", "permanent": true }
+    { "source": "/:lang(fr|en)", "destination": "/:lang/", "permanent": true },
+    { "source": "/:lang(fr|en)/:path((?:[^/.]+/)*[^/.]+)", "destination": "/:lang/:path/", "permanent": true }
   ],
   "rewrites": [
     { "source": "/ingest/static/:path(.*)", "destination": "https://eu-assets.i.posthog.com/static/:path" },
@@ -25,7 +21,7 @@
     { "source": "/star/:via", "destination": "/api/star?via=:via" },
     { "source": "/mcp", "destination": "/api/mcp" },
     { "source": "/mcp/", "destination": "/api/mcp" },
-    { "source": "/es/empresas/:path(.*)", "destination": "/api/moved?lang=es" },
+    { "source": "/fr/entreprises/:path(.*)", "destination": "/api/moved?lang=fr" },
     { "source": "/en/companies/:path(.*)", "destination": "/api/moved?lang=en" }
   ],
   "headers": [

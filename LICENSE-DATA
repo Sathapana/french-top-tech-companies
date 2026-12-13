@@ -1,6 +1,6 @@
 # Dataset license
 
-The aggregates in `data/`, also served at /api/v1/, are licensed
+The data in `data/`, also served at /api/v1/, is licensed
 **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**.
 
 Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
@@ -13,13 +13,16 @@ The scripts and workflows are MIT — see LICENSE.
 
 ## Third-party data
 
-Most of the salaries behind the tables are submissions read from levels.fyi,
-and each table row links back to the page it came from. The individual
-submissions are not published. This license does not cover levels.fyi's data:
-their own terms apply to it, and nothing here grants rights they do not. If
-you believe something here goes beyond them, open an issue and it will be
-removed.
+The company list (`data/companies.json`, `data/careers.json`) is compiled by
+hand from the companies' own public websites and LinkedIn pages. The open
+postings in `/api/v1/jobs.json` are read every day from the employers' public
+job boards and remain theirs: they are not covered by this license, and the
+site counts them without republishing their text.
 
-Company enrichment (offices, stack, careers pages, company type, CIF) comes
-from Spain Tech Radar, https://www.spaintechradar.com, published under CC BY
-4.0 — attribution: "Spain Tech Radar".
+When salaries are added later, they will be aggregates of submissions read
+from levels.fyi. The individual submissions will not be published, and
+levels.fyi's own terms will apply to that data: nothing here grants rights
+they do not.
+
+If you believe something here goes beyond what a source allows, open an issue
+and it will be removed.

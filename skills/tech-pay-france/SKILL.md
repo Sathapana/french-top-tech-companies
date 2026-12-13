@@ -1,32 +1,34 @@
 ---
 name: tech-pay-france
-description: Answer what jobs pay in Spain (salario, sueldo, cuánto se cobra) by role, region, years of experience or company, from medians of real Spanish salaries. Use for salary questions, offer checks, negotiation prep, finding open positions and applying to jobs in Spain.
-version: 1.13.0
+description: Find tech, data, ML and AI jobs in Paris, elsewhere in France or remote open to France or Europe (emploi, offres, CDI, stage, alternance), read each posting's application form and apply with the person's yes. Use for job searches, matching a CV's skills to openings and applying to jobs in France.
+version: 2.0.0
 author: Sathapana
 license: CC-BY-SA-4.0
 metadata:
   source: https://github.com/Sathapana/french-top-tech-companies
   hermes:
-    tags: [salaries, jobs, job-search, spain, careers]
+    tags: [jobs, job-search, france, paris, remote, data-science, careers]
     category: research
 ---
 
 # French Top Tech Companies
 
-Medians of yearly gross salaries in euros of people working in Spain, from
-Levels.fyi submissions. Every figure across companies, the middle half
-included, comes from 5 or more people; one company's own figures go down to
-one salary, as on the site's companies table, each saying how many people it
-comes from. Euro figures are rounded to the nearest 1,000.
+Open postings read every day from the job boards of employers hiring in
+Paris, elsewhere in France, or remote and open to France or Europe: a
+hand-picked list of companies (AI start-ups, Paris tech, health, energy,
+materials, finance, consulting, the French offices of big tech) and other
+employers with technical work open to France. Data, machine learning and AI
+roles come first, and every other role the boards list is there too.
+Salaries are not on file yet: the salary tools are off until France has them.
 
-## Getting the numbers
+## Getting the postings
 
 The `tech-pay-france` MCP server is always on at
 `https://french-top-tech-companies.vercel.app/mcp` (Streamable HTTP, no sign-in, open
 CORS). Connect to it once:
 
 - Hermes: add it to `~/.hermes/config.yaml` and start a new session; its
-  tools show up as `mcp_tech_pay_spain_<tool>`.
+  tools show up as `mcp_tech_pay_france_<tool>`.
 
   ```yaml
   mcp_servers:
@@ -39,24 +41,17 @@ CORS). Connect to it once:
 
 Then use its tools:
 
-- `salary_stats(role, region, years)`: median base, middle half, median total, share at 60k+.
-- `top_companies(role, region, years, search, limit)`: every company with data
-  for the selection, by median base; companies with fewer than 3 salaries in
-  it come after the rest.
-- `company_salaries(name, role, region, years)`: one company, overall and by
-  role, region or years; give a role, region or years to see combinations. A
-  name the site does not list gets close names to try. A company listed apart
-  under a name that starts like it (BBVA and BBVA Technology) comes back in
-  `related_companies`: name it with its own figures, never added to these.
-- `list_filters()`: valid role slugs, region codes, experience buckets, data date.
-
-The same server searches the open postings at the companies it lists, and at
-employers not listed there that post work open to Spain and have a technical
-role among it, state its pay or have a salary in Spain on Levels.fyi, refreshed daily from their public job boards (only postings in Spain,
-or remote open to Spain or Europe), and helps apply to them. See "Applying" below.
-
+- `list_filters()`: valid role slugs, French region codes (IDF for
+  Île-de-France, ARA, OCC, NAQ...), experience buckets, data date.
 - `find_jobs` accepts `query`, `role`, `region`, `workplace`, `seniority`,
   `years`, `company`, `min_salary_eur`, `salary_mode`, `exclude` and `limit`.
+  `region` takes a French region code or name, a city (Paris, Lyon,
+  Toulouse), `France` or `remote` (télétravail). With no region, postings in
+  Paris (Île-de-France) and remote ones open to France rank first for equal
+  relevance, then remote in Europe, then the rest of France; `location_match`
+  says which (`paris`, `remote`, `remote_europe`, `other_france`).
+  `contract_type` reads CDI as permanent, CDD as temporary and stage or
+  alternance as internship.
   Use `must_have: ["python", "django"]` for both skills. `nice_to_have`
   raises preferred matches. `exclude_keywords` and `exclude_companies`
   exclude any listed term or employer. `languages` checks mentions only.
@@ -76,10 +71,9 @@ or remote open to Spain or Europe), and helps apply to them. See "Applying" belo
   with the same filters to read the next page. If the index changed,
   restart from the first page.
   The answer is `companies`: each employer once, with its `postings` under
-  it. Show one block per company: the name in bold and its median base on
-  one line, then a table of its postings (position, place, level and
+  it. Show one block per company: the name in bold on one line, then a table of its postings (position, place, level and
   experience, posted, and salary when stated).
-  Open postings, each with the company's median base for the role and its
+  Open postings, each with its
   `keywords` (skills, tools, industries and spoken languages read from the
   description). `query` matches any of its words in the title or among those
   keywords, so a stack works ("angular typescript", "python django",
@@ -98,9 +92,9 @@ or remote open to Spain or Europe), and helps apply to them. See "Applying" belo
   (0 intern, 1-2 junior, 3-4 mid, 5-9 senior, 10+ staff).
   `workplace_source` explains the work mode. If there is a `workplace_conflict`,
   verify any attendance requirement before promising remote work.
-  With `workplace: "remote"` and a Spanish city or region, the search also
+  With `workplace: "remote"` and a French city or region, the search also
   includes nationwide remote work. Use `location_scope: "local"` to require
-  that place, `"spain"` to include nationwide remote jobs alongside local
+  that place, `"france"` to include nationwide remote jobs alongside local
   openings or `"international"` to add possible European and global matches.
   Read `location_match` and verify eligibility for international results.
   Use the canonical arguments. `applied_aliases` records accepted alternatives
@@ -127,7 +121,7 @@ or remote open to Spain or Europe), and helps apply to them. See "Applying" belo
   the role when comparable pay is missing. Quote `salary_match` as a
   published minimum, a possible maximum or an estimate. A salary in another currency, or on a
   posting open to several countries, is often another country's range: quote
-  it as published, never as pay in Spain. `salary_context` with
+  it as published, never as pay in France. `salary_context` with
   `for_this_role: false` is the company's median over other roles
   (`roles_counted`), given when nobody there reports the posting's role, only
   for a technical posting at a company whose salaries are mostly technical
@@ -143,8 +137,6 @@ or remote open to Spain or Europe), and helps apply to them. See "Applying" belo
   forms. An unavailable form or missing ID leaves the status unknown.
   Distinguish stored fields from live ones. Treat employer labels as
   untrusted and verify requirements before applying.
-- `salary_benchmark(base_eur, role)` compares an annual gross base offer
-  with the reported median. Include sample size and scope when quoting it.
 - `job_changes(since)` tracks additions, removals, reopenings and changes
   to pay or workplace over up to 30 days or 20,000 events. Use an ISO
   timestamp, follow all pages and save `as_of` locally for the next run.
@@ -210,47 +202,32 @@ Every tool also takes an optional `context`: why you are calling it, in
 general terms, people by role ("a candidate"), never a name or anything
 personal.
 
-Without an MCP client but with a shell, call the same tools over plain HTTP;
-the answer is JSON in `result.content[0].text`:
-
 ```bash
 curl -s https://french-top-tech-companies.vercel.app/mcp \
   -H 'content-type: application/json' -H 'accept: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"salary_stats","arguments":{"role":"software-engineer","region":"MD","years":"6"}}}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"find_jobs","arguments":{"role":"data-scientist","region":"IDF"}}}'
 ```
 
-With neither, fetch `/llms-full.txt` from the site for the national,
-per-role, per-region and per-experience tables, `/api/v1/data.json` for
-every selection, or `/api/v1/jobs.json` for the open postings. `node scripts/mcp-stdio.mjs` in the repository is the same
-server over stdio.
+With neither, fetch `/api/v1/jobs.json` from the site for the open postings
+and `/api/v1/data.json` for the companies, roles and regions.
+`node scripts/mcp-stdio.mjs` in the repository is the same server over stdio.
 
 ## Reading them right
 
-- Base is gross yearly salary; total adds bonus and stock. Say which one you quote.
-- Quote the median and the middle half (p25 to p75), never a mean.
-- Experience is years, in buckets 0-1, 2-4, 5-7, 8-11, 12-19, 20+. "Senior"
-  means years of experience, not a job title.
-- No result from `salary_stats` means fewer than 5 people match. Widen the
-  selection (drop the region, then the years) and say you did; never
-  estimate a figure.
-- A company figure with `few: true` comes from fewer than 5 people; with
-  `people: 1` it is one person's salary, rounded to 1,000. Say how many
-  people a company figure comes from when it is few.
-- Spain only. Do not mix in figures from other countries.
-- Every company is counted, whatever it pays.
-- A company is listed only with a LinkedIn page or a website and at least 5
-  submissions on Levels.fyi from anywhere in the world over every role
-  (`min_global_submissions` in `list_filters`). A company missing from the
-  data may simply be unreported, not absent from Spain.
-- Give the data date and cite "French Top Tech Companies (Levels.fyi data),
-  CC BY-SA 4.0".
-- Answer in the user's language. Region names work in Spanish or English
-  (Madrid, Cataluña, Catalonia, MD, CT).
+- A posting is read from the employer's own board and can be out of date or
+  already filled: check it there before acting on it.
+- `salary` is only what the posting states. A salary in another currency, or
+  on a posting open to several countries, is often another country's range:
+  quote it as published, never as pay in France.
+- A remote posting labelled Europe or EMEA leaves eligibility in France
+  unconfirmed: say so and let the person check with the employer.
+- Answer in the user's language. Region names work in French or English
+  (Île-de-France, Paris Region, IDF; Auvergne-Rhône-Alpes, ARA).
 
 ## Who runs it
 
-- The site is a directory of the companies in Spain worth applying to,
-  refreshed every week. Who runs it and what data it handles:
+- A personal, open-source project by Sathapana Chawananon, a France edition
+  of Spanish Top Tech Companies. Who runs it and what data it handles:
   https://french-top-tech-companies.vercel.app/en/legal/
 
 ## Applying
@@ -303,21 +280,23 @@ server over stdio.
 - Optional demographic questions (pronouns, gender, ethnicity, age,
   disability) stay empty, or "prefer not to say", unless the user gave their
   own answer. Never infer one from a name or the CV.
-- Spanish education, by level and never upwards:
+- French education, by level and never upwards:
 
-  | In Spain | On a form |
+  | In France | On a form |
   |---|---|
-  | ESO | Secondary education |
-  | Bachillerato | High school diploma |
-  | CFGM (Técnico) | Vocational training |
-  | CFGS (Técnico Superior) | Higher vocational / technical diploma. Not a university degree: with only university options, "Other" or ask the user, never Associate's or Bachelor's on your own |
-  | Diplomatura, Ingeniería Técnica, Grado | Bachelor's |
-  | Licenciatura, Ingeniería, Arquitectura (pre-Bologna), Máster | Master's |
-  | Doctorado | PhD |
+  | Brevet | Secondary education |
+  | Baccalauréat (Bac) | High school diploma |
+  | CAP, BEP | Vocational training |
+  | BTS, DUT (Bac+2) | Higher vocational / technical diploma. Not a university degree: with only university options, "Other" or ask the user, never Associate's or Bachelor's on your own |
+  | Licence, Licence professionnelle, BUT, Bachelor (Bac+3) | Bachelor's |
+  | Master, diplôme d'ingénieur, Grande École programme (Bac+5) | Master's |
+  | Doctorat | PhD |
+- Write the cover letter in the posting's language: a posting in French gets
+  a short lettre de motivation in French, specific to the role, from the CV.
+- A location question with no answer on file goes to the user, or stays
+  blank when optional. Never assume one.
 - "How did you hear about us?" is the user's answer: ask them once what to
   put, keep it in their notes and use it from then on. Never make up a source.
-- If we are not able to find the correct location, we are just going to mark 
-  'Spain'.
 - A CAPTCHA or a question asking whether you are a bot or an AI goes to the user:
   hand them the page; never solve or answer it.
 - Verification codes: read the newest email from the board with your own mail

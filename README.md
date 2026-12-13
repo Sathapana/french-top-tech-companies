@@ -1,152 +1,135 @@
-<p align="center"><img alt="La mascota: España con dos ojos y seis brazos que envían CVs" src="docs/img/mascot.gif" width="420"></p>
+<h1 align="center">Postulez à des milliers d'offres tech avec votre agent</h1>
 
-<h1 align="center">Aplica a miles de trabajos en tech con tu agente</h1>
+<p align="center">La data, le ML et l'IA en premier, Paris et le remote en premier. Laissez votre agent postuler pour vous. Gratuit.</p>
 
-<p align="center">Haz que tu agente aplique por ti. Gratis.</p>
+<p align="center"><a href="https://french-top-tech-companies.vercel.app/fr/">french-top-tech-companies.vercel.app</a> · <b>🇫🇷</b> / <a href="./README.en.md">🇬🇧</a></p>
 
-<p align="center"><a href="https://french-top-tech-companies.vercel.app/es/">french-top-tech-companies.vercel.app</a> · <b>🇪🇸</b> / <a href="./README.en.md">🇬🇧</a></p>
+<p align="center"><a href="https://github.com/Sathapana/french-top-tech-companies/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/Sathapana/french-top-tech-companies/actions/workflows/ci.yml/badge.svg?branch=main"></a> <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/license-MIT-0000f2?style=flat"></a> <a href="https://github.com/Sathapana/french-top-tech-companies/commits/main"><img alt="Dernier commit" src="https://img.shields.io/github/last-commit/Sathapana/french-top-tech-companies?style=flat&color=0000f2"></a></p>
 
-<p align="center"><a href="https://github.com/Sathapana/french-top-tech-companies/stargazers"><img alt="Estrellas en GitHub" src="https://img.shields.io/github/stars/Sathapana/french-top-tech-companies?style=flat&logo=github&label=stars&color=0000f2"></a> <a href="https://github.com/Sathapana/french-top-tech-companies/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/Sathapana/french-top-tech-companies/actions/workflows/ci.yml/badge.svg?branch=main"></a> <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/license-MIT-0000f2?style=flat"></a> <a href="https://github.com/Sathapana/french-top-tech-companies/commits/main"><img alt="Último cambio" src="https://img.shields.io/github/last-commit/Sathapana/french-top-tech-companies?style=flat&color=0000f2"></a> <a href="https://glama.ai/mcp/servers/Sathapana/french-top-tech-companies"><img alt="Nota del servidor MCP en Glama" src="https://glama.ai/mcp/servers/Sathapana/french-top-tech-companies/badges/score.svg"></a></p>
+## Connectez-le
 
-<h3 align="center">⭐ ¿Te sirve? Dale una estrella: botón <b>Star</b>, arriba a la derecha de esta página</h3>
-
-<p align="center">Lo mantiene una sola persona, y cada estrella hace que lo encuentre más gente que busca trabajo en España.</p>
-
-## Conéctalo
-
-Pega este enlace en el chat de tu agente y él se conecta solo.
+Collez ce lien dans le chat de votre agent : il se connecte tout seul.
 
 ```text
 https://french-top-tech-companies.vercel.app/mcp
 ```
 
-Sin registro, sin claves y sin instalar nada. Funciona con cualquier agente que admita MCP: Claude Code, Codex, Cursor, Hermes, Grok, Instinct y los demás.
+Sans inscription, sans clé, rien à installer. Ça marche avec tout agent qui prend en charge MCP : Claude Code, Codex, Cursor, Hermes, Grok, Instinct et les autres.
 
-## Cómo funciona
+## Comment ça marche
 
-Tu agente hace el trabajo, tú decides.
+Votre agent fait le travail, vous décidez.
 
-1. **Conéctalo.** Un enlace en tu agente. Sin registro, sin claves y sin instalar nada.
-2. **Pídele ofertas.** «Backend en remoto por encima de 60k». Busca entre las ofertas de hoy y te dice lo que paga cada empresa.
-3. **Aplica con tu sí.** Rellena el formulario con tu CV, te pregunta lo que no sabe y envía solo cuando lo apruebas.
+1. **Connectez-le.** Un lien dans votre agent. Sans inscription, sans clé, rien à installer.
+2. **Demandez des offres.** « Data scientist à Paris ou en remote ». Il cherche parmi les offres du jour, Paris et remote en premier.
+3. **Postulez avec votre accord.** Il remplit le formulaire à partir de votre CV, vous demande ce qu'il ne sait pas et n'envoie qu'une fois que vous validez.
 
-<p align="center"><img alt="La mascota conecta el MCP con un enlace, pide ofertas de software engineer en remoto por encima de 80k, ve lo que paga cada empresa, rellena el formulario con el CV y envía solo con tu sí" src="docs/img/mcp-video.es.gif" width="320"></p>
+Pour qu'il postule bien, donnez-lui une fois votre CV, où et comment vous voulez travailler, vos prétentions salariales et votre autorisation de travail. Ensuite, une phrase suffit :
 
-Para que aplique bien, dale una vez tu CV, dónde y cómo quieres trabajar, el sueldo que pides y tu permiso de trabajo. Después basta una frase:
+> Postule à 5 offres de machine learning engineer à Paris.
 
-> Aplica a 5 ofertas de backend en Barcelona.
+> Trouve des postes de data scientist en remote ouverts à la France qui mentionnent PyTorch et les LLM.
 
-> Aplica a las ofertas en remoto que pueda hacer desde España y que paguen 60.000 € o más.
-
-<img alt="Más de 800 portales y más de 1.000 ofertas al día llegan a find_jobs; con tu CV, find_jobs encuentra ofertas con el sueldo de la empresa, job_questions lee el formulario, el agente escribe la carta y las respuestas y, si das el sí, la envía con su navegador y lo anota con report_application" src="docs/img/apply-flow.es.svg" width="100%">
-
-## Preguntas frecuentes
+## Questions
 
 <details>
-<summary>¿Es gratis?</summary>
+<summary>C'est gratuit ?</summary>
 
-Sí. No hay registro, claves ni nada que instalar: es un enlace que añades a tu agente.
+Oui. Ni inscription, ni clé, rien à installer : c'est un lien que vous ajoutez à votre agent.
 </details>
 
 <details>
-<summary>¿Para qué roles hay ofertas?</summary>
+<summary>Pour quels métiers ?</summary>
 
-Para todos los que las empresas tienen abiertos: ingeniería, datos, producto, diseño, ventas, marketing y los demás.
+La data, le machine learning et l'IA en premier, et tous les autres postes ouverts : ingénierie, produit, design, ventes, marketing et le reste.
 </details>
 
 <details>
-<summary>¿De dónde salen las ofertas?</summary>
+<summary>Quelles entreprises ?</summary>
 
-De los portales de empleo de las propias empresas, más de 800, leídos cada día: puestos en España o en remoto abiertos a España o Europa. Las que ya has visto o a las que ya has aplicado no vuelven a salir.
+Une liste choisie à la main dans [data/companies.json](data/companies.json) : start-up d'IA, tech parisienne, grands groupes de la santé, de l'énergie, des matériaux, de la finance et du conseil, et les bureaux français des géants de la tech. Plus les employeurs dont le site carrières publie des postes techniques ouverts à la France ou à l'Europe. Une entreprise manque ? Ouvrez une [issue](../../issues/new/choose).
 </details>
 
 <details>
-<summary>¿De dónde salen los sueldos?</summary>
+<summary>D'où viennent les offres ?</summary>
 
-De [Levels.fyi](https://www.levels.fyi), y solo de gente cuya ubicación está en España. Cada oferta lleva el sueldo base mediano de la empresa para ese rol y de cuánta gente sale. Las reglas están en [METHODOLOGY.md](METHODOLOGY.md#the-website-and-the-mcp-server).
+Des sites carrières des entreprises elles-mêmes, lus chaque jour : postes à Paris et en France, ou en remote ouverts à la France ou à l'Europe. Sans lieu précisé, Paris (Île-de-France) et le remote passent en premier. Les offres déjà vues ou auxquelles vous avez postulé ne reviennent pas.
 </details>
 
 <details>
-<summary>¿Envía candidaturas sin preguntarme?</summary>
+<summary>Et les salaires ?</summary>
 
-No. Te enseña la candidatura completa y solo la envía cuando dices que sí. Los consentimientos de privacidad los aceptas tú.
+Pas encore. Cette édition commence par les offres ; les salaires déclarés pour la France sur Levels.fyi viendront ensuite, avec les mêmes règles que le projet d'origine (un chiffre seulement à partir de 5 personnes, arrondi à 1 000 €). D'ici là, les outils de salaires sont désactivés.
 </details>
 
 <details>
-<summary>¿Se inventa respuestas?</summary>
+<summary>Envoie-t-il des candidatures sans me demander ?</summary>
 
-No. Rellena con lo que dice tu CV y te pregunta lo que falta, todo en un mensaje. Las preguntas de opinión son tuyas.
+Non. Il vous montre la candidature complète et ne l'envoie que si vous dites oui. Les consentements RGPD, c'est à vous de les donner.
 </details>
 
 <details>
-<summary>¿Qué datos míos se guardan?</summary>
+<summary>Invente-t-il des réponses ?</summary>
 
-Ninguno. Tu CV, tus respuestas y tus candidaturas se quedan en tu agente, en su memoria o en un archivo como `~/job-search.md`. De cada llamada solo se cuenta una estadística anónima.
+Non. Il remplit avec ce que dit votre CV et vous demande le reste, en un seul message. Les questions d'opinion, c'est à vous d'y répondre.
 </details>
 
 <details>
-<summary>¿Y si mi agente no tiene navegador?</summary>
+<summary>Quelles données sont conservées ?</summary>
 
-Instala uno al ir a enviar y lo usa en segundo plano, sin ventana. Solo si no puede, te da el enlace y las respuestas para que la envíes tú. Si un formulario pide un CAPTCHA, te pasa la página. Si una empresa manda un código por correo, lo lee de tu correo si se lo conectas, o te lo pide.
+Aucune. Votre CV, vos réponses et vos candidatures restent dans votre agent, dans sa mémoire ou dans un fichier comme `~/job-search.md`. Chaque appel n'est compté que comme une statistique anonyme.
 </details>
 
 <details>
-<summary>¿Cómo añado mi sueldo?</summary>
+<summary>Et si mon agent n'a pas de navigateur ?</summary>
 
-Súbelo a [Levels.fyi](https://www.levels.fyi/salaries/add). Es anónimo y cuenta desde la siguiente actualización, cada semana.
+Il en prépare un au moment d'envoyer et le fait tourner en arrière-plan, sans fenêtre. S'il n'y arrive pas, il vous donne le lien et les réponses pour envoyer vous-même. Si un formulaire demande un CAPTCHA, il vous passe la page. Si une entreprise envoie un code par e-mail, il le lit dans votre boîte si vous la connectez, sinon il vous le demande.
 </details>
 
-## Para desarrolladores
+## Pour les développeurs
 
 <details>
-<summary>Herramientas del MCP</summary>
+<summary>Outils MCP</summary>
 
-El servidor se llama `tech-pay-france`. Tu agente elige la herramienta, no tienes que nombrarla.
+Le serveur s'appelle `tech-pay-france`. Votre agent choisit l'outil, vous n'avez pas à le nommer.
 
-- `find_jobs` busca entre las ofertas abiertas del día por texto, rol, región, modalidad, nivel, años de experiencia, empresa y sueldo mínimo. Por defecto exige que la oferta publique un mínimo bruto anual en euros que alcance el umbral. Con `salary_mode: "compatible"` también admite rangos cuyo máximo lo alcance y, si falta la cifra, la mediana de la empresa para el rol. Si nada encaja, dice qué filtro sobra y propone las más cercanas.
-  Para exigir dos tecnologías usa `must_have: ["python", "django"]`. Puedes priorizar otras con `nice_to_have`, excluir empresas o palabras, y filtrar por idioma, antigüedad de la oferta, contrato, jornada, visado y días de oficina. Usa `compact: true` o `fields` y pasa `next_cursor` como `cursor` con los mismos filtros.
-  Al combinar una ciudad con `workplace: "remote"` se incluyen las ofertas en remoto desde toda España. Usa `location_scope: "local"` para exigir la ciudad o `"international"` para añadir puestos europeos y globales cuya disponibilidad en España hay que confirmar. Revisa `workplace_conflict` cuando las fuentes discrepen.
-  El orden por relevancia reparte las ofertas equivalentes entre empresas. `rank` indica la posición global y `diversify: false` desactiva el reparto. `sort_by: "salary"` prioriza los mínimos publicados. `include_first_seen: true` permite usar la primera observación si falta la fecha de publicación.
-  `applied_aliases` indica los filtros interpretados. Los parámetros desconocidos o contradictorios devuelven un error. `index_quality` resume la cobertura y `no_match.missing_data` identifica los filtros sin datos.
-- `match_jobs` muestra qué habilidades menciona cada oferta y cuáles faltan. Envía solo la lista de habilidades y las preferencias. El CV se queda con tu agente.
-- `get_jobs` recupera hasta 25 ofertas por ID, `compare_jobs` compara hasta 10 y `similar_jobs` busca alternativas.
-- `check_jobs` y `application_requirements` consultan hasta cinco formularios para comprobar su disponibilidad y anticipar preguntas y documentos. Si falla la consulta, la oferta queda sin verificar.
-- `salary_benchmark` compara una oferta de sueldo base anual bruto con la mediana para el rol.
-- `job_changes` muestra altas, retiradas, reaperturas y cambios de sueldo o modalidad desde una fecha. Guarda `as_of` tras la última página. El historial conserva hasta 30 días o 20.000 cambios. Una retirada del índice por sí sola no confirma el cierre.
-- `company_hiring` y `market_insights` muestran hasta 90 días de evolución de las ofertas por empresa y del mercado. Los recuentos miden ofertas abiertas.
-- `job_questions` lee en directo el formulario de una oferta: cada pregunta, si es obligatoria y si la respondes tú o el agente.
-- `application_guide` da el procedimiento para aplicar por alguien y la plantilla de notas que guarda el agente.
-- `report_application` anota cómo fue cada solicitud y qué hizo falta para enviarla. No lleva nada sobre ti.
-- `salary_stats` da el sueldo base mediano, la horquilla y el total para un rol, región y experiencia.
-- `top_companies` lista las empresas que más pagan para un rol, región y experiencia.
-- `company_salaries` da lo que paga una empresa, en total y por rol, región o experiencia.
-- `list_filters` lista roles, regiones, tramos de experiencia y la fecha de los datos.
+- `find_jobs` cherche dans les offres du jour par texte, métier, région, mode de travail, niveau, années d'expérience, entreprise et salaire minimum. Les régions sont les régions françaises (`IDF`, `ARA`, `OCC`...) ou leur nom, une ville (Paris, Lyon, Toulouse), `France` ou `remote`. Sans région, Paris et le remote ouvert à la France passent en premier, puis le remote en Europe, puis le reste de la France ; `location_match` dit lequel.
+  Exigez deux technologies avec `must_have: ["python", "pytorch"]`. Classez vos préférences avec `nice_to_have`, excluez des employeurs ou des mots-clés, et filtrez par langue, ancienneté de l'offre, contrat (CDI, CDD, stage ou alternance, freelance), temps de travail, sponsoring de visa et jours au bureau.
+- `match_jobs` liste les compétences que chaque offre mentionne et celles qu'elle omet. N'envoyez que des compétences : votre CV reste chez votre agent.
+- `get_jobs` récupère jusqu'à 25 offres par identifiant, `compare_jobs` en compare jusqu'à 10 et `similar_jobs` trouve des alternatives.
+- `check_jobs` et `application_requirements` vérifient jusqu'à cinq formulaires : disponibilité, questions et pièces jointes.
+- `job_changes` suit les ajouts, retraits, réouvertures et changements ; `company_hiring` et `market_insights` donnent jusqu'à 90 jours de comptes quotidiens d'offres.
+- `job_questions` lit en direct le formulaire de candidature d'une offre, y compris en français (titre de séjour, prétentions salariales, RGPD...).
+- `application_guide` donne la marche à suivre pour postuler pour quelqu'un et le modèle des notes que garde l'agent.
+- `report_application` enregistre comment s'est passée chaque candidature. Rien sur vous.
+- `list_filters` liste les métiers, les régions, les tranches d'expérience et la date des données.
+- `salary_stats`, `top_companies`, `company_salaries` et `salary_benchmark` reviendront quand la France aura des salaires.
 
 </details>
 
 <details>
-<summary>Servidor, datos y código</summary>
+<summary>Serveur, données et code</summary>
 
-- Streamable HTTP en `https://french-top-tech-companies.vercel.app/mcp`, sin autenticación y con CORS abierto.
-- El mismo servidor por stdio, con Node 22 o posterior y sin dependencias: `node scripts/mcp-stdio.mjs`.
-- Los datos en [data.json](https://french-top-tech-companies.vercel.app/api/v1/data.json), las ofertas en [jobs.json](https://french-top-tech-companies.vercel.app/api/v1/jobs.json) y un resumen en [llms.txt](https://french-top-tech-companies.vercel.app/llms.txt).
-- Una [skill para agentes](skills/tech-pay-france/SKILL.md) con cómo leer las cifras.
+- HTTP streamable sur `https://french-top-tech-companies.vercel.app/mcp`, sans authentification, CORS ouvert.
+- Le même serveur en stdio, avec Node 22 ou plus et sans dépendance : `node scripts/mcp-stdio.mjs`.
+- Les entreprises dans [data.json](https://french-top-tech-companies.vercel.app/api/v1/data.json), les offres dans [jobs.json](https://french-top-tech-companies.vercel.app/api/v1/jobs.json) et un résumé dans [llms.txt](https://french-top-tech-companies.vercel.app/llms.txt).
+- En local : `python scripts/site.py --seed`, puis `node scripts/jobs.mjs` pour les offres.
 
 </details>
 
-## Contribuir
+## Contribuer
 
-Los pull requests son bienvenidos, y un [issue](../../issues/new/choose) también si prefieres hablarlo antes.
+Les pull requests sont les bienvenues, et une [issue](../../issues/new/choose) aussi si vous préférez en parler d'abord.
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): cómo añadir un sueldo o una empresa y cómo abrir un pull request.
-- [Código de conducta](CODE_OF_CONDUCT.md): lo que se espera de quien participa.
-- [SECURITY.md](SECURITY.md): cómo avisar de un fallo de seguridad.
-- [METHODOLOGY.md](METHODOLOGY.md) explica las reglas y [docs/CONTEXT.md](docs/CONTEXT.md) por qué el código es como es.
+- [CONTRIBUTING.md](CONTRIBUTING.md) : comment ajouter une entreprise et ouvrir une pull request.
+- [Code de conduite](CODE_OF_CONDUCT.md) : ce qu'on attend de chacun.
+- [SECURITY.md](SECURITY.md) : comment signaler un problème de sécurité.
+- [METHODOLOGY.md](METHODOLOGY.md) explique les règles et [docs/CONTEXT.md](docs/CONTEXT.md) pourquoi le code est ainsi.
 
-## Licencia y aviso
+## Crédits, licence et avertissement
 
-El código es [MIT](LICENSE) y los datos de `data/` [CC BY-SA 4.0](LICENSE-DATA). Los salarios se leen de [Levels.fyi](https://www.levels.fyi) y siguen sujetos a sus condiciones.
+Une édition française de [Spanish Top Tech Companies](https://github.com/pugarte7/spanish-top-tech-companies) de Pablo Ugarte, dont elle reprend le crawler, le serveur MCP et les règles.
 
-> Data source: Levels.fyi (https://www.levels.fyi)
+Le code est sous licence [MIT](LICENSE) et les données de `data/` sous [CC BY-SA 4.0](LICENSE-DATA).
 
-Proyecto independiente, sin relación con Levels.fyi ni con ninguna de las empresas. Las cifras resumen salarios que otras personas han reportado. Pueden estar incompletas, desactualizadas o mal, y no son ofertas ni asesoramiento financiero o legal. Si quieres que se quite o corrija algo, sobre una empresa o sobre ti, abre un [issue](../../issues/new/choose) o escribe a ugartep117@gmail.com. Quién está detrás y qué datos se tratan: [aviso legal y privacidad](https://french-top-tech-companies.vercel.app/es/legal/).
+Un projet indépendant, sans lien avec les entreprises listées. Les offres sont lues sur les sites carrières des employeurs et peuvent être périmées ou déjà pourvues : vérifiez-les là-bas avant d'agir. Rien ici n'est une offre ni un conseil. Pour faire retirer ou corriger une information, sur une entreprise ou sur vous, ouvrez une [issue](../../issues/new/choose). Qui est derrière et quelles données sont traitées : [mentions légales et confidentialité](https://french-top-tech-companies.vercel.app/fr/legal/).

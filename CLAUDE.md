@@ -1,13 +1,42 @@
 # french-top-tech-companies
 
-What tech companies in Spain pay and which of them are hiring: the MCP server
-at french-top-tech-companies.vercel.app/mcp (the core), the website and its JSON, built
-from Levels.fyi submissions and the companies' own job boards. Read
+Which tech companies in France are hiring, Paris and remote first, data/ML/AI
+roles first: the MCP server at french-top-tech-companies.vercel.app/mcp (the
+core), the website and its JSON, built from a hand-picked company list and the
+companies' own job boards. A hard fork of pugarte7/spanish-top-tech-companies
+(Spain); upstream fixes are cherry-picked by hand. Read
 [docs/CONTEXT.md](docs/CONTEXT.md) before changing the data pipeline: it holds
 the Levels.fyi traps in detail.
 
-After any data change: `python3 scripts/validate.py && python3 scripts/site.py
---refresh`, and commit the regenerated `data/`, never `companies.csv`.
+## The France edition now
+
+- Jobs first, no salaries yet. `data/companies.json` is the hand-picked list;
+  `python scripts/site.py --seed` builds `data.json` from it with
+  `"salaries": false`, and the MCP's salary tools (`salary_stats`,
+  `top_companies`, `company_salaries`, `salary_benchmark`) are then left out
+  of tools/list (`salariesOn()` in `api/mcp.js`). After a change to the list:
+  `python scripts/site.py --seed` and commit the regenerated `data/`.
+- Places: `paris`, `france`, `remote-france`, `remote-europe`
+  (`lib/ats/ranking/location.js`, `FRANCE_CLASSES` in `scripts/jobs.mjs`);
+  régions are ISO 3166-2:FR codes (`IDF`, `ARA`...). With no place asked,
+  `find_jobs` ranks Paris and remote open to France first (`wherever()` in
+  `api/mcp.js`, `geo` in `api/_search.js`). `lib/ats/country.js` names the
+  country for the adapters.
+- The site is French first (`/fr/`, the bare domain goes there), English
+  second. The mascot (`web/mascot.js`), the link previews, the README video and
+  the flow diagram still show Spain or its salaries and wait to be redrawn;
+  the READMEs leave them out until then, and `web/og-fr.png` is a copy of the
+  English one.
+- Workflows that need the original maintainer's secrets or listings sit in
+  `.github/disabled-workflows/`; `ci.yml`, `deploy.yml` and `boards.yml` run.
+- Everything below about Levels.fyi, `companies.csv`, the private repo and
+  the weekly refresh describes the salary phase, still to come for France
+  with Sath's own Levels.fyi account and private data repo. Read "Spain" there
+  as "France" when that work starts.
+
+After any salary data change (salary phase): `python3 scripts/validate.py &&
+python3 scripts/site.py --refresh`, and commit the regenerated `data/`, never
+`companies.csv`.
 
 ## Privacy
 
