@@ -339,16 +339,16 @@ function stateOf(form) {
   assert.deepEqual([ep.form.questions[1].type, ep.form.questions[3].shown_if, ep.form.questions[5].category, ep.form.captcha, stateOf(ep.form)],
     ["country", "Experience is CV", "consent", false, "readable"]);
   assert.deepEqual(await readForm(ja("epam-es", "x", epUrl), answer({ [epUrl]: nextPage(epData({ is_expired: true })) })).then((r) => [r.outcome, r.closed]), ["gone", true]);
-  // Revolut: the apply page's questions for Spain (or every place), and the widget's captcha.
+  // Revolut: the apply page's questions for France (or every place), and the widget's captcha.
   const rid = "00000000-1111-4222-8333-444444444444";
   const rvUrl = `https://www.revolut.com/careers/apply/${rid}/`;
   const rv = await readForm(ja("revolut", rid, `https://www.revolut.com/careers/position/inventado-${rid}/`), answer({ [rvUrl]: nextPage({ props: { pageProps: {
-    position: { description: "<p>Rol inventado.</p>", locations: [{ name: "Portugal - Remote" }, { name: "Spain - Remote" }] },
+    position: { description: "<p>Rol inventado.</p>", locations: [{ name: "Portugal - Remote" }, { name: "France - Remote" }] },
     applicationSettings: { enable_phone_number_field: true, enable_resume_field: true, enable_preferred_work_location_field: true },
     questions: { sections: [{ questions: [{ internal_data_id: "q-1", title: "Have you worked here before?", internal_data_type: "dropdown_application_form_question", optional: false, locations: [], options: [{ option: "Yes" }, { option: "No" }] },
       { internal_data_id: "q-2", title: "Only for Poland", internal_data_type: "dropdown_application_form_question", locations: ["Poland - Remote"], options: [{ option: "A" }] }] }] } } } }) }));
   assert.deepEqual(keys(rv.form), ["name", "email", "phone", "locations", "resume", "q-1"]);
-  assert.deepEqual([rv.form.questions[3].options[0], rv.form.apply_url, stateOf(rv.form)], ["Spain - Remote", rvUrl, "captcha"]);
+  assert.deepEqual([rv.form.questions[3].options[0], rv.form.apply_url, stateOf(rv.form)], ["France - Remote", rvUrl, "captcha"]);
   // Akkodis: the page's applyUri is a Talentsoft candidate area, an account first.
   const akUrl = "https://www.akkodis.com/es-es/careers/jobs/inventado/2023-99999";
   const ak = await readForm(ja("akkodis-es", "2023-99999", akUrl), answer({ [akUrl]: `<html>${ld("<p>Proyecto inventado.</p>")}<script>{"jobId":"2023-99999",` +

@@ -25,6 +25,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import lib  # noqa: E402
+import fetch_spain  # noqa: E402
+
+# The France edition has no Levels.fyi country id yet (feed() refuses to
+# query without one); these tests stub the network, so any id will do.
+fetch_spain.SPAIN_COUNTRY_ID = 0
 
 UNSCOPED = "https://www.levels.fyi/companies/adyen/salaries"
 PER_LOCATION = ("https://www.levels.fyi/companies/adyen/salaries"
@@ -53,7 +58,7 @@ def entry(url: str | None, notes: str = "", source: str = "levels.fyi", **fields
 
 
 def row(slug: str = "acme", base: float = 100000, years=8,
-        where: str = "Madrid, MD, Spain", uuid: str | None = None,
+        where: str = "Paris, IDF, France", uuid: str | None = None,
         role: str = "software-engineer", **extra) -> dict:
     """One row of the signed-in feed, the shape api.levels.fyi serves."""
     return {"uuid": uuid or f"{slug}-{base}-{years}-{where}",
@@ -361,13 +366,13 @@ def test_foreign_rows_are_skipped() -> None:
     The same guard that has had to be enforced twice elsewhere: a Berlin
     submission arriving in the Spanish feed is still a German salary.
     """
-    print("fetch_spain skips a submission from outside Spain")
+    print("fetch_spain skips a submission from outside France")
 
     by_slug, skipped = fed([row(where="Berlin, BE, Germany", uuid="de"),
                             row(uuid="es")])
     entries = by_slug["acme"]["entries"]
-    check("only the Spanish submission survives",
-          [(e["city"], e["region"]) for e in entries], [("Madrid", "MD")])
+    check("only the French submission survives",
+          [(e["city"], e["region"]) for e in entries], [("Paris", "IDF")])
     check("the foreign one is counted", skipped["foreign"], 1)
 
 
@@ -816,12 +821,12 @@ def test_normalization() -> None:
     print("locations, titles and specializations normalize")
 
     check("a Levels.fyi location splits",
-          lib.split_location("Barcelona, CT, Spain"), ("Barcelona", "CT"))
+          lib.split_location("Lyon, ARA, France"), ("Lyon", "ARA"))
     check("a radar-style region name maps to its code",
-          lib.split_location("Palma, Illes Balears, Spain"), ("Palma", "IB"))
-    check("a misspelled city is fixed", lib.split_location("1A Coruna, GA, Spain"),
-          ("A Coruna", "GA"))
-    check("a bare city has no region", lib.split_location("Madrid, Spain"), ("Madrid", None))
+          lib.split_location("Lille, Hauts-de-France, France"), ("Lille", "HDF"))
+    check("a misspelled city is fixed", lib.split_location("Paris La Defense, IDF, France"),
+          ("La Défense", "IDF"))
+    check("a bare city has no region", lib.split_location("Paris, France"), ("Paris", None))
 
     check("seniority words are stripped for the title lookup",
           lib.title_slug("software-engineer", "Senior Data Engineer"), "data-engineer")
@@ -853,7 +858,7 @@ def test_normalization() -> None:
           (found["title"], found["specialization"], found["work_arrangement"],
            found["employment_type"], found["perspective"], found["region"],
            found["currency"], found["reported"]),
-          ("data-engineer", "data", "remote", "contract", "offer", "MD", "EUR", "2026-06"))
+          ("data-engineer", "data", "remote", "contract", "offer", "IDF", "EUR", "2026-06"))
 
 
 def test_radar_enrichment() -> None:
@@ -865,14 +870,14 @@ def test_radar_enrichment() -> None:
                "tipo": "producto", "remoto": "hibrido", "cif": "B12345678",
                "enlaces": {"web": "https://acme.com", "empleo": "https://acme.com/jobs",
                            "github": "https://github.com/acme"},
-               "oficinas": [{"municipio": "Barcelona", "comunidad": "Cataluña",
-                             "lat": 41.38, "lon": 2.17}],
+               "oficinas": [{"municipio": "Lyon", "comunidad": "Auvergne-Rhône-Alpes",
+                             "lat": 45.76, "lon": 4.84}],
                "stack": [{"tecnologia": "Python"}, {"tecnologia": "TypeScript"}]}
     wanted = fetch_radar.fields(empresa)
     check("a radar company maps to our columns",
           (wanted["company_type"], wanted["remote_policy"], wanted["offices"],
            wanted["stack"], wanted["cif"]),
-          ("product", "hybrid", ["Barcelona, CT (41.38,2.17)"],
+          ("product", "hybrid", ["Lyon, ARA (45.76,4.84)"],
            ["Python", "TypeScript"], "B12345678"))
 
     company = acme(entry(PER_LOCATION), website=None, linkedin_url="https://www.linkedin.com/company/acme")
@@ -958,7 +963,7 @@ def test_agents_see_only_groups_of_five() -> None:
     check("a company's groups leave Barcelona out",
           sorted(key.split("|")[1] for key, found in data["company_cells"].items()
                  if key.split("|")[0] == key.split("|")[2] == "" and found), ["", "MD", "VC"])
-    check("llms-full.txt renders", "## By region" in site_build.llms_full(data), True)
+    check("llms-full.txt renders", all(h in site_build.llms_full(data) for h in ("## Companies", "## Régions")), True)
 
 
 def test_location_files_list_companies_all_there() -> None:
@@ -1033,9 +1038,9 @@ def test_job_boards_follow_the_ranking() -> None:
     check("and change nothing else", [c for c in with_remote["companies"] if not c.get("remote")],
           boards["companies"])
     check("one entry per company with a board, as lib/ats reads them", boards["companies"], [
-        {"name": "Acme", "ats": "greenhouse", "board": "acme", "tier": "A", "tags": ["spain", "madrid"]},
+        {"name": "Acme", "ats": "greenhouse", "board": "acme", "tier": "A", "tags": ["france", "madrid"]},
         {"name": "Beta", "ats": "lever", "board": "beta", "tier": "B",
-         "tags": ["spain", "a-coruna", "madrid"], "region": "eu"}])
+         "tags": ["france", "a-coruna", "madrid"], "region": "eu"}])
     check("in its list format", (boards["version"], boards["data_as_of"]), (1, data["data_as_of"]))
 
 

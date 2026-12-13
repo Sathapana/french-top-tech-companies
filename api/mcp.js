@@ -763,13 +763,17 @@ const SYNONYMS = [
   ["backend", "back end"], ["fullstack", "full stack"], ["ml", "machine learning"],
   ["ai", "artificial intelligence", "ia"], ["qa", "quality assurance"], ["infra", "infrastructure"],
   ["k8s", "kubernetes"], ["js", "javascript"], ["ts", "typescript"], ["pm", "product manager"],
-  ["ux", "user experience"], ["engineer", "ingenieur", "ingenieure"],
-  ["developer", "developpeur", "developpeuse", "programmer"],
-  ["data", "donnees"], ["senior", "sr"], ["junior", "jr"], ["remote", "teletravail", "a distance"],
-  ["security", "securite"], ["sales", "commercial", "ventes"], ["designer", "designeuse"],
-  ["presales", "pre sales", "avant vente"], ["researcher", "chercheur", "chercheuse"],
+  // French first, and Spanish kept: remote postings open to Europe come in both.
+  ["ux", "user experience"], ["engineer", "ingenieur", "ingenieure", "ingeniero", "ingeniera"],
+  ["developer", "developpeur", "developpeuse", "programmer", "desarrollador", "desarrolladora", "programador"],
+  ["data", "donnees", "datos"], ["senior", "sr"], ["junior", "jr"],
+  ["remote", "teletravail", "a distance", "remoto", "teletrabajo"],
+  ["security", "securite", "seguridad"], ["sales", "commercial", "ventes", "ventas"],
+  ["designer", "designeuse", "disenador", "disenadora"],
+  ["presales", "pre sales", "avant vente", "preventa"], ["researcher", "chercheur", "chercheuse"],
   ["internship", "stage", "stagiaire"], ["apprenticeship", "alternance", "alternant", "alternante", "apprenti"],
-  ["graduate", "new grad", "jeune diplome", "jeune diplomee"],
+  ["graduate", "new grad", "jeune diplome", "jeune diplomee", "recien titulado", "recien titulada",
+   "recien graduado", "recien graduada", "recien licenciado", "recien licenciada"],
 ];
 const SYNONYM_OF = new Map(SYNONYMS.flatMap((group) => group.map((w) => [w, group])));
 const PHRASES = new Set([...SYNONYMS.flat(), ...QUERY_KEYWORD.keys()].filter((w) => w.includes(" ")));

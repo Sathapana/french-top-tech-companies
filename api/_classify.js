@@ -253,24 +253,24 @@ export function yearsAsked(text) {
 
 // --- Way of working ------------------------------------------------------------------
 
-export const REMOTE = /\b(remote|remoto|teletrabajo|anywhere)\b/;
+export const REMOTE = /\b(remote|remoto|teletrabajo|teletravail|anywhere)\b/;
 
 // A title can be the only indication of the work arrangement. Match mode
 // labels and explicit phrases, avoiding topics like hybrid cloud, remote
 // monitoring, on-site SEO or hybrid vehicles.
 function titleWorkplace(title) {
   const t = norm(title);
-  if (!t || /\b(?:not|no|non|sin) (?:fully |100 ?% )?(?:remote|remoto|teletrabajo|hybrid|hibrido)\b/.test(t)) return null;
+  if (!t || /\b(?:not|no|non|sin) (?:fully |100 ?% )?(?:remote|remoto|teletrabajo|teletravail|hybrid|hibrido)\b/.test(t)) return null;
   const hybrid = /\b(?:hybrid|hibrid[oa]|hybride)\b(?! (?:cloud|vehicles?|cars?|engines?|electric|power|plants?|systems?|solutions?)\b)/.test(t)
     && /(?:^(?:hybrid|hibrido|hybride)\b|[(|/,]\s*(?:hybrid|hibrid[oa]|hybride)\b|\b(?:hybrid|hibrido|hybride)\s*\)?$|\b(?:modelo|modalidad) hibrid[oa]\b)/.test(t);
-  const onsite = /(?:^(?:presencial|on ?site)\b(?! seo)|[(|/,]\s*(?:presencial|on ?site)\b|\b(?:presencial|on ?site)\s*\)?$)/.test(t);
-  const remote = /\b(?:remote|remoto|teletrabajo)\b/.test(t);
+  const onsite = /(?:^(?:presencial|presentiel|sur site|on ?site)\b(?! seo)|[(|/,]\s*(?:presencial|presentiel|sur site|on ?site)\b|\b(?:presencial|presentiel|sur site|on ?site)\s*\)?$)/.test(t);
+  const remote = /\b(?:remote|remoto|teletrabajo|teletravail)\b/.test(t);
   if ((hybrid || onsite) && remote && /\b(?:or|o|and|y)\b|(?:remote|remoto|hybrid|hibrido)\s*\//.test(t)) return null;
   if (hybrid && onsite) return null;
   if (hybrid) return "hybrid";
   if (onsite) return "onsite";
   if (remote && !/\b(?:canada|us only|uk only|usa|united states)\b/.test(t) &&
-      /(?:\((?:remote|remoto)(?:[,)]| esp)|(?:^|[,.|/ ])(?:remote|remoto)$)/.test(t)) return "remote";
+      /(?:\((?:remote|remoto|teletravail)(?:[,)]| esp| fr)|(?:^|[,.|/ ])(?:remote|remoto|teletravail)$)/.test(t)) return "remote";
   return workplaceAsked(t);
 }
 

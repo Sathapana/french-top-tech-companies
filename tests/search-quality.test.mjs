@@ -13,7 +13,7 @@ const env = { jobs, companies: read(api + "company-cells.json") };
 const at = Date.parse(jobs.generated_at);
 const bases = [{}, { role: "backend" }, { role: "frontend" }, { role: "software-engineer" },
   { query: "python django" }, { query: "data scientist" }, { role: "DevOps" },
-  { role: "product manager" }, { region: "Madrid" }, { region: "Barcelona" }];
+  { role: "product manager" }, { region: "Paris" }, { region: "Lyon" }, { region: "IDF" }];
 
 const filters = [
   [{ workplace: "remote" }, j => j.workplace === "remote"],

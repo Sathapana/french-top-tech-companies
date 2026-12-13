@@ -10,9 +10,14 @@ import { redact } from "../api/_track.js";
 import { viterbitApplyUrl, viterbitFields } from "../api/_viterbit.js";
 import { keywordsOf, seniorityOf, titleRoles, yearsAsked } from "../api/_classify.js";
 
-const DATA = "_site/api/v1/data.json";
+// The France edition has no salaries yet: the site's own data.json says
+// "salaries": false. The salary tools are tested on tests/fixtures/salaries/,
+// the Spanish edition's last aggregates with its regions renamed to French
+// régions (Madrid as IDF, Catalonia as ARA...), and the seed is checked below.
+const DATA = "tests/fixtures/salaries/data.json";
+const SEED = "_site/api/v1/data.json";
 const JOBS = "tests/fixtures/jobs.sample.json";
-const COMPANIES = "_site/api/v1/company-cells.json";
+const COMPANIES = "tests/fixtures/salaries/company-cells.json";
 const data = JSON.parse(readFileSync(DATA, "utf8"));
 const index = JSON.parse(readFileSync(JOBS, "utf8"));
 const table = JSON.parse(readFileSync(COMPANIES, "utf8"));
@@ -29,19 +34,19 @@ const calls = [
   { method: "tools/list" },
   { method: "ping" },
   tool("salary_stats", {}),
-  tool("salary_stats", { role: "Software Engineer", region: "Cataluña", years: 6 }),
-  tool("salary_stats", { role: "software-engineer", region: "melilla", years: "20+" }),
+  tool("salary_stats", { role: "Software Engineer", region: "Auvergne-Rhône-Alpes", years: 6 }),
+  tool("salary_stats", { role: "software-engineer", region: "corse", years: "20+" }),
   tool("salary_stats", { years: "6" }),
   tool("salary_stats", { years: 5.9 }),
   tool("salary_stats", { years: true }),
-  tool("top_companies", { role: "software-engineer", region: "madrid", limit: 5 }),
+  tool("top_companies", { role: "software-engineer", region: "paris", limit: 5 }),
   tool("top_companies", { search: "glo" }),
   tool("top_companies", { limit: "abc" }),
   tool("top_companies", { limit: null }),
   tool("top_companies", { limit: 3.0 }),
   tool("company_salaries", { name: "glovo" }),
   tool("company_salaries", { name: "glovo", role: "software-engineer" }),
-  tool("company_salaries", { name: "glovo", region: "CT", years: "5-7" }),
+  tool("company_salaries", { name: "glovo", region: "ARA", years: "5-7" }),
   tool("company_salaries", { name: "a" }),
   tool("company_salaries", {}),
   tool("salary_stats", { role: "  ", region: "" }),
@@ -63,8 +68,8 @@ const calls = [
   tool("find_jobs", { query: "BACKEND" }),
   tool("find_jobs", { query: "tecnologia" }),
   tool("find_jobs", { region: "remote" }),
-  tool("find_jobs", { region: "Cataluña" }),
-  tool("find_jobs", { region: "MD", workplace: "onsite" }),
+  tool("find_jobs", { region: "Auvergne-Rhône-Alpes" }),
+  tool("find_jobs", { region: "IDF", workplace: "onsite" }),
   tool("find_jobs", { workplace: "remote" }),
   tool("find_jobs", { company: "glovo" }),
   tool("find_jobs", { company: "GLOVO", exclude: ["greenhouse:glovo:7000001"] }),
@@ -111,21 +116,21 @@ const expected = [
   ["tools/list lists the available tools", (r) => r.result.tools.map((t) => t.name).join() ===
     "salary_stats,top_companies,company_salaries,list_filters,find_jobs,match_jobs,job_questions,report_application,application_guide,job_changes,company_hiring,market_insights,get_jobs,compare_jobs,check_jobs,application_requirements,similar_jobs,salary_benchmark"],
   ["ping", (r) => JSON.stringify(r.result) === "{}"],
-  ["all of Spain", (r) => out(r).result.people === data.cells["||"].n],
+  ["all of France", (r) => out(r).result.people === data.cells["||"].n],
   ["names resolve and years are bucketed", (r) => JSON.stringify(out(r).selection) ===
-    JSON.stringify({ role: "software-engineer", region: "CT", years: "5-7" })],
+    JSON.stringify({ role: "software-engineer", region: "ARA", years: "5-7" })],
   ["a small selection is withheld, not guessed", (r) => out(r).result === null && /widen/.test(out(r).reason)],
   ["years as a string of digits", (r) => out(r).selection.years === "5-7"],
   ["5.9 years is refused", toolError],
   ["true is not a number of years", toolError],
-  ["top companies honour the limit", (r) => out(r).result.length <= 5 && out(r).selection.region === "MD"],
+  ["top companies honour the limit", (r) => out(r).result.length <= 5 && out(r).selection.region === "IDF"],
   ["search narrows by name", (r) => out(r).result.every((c) => /glo/i.test(c.company))],
   ["a limit that is not a number is refused", toolError],
   ["a null limit is the default", (r) => out(r).result.length <= 20],
   ["3.0 is a whole limit", (r) => out(r).result.length <= 3],
   ["one company", (r) => out(r).company === "Glovo" && out(r).groups.length > 0],
   ["a company by role keeps to that role", (r) => out(r).groups.every((g) => g.role === "software-engineer")],
-  ["a company by region and years", (r) => out(r).groups.every((g) => g.region === "CT" && g.years === "5-7")],
+  ["a company by region and years", (r) => out(r).groups.every((g) => g.region === "ARA" && g.years === "5-7")],
   ["an ambiguous name lists the matches", (r) => toolError(r) && /several companies match/.test(r.result.content[0].text)],
   ["a company needs a name", (r) => toolError(r) && /name is required/.test(r.result.content[0].text)],
   ["a blank role is all roles", (r) => out(r).selection.role === null && out(r).result.people === data.cells["||"].n],
@@ -150,8 +155,8 @@ const expected = [
   ["a query ignores accents and reads the department", (r) => ids(r).join() === "greenhouse:not-on-file:7000013"],
   ["region remote", (r) => ids(r).length === 2 && out(r).jobs.every((j) => j.workplace === "remote") &&
     out(r).filters.region === "remote"],
-  ["a region by name matches its cities", (r) => out(r).filters.region === "CT" && ids(r).length === 6 &&
-    out(r).jobs.every((j) => /Barcelona/.test(j.location))],
+  ["a region by name matches its cities", (r) => out(r).filters.region === "ARA" && ids(r).length === 6 &&
+    out(r).jobs.every((j) => /Lyon/.test(j.location))],
   ["region and workplace together", (r) => ids(r).join() === "greenhouse:adyen:7000004"],
   ["workplace remote", (r) => out(r).jobs.every((j) => j.workplace === "remote") && ids(r).length === 2],
   ["a company by slug", (r) => out(r).jobs.length === 2 && out(r).jobs.every((j) => j.company === "Glovo")],
@@ -187,7 +192,7 @@ const expected = [
     /^First a Chromium.*Claude in Chrome.*Playwright/.test(out(r).sending.get_a_browser.order) &&
     /headless/.test(out(r).sending.get_a_browser.in_the_background) &&
     out(r).sending.get_a_browser.how.some((x) => /@playwright\/mcp@0\.0\.86 --headless/.test(x)) &&
-    out(r).rules.some((x) => /location question.*ask the person.*Never assume Spain/.test(x)) &&
+    out(r).rules.some((x) => /location question.*ask the person.*Never assume France/.test(x)) &&
     out(r).sending.with_a_browser.some((x) => /email through an MCP server/.test(x))],
   ["application_guide for one client", (r) => /~\/job-search\.md/.test(out(r).state_document.where) &&
     out(r).sending.get_a_browser.how.length === 2 && /chrome/.test(out(r).sending.get_a_browser.how[0])],
@@ -331,7 +336,7 @@ for (const n of [1, 3]) {
   const got = (await toolCall("company_salaries", { name: c.name })).structuredContent;
   const row = overall.find((a) => data.companies[a.c] === c);
   report(`a company with ${n} salar${n === 1 ? "y" : "ies"} is returned with its count and the few flag`,
-    got?.company === c.name && got.salaries_in_spain === n && sameFigures(got.groups[0], row) &&
+    got?.company === c.name && got.salaries_in_france === n && sameFigures(got.groups[0], row) &&
     got.groups[0].people === n && got.groups.every((g) => g.few === true && g.p25_base_eur === null) &&
     /one person it is that person's salary/.test(got.few_note), got);
 }
@@ -511,8 +516,8 @@ report("salary context is the table's row for the role, else, for a technical po
 // Prosegur's salaries are engineers, IT and a project manager: its figure stands beside
 // its DevOps posting, never beside a back office or a sales one.
 const prosegurJob = (id, title, roles) => ({ id: `jsonld:careers-es.prosegur.com/sitemap.xml:${id}`, company: "Prosegur",
-  slug: "prosegur", title, ats: "jsonld", url: `https://careers-es.prosegur.com/${id}/`, location: "Madrid, Spain",
-  location_classes: ["spain"], workplace: null, roles, seniority: null, years: null, keywords: [] });
+  slug: "prosegur", title, ats: "jsonld", url: `https://careers-es.prosegur.com/${id}/`, location: "Paris, France",
+  location_classes: ["paris"], workplace: null, roles, seniority: null, years: null, keywords: [] });
 const prosegur = (await run("find_jobs", { company: "prosegur" }, { jobs: { ...index, jobs: [
   prosegurJob("p1", "Devops Cloud Engineer", ["software-engineer"]),
   prosegurJob("p2", "Administrativo/a Back Office Bancario", []),
@@ -536,12 +541,14 @@ report("without the companies table find_jobs still lists postings, with no sala
   /could not be read/.test(noTable.structuredContent.salary_note));
 const noTop = await quietly(() => run("top_companies", {}, { companies: async () => { throw new Error("404"); } }));
 report("without it the company tools say so", noTop.isError === true && /company-cells\.json/.test(noTop.content[0].text));
-report("best salary figure first, then the newest", (() => {
+report("with no place asked, Paris and remote first, then the best salary figure, then the newest", (() => {
+  const place = (j) => ({ paris: 3, remote: 3, remote_europe: 2, other_france: 1 })[j.location_match] ?? 0;
   const figure = (j) => j.salary?.currency === "EUR" ? (j.salary.min + j.salary.max) / 2
     : j.salary_context?.for_this_role ? j.salary_context.company_median_base_eur : -1;
-  return everything.every((j, k) => k === 0 || figure(everything[k - 1]) > figure(j) ||
-    (figure(everything[k - 1]) === figure(j) && String(everything[k - 1].posted_at ?? "") >= String(j.posted_at ?? "")));
-})());
+  const key = (j) => [place(j), figure(j), String(j.posted_at ?? "")];
+  const before = (x, y) => x[0] !== y[0] ? x[0] > y[0] : x[1] !== y[1] ? x[1] > y[1] : x[2] >= y[2];
+  return everything.every((j, k) => k === 0 || before(key(everything[k - 1]), key(j)));
+})(), everything.map((j) => [j.location_match, j.title]));
 const many = { ...index, jobs: Array.from({ length: 80 }, (_, k) => ({ ...index.jobs[0], id: `greenhouse:glovo:${k}`,
   title: `Backend Engineer ${k}` })) };
 report("find_jobs returns at most 50", (await run("find_jobs", { limit: 500 }, { jobs: many })).structuredContent.returned === 50);
@@ -563,10 +570,10 @@ report("over HTTP: a missing jobs.json is a tool error, and is read once it exis
 const office = (n, location, posted) => ({ ...index.jobs[0], id: `greenhouse:workato:89298${n}002`, company: "Workato",
   slug: "workato", title: n === 3 ? "Senior Software Engineer (GOlang, Engine)" : "Senior Software Engineer (Golang, engine)",
   url: `https://job-boards.greenhouse.io/workato/jobs/89298${n}002`, location, posted_at: posted });
-const offices = { ...index, jobs: [office(0, "Barcelona, Spain", "2026-11-01"), office(3, "Barcelona; Madrid", "2026-11-03"),
-  office(8, "Barcelona; Valencia", "2026-11-02"), { ...index.jobs[0], id: "greenhouse:workato:1", company: "Workato",
+const offices = { ...index, jobs: [office(0, "Lyon, France", "2026-11-01"), office(3, "Lyon; Paris", "2026-11-03"),
+  office(8, "Lyon; Marseille", "2026-11-02"), { ...index.jobs[0], id: "greenhouse:workato:1", company: "Workato",
   slug: "workato", title: "Staff Software Engineer" }, ...index.jobs] };
-const grouped = (await run("find_jobs", { query: "engineer", region: "Barcelona", limit: 3 }, { jobs: offices })).structuredContent;
+const grouped = (await run("find_jobs", { query: "engineer", region: "Lyon", limit: 3 }, { jobs: offices })).structuredContent;
 const workato = grouped.jobs.filter((j) => j.company === "Workato");
 report("one company's postings with the same title are one result", workato.length === 2 &&
   workato[0].id === "greenhouse:workato:892983002" &&
@@ -609,23 +616,23 @@ report("min_salary_eur is not checked against on-target earnings",
 
 // --- Cities: a region for the salary tools, a narrower filter for find_jobs ----------
 const jobsIn = async (region) => (await run("find_jobs", { region })).structuredContent;
-const bcn = await jobsIn("barcelona");
-report("find_jobs: a city narrows to postings that name it", bcn.filters.region === "CT" &&
-  bcn.filters.city === "Barcelona" && bcn.filters.city_applied === "postings that name the city" &&
-  bcn.jobs.length === 6 && bcn.jobs.every((j) => /Barcelona/.test(j.location)), bcn.filters);
-const vlc = await jobsIn("VALÈNCIA");
-report("find_jobs: Valencia, the city, is in VC", vlc.filters.region === "VC" && vlc.filters.city === "Valencia" &&
+const bcn = await jobsIn("lyon");
+report("find_jobs: a city narrows to postings that name it", bcn.filters.region === "ARA" &&
+  bcn.filters.city === "Lyon" && bcn.filters.city_applied === "postings that name the city" &&
+  bcn.jobs.length === 6 && bcn.jobs.every((j) => /Lyon/.test(j.location)), bcn.filters);
+const vlc = await jobsIn("MARSEILLE");
+report("find_jobs: Marseille, the city, is in PAC", vlc.filters.region === "PAC" && vlc.filters.city === "Marseille" &&
   vlc.jobs.map((j) => j.id).join() === "greenhouse:not-on-file:7000013");
-const sabadell = await jobsIn("Sabadell");
-report("find_jobs: a city no posting names falls back to its region", sabadell.filters.region === "CT" &&
+const sabadell = await jobsIn("Grenoble");
+report("find_jobs: a city no posting names falls back to its region", sabadell.filters.region === "ARA" &&
   /whole region/.test(sabadell.filters.city_applied) && sabadell.jobs.length === bcn.jobs.length);
-const places = await Promise.all(["Málaga", "donostia", "San Sebastián", "a coruña", "Las Palmas", "Cartagena",
-  "Gijón", "Logroño", "Pamplona", "Palma", "Valladolid", "Santander", "Toledo", "Cáceres", "Zaragoza"]
+const places = await Promise.all(["Montpellier", "rennes", "Orleans", "Strasbourg", "Lille", "Rouen", "merignac",
+  "Nantes", "Nice", "Dijon", "Ajaccio", "Clermont-Ferrand", "villeneuve d'ascq", "Saint Etienne", "La Défense"]
   .map(async (r) => (await jobsIn(r)).filters.region));
 report("find_jobs: city names resolve without accents or case", places.join() ===
-  "AN,PV,PV,GA,CN,MU,AS,RI,NC,IB,CL,CB,CM,EX,AR", places);
-const md = await jobsIn("Madrid");
-report("find_jobs: a region's own name is the region, not a city", md.filters.region === "MD" && !("city" in md.filters));
+  "OCC,BRE,CVL,GES,HDF,NOR,NAQ,PDL,PAC,BFC,COR,ARA,HDF,ARA,IDF", places);
+const md = await jobsIn("Île-de-France");
+report("find_jobs: a region's own name is the region, not a city", md.filters.region === "IDF" && !("city" in md.filters));
 // --- Classification: roles, level and years of experience ----------------------------
 const known = new Set(data.roles.map((r) => r.slug));
 const rolesOf = Object.entries({
@@ -835,9 +842,9 @@ const asStored = await find({ role: "software-engineer" });
 report("find_jobs: the stored roles are what role filters, and what salary_context uses",
   asStored.jobs.some((j) => j.title === "Data Scientist, Pricing" && j.role === "software-engineer") &&
   !(await find({ role: "data-scientist" })).jobs.some((j) => j.title === "Data Scientist, Pricing"));
-const storedRegions = await find({ region: "MD" });
+const storedRegions = await find({ region: "IDF" });
 report("find_jobs: stored regions are what region filters", storedRegions.matches === 0, storedRegions.matches);
-const older = await find({ role: "software-engineer", region: "MD" }, index);
+const older = await find({ role: "software-engineer", region: "IDF" }, index);
 report("find_jobs: postings stored without the fields are classified on the fly",
   older.jobs.length > 0 && older.jobs.every((j) => j.roles[0] === "software-engineer" && j.years_asked === null) &&
   older.jobs.some((j) => j.title === "Ingeniero de Software Embebido"), older.jobs.map((j) => j.title));
@@ -848,31 +855,31 @@ report("find_jobs: an unknown level or years is a tool error naming the options"
   badYears.isError && /0-1, 2-4/.test(badYears.content[0].text));
 
 const salaryIn = async (name, args) => (await run(name, args)).structuredContent;
-const statsBcn = await salaryIn("salary_stats", { role: "software-engineer", region: "Barcelona" });
-const statsCt = await salaryIn("salary_stats", { role: "software-engineer", region: "CT" });
-report("salary_stats: a city is its region, with a note", statsBcn.selection.region === "CT" &&
-  /Barcelona is in CT .*per region/.test(statsBcn.note) && !("note" in statsCt) &&
+const statsBcn = await salaryIn("salary_stats", { role: "software-engineer", region: "Lyon" });
+const statsCt = await salaryIn("salary_stats", { role: "software-engineer", region: "ARA" });
+report("salary_stats: a city is its region, with a note", statsBcn.selection.region === "ARA" &&
+  /Lyon is in ARA .*per region/.test(statsBcn.note) && !("note" in statsCt) &&
   JSON.stringify(statsBcn.result) === JSON.stringify(statsCt.result), statsBcn);
-const statsGipuzkoa = await salaryIn("salary_stats", { role: "software-engineer", region: "Gipuzkoa" });
-report("salary_stats: a Basque province is its region", statsGipuzkoa.selection.region === "PV", statsGipuzkoa);
-const statsMc = await salaryIn("salary_stats", { role: "software-engineer", region: "MC" });
-const statsEsMd = await salaryIn("salary_stats", { role: "software-engineer", region: "ES-MD" });
-report("salary_stats: ISO 3166-2 codes, Murcia's MC included, name the region",
-  statsMc?.selection.region === "MU" && statsEsMd?.selection.region === "MD", [statsMc?.selection, statsEsMd?.selection]);
-const topBilbao = await salaryIn("top_companies", { region: "bilbao" });
-report("top_companies: a city is its region, with a note", topBilbao.selection.region === "PV" && /Bilbao is in PV/.test(topBilbao.note));
+const statsGipuzkoa = await salaryIn("salary_stats", { role: "software-engineer", region: "Paris Saclay" });
+report("salary_stats: a town of the Paris area is Île-de-France", statsGipuzkoa.selection.region === "IDF", statsGipuzkoa);
+const statsMc = await salaryIn("salary_stats", { role: "software-engineer", region: "ara" });
+const statsEsMd = await salaryIn("salary_stats", { role: "software-engineer", region: "FR-IDF" });
+report("salary_stats: ISO 3166-2 codes, with or without FR-, name the region",
+  statsMc?.selection.region === "ARA" && statsEsMd?.selection.region === "IDF", [statsMc?.selection, statsEsMd?.selection]);
+const topBilbao = await salaryIn("top_companies", { region: "bordeaux" });
+report("top_companies: a city is its region, with a note", topBilbao.selection.region === "NAQ" && /Bordeaux is in NAQ/.test(topBilbao.note));
 const seat = await run("company_salaries", { name: "SEAT" });
 report("company_salaries: one company naming the word wins over a prefix (SEAT CODE, not SeatGeek)",
   !seat.isError && seat.structuredContent.company === "SEAT CODE", seat.structuredContent ?? seat.content);
-const glovoBcn = await salaryIn("company_salaries", { name: "glovo", region: "barcelona" });
-report("company_salaries: a city is its region, with a note", /Barcelona is in CT/.test(glovoBcn.note) &&
-  glovoBcn.groups.every((g) => g.region === "CT"));
+const glovoBcn = await salaryIn("company_salaries", { name: "glovo", region: "lyon" });
+report("company_salaries: a city is its region, with a note", /Lyon is in ARA/.test(glovoBcn.note) &&
+  glovoBcn.groups.every((g) => g.region === "ARA"));
 const atlantis = await run("salary_stats", { region: "Atlantis" });
-report("an unknown place names cities as an option", atlantis.isError === true && /a city like Barcelona/.test(atlantis.content[0].text));
+report("an unknown place names cities as an option", atlantis.isError === true && /a city like Lyon/.test(atlantis.content[0].text));
 
-const placeWords = (await run("find_jobs", { query: "engineer spain europe" })).structuredContent;
+const placeWords = (await run("find_jobs", { query: "engineer france europe" })).structuredContent;
 const plainWords = (await run("find_jobs", { query: "engineer" })).structuredContent;
-report("place words such as Spain do not match every posting through its location",
+report("place words such as France do not match every posting through its location",
   plainWords.matches > 0 && plainWords.matches < index.jobs.length && placeWords.matches === plainWords.matches,
   [placeWords.matches, plainWords.matches]);
 
@@ -1670,7 +1677,7 @@ const sre = await search({ role: "SRE" });
 report("find_jobs: a specialization as role filters titles by its words",
   sre.jobs.map((j) => j.title).join() === "Site Reliability Engineer" && sre.filters.role === "SRE" &&
   /site reliability/.test(sre.filters.role_matched_by), sre.filters);
-const devops = (await run("salary_stats", { role: "devops", region: "CT" })).structuredContent;
+const devops = (await run("salary_stats", { role: "devops", region: "ARA" })).structuredContent;
 report("salary_stats: DevOps is software-engineer, with a note", devops.selection.role === "software-engineer" &&
   /DevOps is counted as software-engineer/.test(devops.note), devops);
 const backend = (await run("top_companies", { role: "Backend Engineer", limit: 1 })).structuredContent;
@@ -1751,7 +1758,7 @@ report("application_guide asks for no star, in its steps or in the state documen
 // looking for, and what the index holds (2026-11-08: ChatGPT got 0 for
 // company Zapier, GitLab, Doist... and for "Django FastAPI").
 const jobsOut = async (args) => (await toolCall("find_jobs", args)).structuredContent;
-const zapier = await jobsOut({ company: "Zapier", region: "spain", min_salary_eur: 60000 });
+const zapier = await jobsOut({ company: "Zapier", region: "france", min_salary_eur: 60000 });
 report("a company with no posting says the index has none, and suggests no other company's",
   zapier.matches === 0 && /no posting from 'Zapier'/.test(zapier.no_match.company_note) &&
   !zapier.no_match.suggestions && zapier.no_match.without_each_filter.find((w) => w.drop === "company").matches > 0,
@@ -1759,7 +1766,7 @@ report("a company with no posting says the index has none, and suggests no other
 const glvo = await jobsOut({ company: "Glvo" });
 report("a misspelled company gets the close names in the index", /Close names in the index: Glovo/.test(glvo.no_match.company_note),
   glvo.no_match);
-const frontMadrid = await jobsOut({ role: "frontend", region: "MD" });
+const frontMadrid = await jobsOut({ role: "frontend", region: "IDF" });
 report("dropping one filter suggests the postings it finds, and says which filter they miss",
   frontMadrid.matches === 0 && frontMadrid.no_match.suggestions?.[0]?.company === "Abacum" &&
   /^without region/.test(frontMadrid.no_match.suggestions_are), frontMadrid.no_match);
@@ -1784,16 +1791,16 @@ report("words no posting names say what query reads, keywords included, and sugg
 report("a search that matches has no no_match", !(await jobsOut({ company: "glovo" })).no_match);
 const remoteStats = (await toolCall("salary_stats", { region: "remote", role: "software-engineer" })).structuredContent;
 const spainStats = (await toolCall("salary_stats", { role: "software-engineer" })).structuredContent;
-report("region remote is all of Spain, with a note", remoteStats.selection.region === null &&
-  remoteStats.result.median_base_eur === spainStats.result.median_base_eur && /all of Spain/.test(remoteStats.note),
+report("region remote is all of France, with a note", remoteStats.selection.region === null &&
+  remoteStats.result.median_base_eur === spainStats.result.median_base_eur && /all of France/.test(remoteStats.note),
   remoteStats);
-report("region Spain is all of Spain", (await toolCall("salary_stats", { region: "España" })).isError !== true);
+report("region France is all of France", (await toolCall("salary_stats", { region: "France" })).isError !== true);
 report("years written as a range count by the low end",
   (await toolCall("salary_stats", { years: "3-4" })).structuredContent.selection.years === "2-4" &&
   (await toolCall("salary_stats", { years: "6 years" })).structuredContent.selection.years === "5-7");
 report("find_jobs reads a range of years as its top", (await jobsOut({ years: "3-4" })).filters.years === "4");
 const wide = (await toolCall("salary_stats", { ...smallArgs, years: smallArgs.years ?? data.years.at(-1),
-  region: smallArgs.region ?? "MD" })).structuredContent;
+  region: smallArgs.region ?? "IDF" })).structuredContent;
 report("a selection under the minimum offers the nearest wider ones that have it",
   wide.result === null && (wide.wider_selections ?? []).length > 0 && wide.wider_selections.every((w) =>
     w.result.people === data.cells[`${w.selection.role ?? ""}|${w.selection.region ?? ""}|${w.selection.years ?? ""}`].n),
@@ -1855,7 +1862,7 @@ report("find_jobs answers by company: each once, with its median and its posting
   /one block/.test(soloFound.show_as) && /table of its postings/.test(soloFound.show_as), soloCard);
 const solo = await company(withSolo, "solo", {}, soloEnv);
 report("company_salaries answers for an employer known only by its board: no salaries, and where its postings are",
-  solo.company === "Solo" && solo.salaries_in_spain === 0 && solo.groups.length === 0 &&
+  solo.company === "Solo" && solo.salaries_in_france === 0 && solo.groups.length === 0 &&
   /find_jobs with company 'Solo'/.test(solo.reason), solo);
 // The names agents asked for and the site holds written another way.
 const named = { ...data, employers: [{ name: "Trading212", url: "https://jobs.ashbyhq.com/trading212" },
@@ -1953,6 +1960,20 @@ const unreadForm = (await run("job_questions", { id: "otro:ecovadis:744000000000
 report("a form the server cannot read says the same, starting from the page", unreadForm.questions === null &&
   /Read the form at url/.test(unreadForm.next.steps[0]) &&
   unreadForm.next.report_application.id === "otro:ecovadis:744000000000001", unreadForm.next);
+
+// --- The France edition's own data: no salaries, so no salary tools -----------------
+{
+  const seed = JSON.parse(readFileSync(SEED, "utf8"));
+  const SALARY_TOOLS = ["salary_stats", "top_companies", "company_salaries", "salary_benchmark"];
+  const listed = (await answer(seed, { jsonrpc: "2.0", id: 1, method: "tools/list" }, { jobs: index })).result.tools.map((t) => t.name);
+  const refused = await answer(seed, { jsonrpc: "2.0", id: 2, ...tool("salary_stats", {}) }, { jobs: index });
+  const paris = (await answer(seed, { jsonrpc: "2.0", id: 3, ...tool("find_jobs", {}) }, { jobs: index })).result.structuredContent;
+  report("without salaries the salary tools are left out, and the job tools stay",
+    seed.salaries === false && !SALARY_TOOLS.some((t) => listed.includes(t)) && listed.includes("find_jobs") &&
+    refused.error?.code === -32602, listed);
+  report("with no place asked, the first postings are in Paris or remote",
+    ["paris", "remote"].includes(flatJobs(paris)[0]?.location_match), flatJobs(paris).map((j) => j.location_match));
+}
 
 console.log(failed ? `${failed} failed` : "api/mcp.js answers as expected");
 process.exit(failed ? 1 : 0);

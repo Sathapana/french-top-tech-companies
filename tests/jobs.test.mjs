@@ -19,8 +19,8 @@ const KEYS = ["id", "company", "slug", "tier", "title", "url", "ats", "location"
 const SENIORITIES = ["intern", "junior", "mid", "senior", "staff", "lead", "head"];
 const KEYWORD_IDS = new Set(KEYWORDS.map(([id]) => id));
 const CLASSES = new Set(["bay-area", "us-other", "canada", "remote-us", "remote-canada", "remote-global",
-                         "spain", "remote-spain", "europe", "remote-europe", "other", "unknown"]);
-const OPEN = ["spain", "remote-spain", "remote-europe", "remote-global"];
+                         "paris", "france", "remote-france", "europe", "remote-europe", "other", "unknown"]);
+const OPEN = ["paris", "france", "remote-france", "remote-europe", "remote-global"];
 const iso = (v) => v === null || (typeof v === "string" && !Number.isNaN(Date.parse(v)));
 
 function checkIndex(index, name) {
@@ -49,7 +49,7 @@ function checkIndex(index, name) {
     assert.ok(job.slug === null || typeof job.slug === "string", at);
     assert.ok([null, "A", "B", "C"].includes(job.tier), at);
     assert.ok(job.location_classes.length && job.location_classes.every((c) => CLASSES.has(c)), at);
-    assert.ok(job.location_classes.some((c) => OPEN.includes(c)), `${at}: not open to Spain`);
+    assert.ok(job.location_classes.some((c) => OPEN.includes(c)), `${at}: not open to France`);
     assert.ok([null, "remote", "hybrid", "onsite"].includes(job.workplace), at);
     assert.ok(job.department === null || typeof job.department === "string", at);
     assert.ok(iso(job.posted_at), at);
@@ -57,7 +57,7 @@ function checkIndex(index, name) {
     assert.ok(job.seniority === null || SENIORITIES.includes(job.seniority), at);
     assert.ok(job.years === null || (job.years.length === 2 && Number.isInteger(job.years[0]) &&
               (job.years[1] === null || job.years[1] > job.years[0])), `${at} years`);
-    assert.ok(Array.isArray(job.regions) && job.regions.every((r) => /^[A-Z]{2}$/.test(r)), at);
+    assert.ok(Array.isArray(job.regions) && job.regions.every((r) => /^[A-Z]{2,3}$/.test(r)), at);
     assert.ok(Array.isArray(job.keywords) && job.keywords.every((k) => KEYWORD_IDS.has(k)), `${at} keywords`);
     if (job.salary !== null) {
       assert.deepEqual(Object.keys(job.salary), ["min", "max", "currency", "period"], at);
@@ -89,7 +89,7 @@ const greenhouse = (id, title, location, extra = {}) =>
      first_published: "2026-10-20T10:00:00-04:00", content: "&lt;p&gt;We build things.&lt;/p&gt;", ...extra });
 const BOARDS = {
   "https://boards-api.greenhouse.io/v1/boards/cabify/jobs": { jobs: [
-    greenhouse(1, "Backend Engineer", "Madrid",
+    greenhouse(1, "Backend Engineer", "Paris",
                { pay_input_ranges: [{ min_cents: 6000000, max_cents: 8000000, currency_type: "EUR" }],
                  content: "&lt;p&gt;We build things. You have 3-5 years of experience with Go.&lt;/p&gt;" }),
     greenhouse(2, "Sales Manager", "Remote India"),
@@ -104,7 +104,7 @@ const BOARDS = {
   "https://api.lever.co/v0/postings/jobandtalent": [
     { id: "aaaa-1", text: "Frontend Engineer", hostedUrl: "https://jobs.lever.co/jobandtalent/aaaa-1",
       applyUrl: "https://jobs.lever.co/jobandtalent/aaaa-1/apply", createdAt: 1760000000000, workplaceType: "hybrid",
-      categories: { location: "Barcelona", allLocations: ["Barcelona", "Lisbon"], team: "Engineering" },
+      categories: { location: "Lyon", allLocations: ["Lyon", "Lisbon"], team: "Engineering" },
       salaryRange: { min: 50000, max: 65000, currency: "EUR", interval: "per-year-salary" } },
     { id: "aaaa-2", text: "Support Engineer", hostedUrl: "https://jobs.lever.co/jobandtalent/aaaa-2",
       createdAt: 1760000000000, workplaceType: "remote", categories: { location: "Remote - US" } },
@@ -126,9 +126,9 @@ globalThis.fetch = async (url) => {
 };
 
 const boardsList = { version: 1, companies: [
-  { name: "Cabify", ats: "greenhouse", board: "cabify", tier: "B", tags: ["spain"] },
-  { name: "Gone", ats: "greenhouse", board: "gone", tier: "C", tags: ["spain"] },
-  { name: "Job&Talent", ats: "lever", board: "jobandtalent", tier: "A", tags: ["spain"] },
+  { name: "Cabify", ats: "greenhouse", board: "cabify", tier: "B", tags: ["france"] },
+  { name: "Gone", ats: "greenhouse", board: "gone", tier: "C", tags: ["france"] },
+  { name: "Job&Talent", ats: "lever", board: "jobandtalent", tier: "A", tags: ["france"] },
   { name: "Nowhere", ats: "nope", board: "x", tier: "A", tags: [] },
 ] };
 const data = { companies: [{ name: "Cabify", levels: "cabify" }, { name: "Job&Talent", levels: "jobandtalent" }],
@@ -146,11 +146,11 @@ const byId = Object.fromEntries(index.jobs.map((j) => [j.id, j]));
 assert.deepEqual(byId["greenhouse:cabify:1"], {
   id: "greenhouse:cabify:1", company: "Cabify", slug: "cabify", tier: "B", title: "Backend Engineer",
   url: "https://job-boards.greenhouse.io/embed/job_app?for=cabify&token=1", ats: "greenhouse",
-  location: "Madrid", location_classes: ["spain"], workplace: null, department: null,
+  location: "Paris", location_classes: ["paris"], workplace: null, department: null,
   posted_at: "2026-10-20T10:00:00-04:00",
   salary: { min: 60000, max: 80000, currency: "EUR", period: "year" },
   // The title names no level: 3-5 years asked read as mid.
-  roles: ["software-engineer"], seniority: "mid", years: [3, 5], regions: ["MD"], keywords: ["golang"],
+  roles: ["software-engineer"], seniority: "mid", years: [3, 5], regions: ["IDF"], keywords: ["golang"],
 });
 assert.deepEqual([byId["greenhouse:cabify:8"].roles, byId["greenhouse:cabify:8"].years], [["product-designer"], null],
                  "a description naming no years of experience");
@@ -160,10 +160,10 @@ assert.deepEqual(byId["greenhouse:cabify:6"].location_classes, ["remote-europe"]
 assert.equal(byId["greenhouse:cabify:8"].salary, null, "pay read from a description is not published");
 const lever = byId["lever:jobandtalent:aaaa-1"];
 assert.deepEqual([lever.slug, lever.tier, lever.workplace, lever.url, lever.location],
-                 ["jobandtalent", "A", "hybrid", "https://jobs.lever.co/jobandtalent/aaaa-1", "Barcelona; Lisbon"]);
-assert.deepEqual(lever.location_classes, ["spain", "europe"]);
+                 ["jobandtalent", "A", "hybrid", "https://jobs.lever.co/jobandtalent/aaaa-1", "Lyon; Lisbon"]);
+assert.deepEqual(lever.location_classes, ["france", "europe"]);
 assert.deepEqual(lever.salary, { min: 50000, max: 65000, currency: "EUR", period: "year" });
-assert.deepEqual(lever.regions, ["CT"], "Lisbon is no Spanish region");
+assert.deepEqual(lever.regions, ["ARA"], "Lisbon is no French region");
 assert.ok(!JSON.stringify(index).includes("We build things"), "descriptions stay out of the index");
 assert.deepEqual(requested.sort(), ["https://api.lever.co/v0/postings/jobandtalent",
   "https://boards-api.greenhouse.io/v1/boards/cabify/jobs", "https://boards-api.greenhouse.io/v1/boards/gone/jobs"]);
@@ -182,14 +182,14 @@ const rss = (items) => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:tt="https://teamtailor.com/locations"><channel><title>Vueling</title>
 <link>https://careers.vueling.com/jobs</link>${items.join("")}</channel></rss>`;
 BOARDS["https://careers.vueling.com/jobs.rss"] = rss([
-  ttItem(8681660, "Data Engineer", [["Viladecans", "Spain"]]),
-  ttItem(8681661, "Backend Developer", [["Lisbon", "Portugal"], ["Barcelona", "Spain"]], "fully"),
-  ttItem(8681662, "Cabin Crew Paris", [["Paris", "France"]], "onsite"),
+  ttItem(8681660, "Data Engineer", [["Massy", "France"]]),
+  ttItem(8681661, "Backend Developer", [["Lisbon", "Portugal"], ["Lyon", "France"]], "fully"),
+  ttItem(8681662, "Cabin Crew Madrid", [["Madrid", "Spain"]], "onsite"),
 ]);
 BOARDS["https://careers.notteamtailor.com/jobs.rss"] = `<?xml version="1.0"?><rss version="2.0"><channel><title>x</title></channel></rss>`;
 const ttData = { companies: [{ name: "Vueling", levels: "vueling" }], roles: [{ slug: "software-engineer" }, { slug: "data-engineer" }] };
 const tt = await crawl({ companies: [
-  { name: "Vueling", ats: "teamtailor", board: "careers.vueling.com", tier: "B", tags: ["spain"] },
+  { name: "Vueling", ats: "teamtailor", board: "careers.vueling.com", tier: "B", tags: ["france"] },
   { name: "Plain RSS", ats: "teamtailor", board: "careers.notteamtailor.com", tier: "C", tags: [] },
   { name: "Not a host", ats: "teamtailor", board: "vueling", tier: "C", tags: [] },
 ] }, ttData, await loadAts(), { minutes: 1 });
@@ -200,12 +200,12 @@ const ttJob = Object.fromEntries(tt.index.jobs.map((j) => [j.id, j]));
 assert.deepEqual([ttJob["teamtailor:careers.vueling.com:8681660"].location, ttJob["teamtailor:careers.vueling.com:8681660"].workplace,
                   ttJob["teamtailor:careers.vueling.com:8681660"].url, ttJob["teamtailor:careers.vueling.com:8681660"].slug,
                   ttJob["teamtailor:careers.vueling.com:8681660"].posted_at],
-                 ["Viladecans, Spain", "hybrid", "https://careers.vueling.com/jobs/8681660-data-engineer", "vueling", "2026-11-06T14:14:31.000Z"]);
+                 ["Massy, France", "hybrid", "https://careers.vueling.com/jobs/8681660-data-engineer", "vueling", "2026-11-06T14:14:31.000Z"]);
 assert.equal(ttJob["teamtailor:careers.vueling.com:8681661"].workplace, "remote");
 // A shared board counts once, with the second brand only on matching titles.
 const shared = await crawl({ companies: [
-  { name: "Vueling", ats: "teamtailor", board: "careers.vueling.com", tier: "B", tags: ["spain"] },
-  { name: "Vueling Data", ats: "teamtailor", board: "careers.vueling.com", tier: "B", tags: ["spain"], title: "^data" },
+  { name: "Vueling", ats: "teamtailor", board: "careers.vueling.com", tier: "B", tags: ["france"] },
+  { name: "Vueling Data", ats: "teamtailor", board: "careers.vueling.com", tier: "B", tags: ["france"], title: "^data" },
 ] }, { ...ttData, companies: [...ttData.companies, { name: "Vueling Data", levels: "vueling-data" }] }, await loadAts(), { minutes: 1 });
 checkIndex(shared.index, "shared");
 assert.equal(shared.index.jobs.length, 2);
@@ -221,19 +221,19 @@ const oldShared = { ...shared.index, jobs: [
 assert.equal(summary(oldShared).postings, 1);
 assert.equal(summary(oldShared).remote, 0);
 // SmartRecruiters takes a request per posting for its text: one its list
-// already places outside Spain is not asked for.
+// already places outside France is not asked for.
 const SR = "https://api.smartrecruiters.com/v1/companies/Globex/postings";
 const srItem = (id, name, city, country) => ({ id, name, location: { city, country, fullLocation: `${city}, ${country}` } });
-BOARDS[SR] = { totalFound: 3, offset: 0, limit: 100, content: [srItem("1", "Backend Engineer", "Madrid", "es"),
+BOARDS[SR] = { totalFound: 3, offset: 0, limit: 100, content: [srItem("1", "Backend Engineer", "Paris", "es"),
   srItem("2", "Backend Engineer", "Berlin", "de"), srItem("3", "Backend Engineer", "Chicago", "us")] };
-BOARDS[`${SR}/1`] = { ...srItem("1", "Backend Engineer", "Madrid", "es"), releasedDate: "2026-11-20T10:00:00Z",
+BOARDS[`${SR}/1`] = { ...srItem("1", "Backend Engineer", "Paris", "es"), releasedDate: "2026-11-20T10:00:00Z",
   jobAd: { sections: { jobDescription: { title: "Job", text: "<p>We build things in Go.</p>" } } } };
 requested = [];
-const sr = await crawl({ companies: [{ name: "Globex", ats: "smartrecruiters", board: "Globex", tier: "B", tags: ["spain"] }] },
+const sr = await crawl({ companies: [{ name: "Globex", ats: "smartrecruiters", board: "Globex", tier: "B", tags: ["france"] }] },
                        data, await loadAts(), { minutes: 1 });
 assert.deepEqual(sr.index.jobs.map((j) => j.id), ["smartrecruiters:Globex:1"]);
 assert.deepEqual(requested.filter((u) => u.startsWith(`${SR}/`)), [`${SR}/1`],
-                 "only the posting in Spain is read in full");
+                 "only the posting in France is read in full");
 const { teamtailorAdapter } = await import("../lib/ats/sources/teamtailor.js");
 assert.deepEqual(teamtailorAdapter.boardFromUrl("https://ironhackers.teamtailor.com/jobs/123-x"),
                  { ats: "teamtailor", board: "ironhackers.teamtailor.com", region: "global" });
@@ -317,7 +317,7 @@ const eightfold = adapterFor("eightfold"), oracle = adapterFor("oracle");
 Object.assign(BOARDS, {
   // A new tenant: ten a page, no description in the list.
   "https://az.eightfold.ai/api/pcsx/search": { status: 200, data: { count: 2, positions: [
-    { id: 111, name: "Data Engineer", locations: ["Barcelona, , Spain"], standardizedLocations: ["Barcelona, CT, ES"],
+    { id: 111, name: "Data Engineer", locations: ["Lyon, , France"], standardizedLocations: ["Lyon, ARA, FR"],
       postedTs: 1792972800, workLocationOption: "hybrid", positionUrl: "/careers/job/111" },
     { id: 112, name: "Sales Lead", locations: ["London, England, United Kingdom"], standardizedLocations: ["London, ENG, GB"],
       postedTs: 0, workLocationOption: "onsite", positionUrl: "/careers/job/112" },
@@ -326,15 +326,15 @@ Object.assign(BOARDS, {
     jobDescription: "<p>You have 4+ years of experience with Spark.</p>" } },
   // An older tenant: the new API is not found, the old one carries the description.
   "https://old.eightfold.ai/api/apply/v2/jobs": { count: 1, positions: [
-    { id: 790, name: "Consultant, Spain", location: "Madrid, Spain", locations: ["Madrid, Spain", "Barcelona, Spain"],
+    { id: 790, name: "Consultant, France", location: "Paris, France", locations: ["Paris, France", "Lyon, France"],
       t_create: 1781170380, work_location_option: "onsite", job_description: "Strategy work.",
       canonicalPositionUrl: "https://talent.example.com/careers/job/790" },
   ] },
   "https://pod.fa.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions": { items: [{
     TotalJobsCount: 2, requisitionList: [
-      { Id: "2108", Title: "Backend Engineer", PostedDate: "2026-11-02", PrimaryLocation: "Madrid, Spain",
+      { Id: "2108", Title: "Backend Engineer", PostedDate: "2026-11-02", PrimaryLocation: "Paris, France",
         PrimaryLocationCountry: "ES", ShortDescriptionStr: "Short.", secondaryLocations: [] },
-      // The location filter is fuzzy: an Indian posting comes back for Spain.
+      // The location filter is fuzzy: an Indian posting comes back for France.
       { Id: "2109", Title: "Analyst", PostedDate: "2026-11-01", PrimaryLocation: "Pune, India",
         PrimaryLocationCountry: "IN", secondaryLocations: [] },
     ] }] },
@@ -344,9 +344,9 @@ Object.assign(BOARDS, {
 });
 requested = [];
 const enterprise = await crawl({ companies: [
-  { name: "AZ", ats: "eightfold", board: "az.eightfold.ai/az.com", tier: "A", tags: ["spain"] },
-  { name: "Old", ats: "eightfold", board: "old.eightfold.ai/old.com", tier: "B", tags: ["spain"] },
-  { name: "Pod", ats: "oracle", board: "pod.fa.oraclecloud.com/CX_1", tier: "A", tags: ["spain"] },
+  { name: "AZ", ats: "eightfold", board: "az.eightfold.ai/az.com", tier: "A", tags: ["france"] },
+  { name: "Old", ats: "eightfold", board: "old.eightfold.ai/old.com", tier: "B", tags: ["france"] },
+  { name: "Pod", ats: "oracle", board: "pod.fa.oraclecloud.com/CX_1", tier: "A", tags: ["france"] },
 ] }, { companies: [{ name: "AZ", levels: "az" }, { name: "Pod", levels: "pod" }], roles: [{ slug: "software-engineer" }] },
 await loadAts(), { minutes: 1 });
 checkIndex(enterprise.index, "eightfold and oracle");
@@ -356,11 +356,11 @@ assert.deepEqual(Object.keys(ent).sort(), ["eightfold:az.eightfold.ai/az.com:111
                                            "oracle:pod.fa.oraclecloud.com/CX_1:2108"]);
 const az = ent["eightfold:az.eightfold.ai/az.com:111"];
 assert.deepEqual([az.url, az.location, az.workplace, az.years],
-                 ["https://az.eightfold.ai/careers/job/111", "Barcelona, Spain", "hybrid", [4, null]]);
+                 ["https://az.eightfold.ai/careers/job/111", "Lyon, France", "hybrid", [4, null]]);
 assert.equal(ent["eightfold:old.eightfold.ai/old.com:790"].url, "https://talent.example.com/careers/job/790");
 const pod = ent["oracle:pod.fa.oraclecloud.com/CX_1:2108"];
 assert.deepEqual([pod.url, pod.location, pod.workplace, pod.posted_at],
-  ["https://pod.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2108", "Madrid, Spain", "hybrid",
+  ["https://pod.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2108", "Paris, France", "hybrid",
    "2026-11-02T15:51:16+00:00"]);
 assert.ok(requested.includes("https://az.eightfold.ai/api/pcsx/position_details"), "pcsx descriptions are read");
 {
@@ -463,8 +463,8 @@ server.close();
 
 // Gem's public job board API, read by lib/ats/sources/gem.js.
 BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
-  { id: "am9i1", title: "Backend Engineer", location: { name: "Barcelona, Spain" }, location_type: "hybrid",
-    offices: [{ location: { name: "Barcelona, Spain" }, name: "Barcelona" }], content: "<p>Go and Postgres.</p>",
+  { id: "am9i1", title: "Backend Engineer", location: { name: "Lyon, France" }, location_type: "hybrid",
+    offices: [{ location: { name: "Lyon, France" }, name: "Lyon" }], content: "<p>Go and Postgres.</p>",
     absolute_url: "https://jobs.gem.com/acme-gmbh/am9i1", first_published_at: "2026-11-03T14:06:05.656Z" },
   { id: "am9i2", title: "Account Executive", location: { name: "Berlin, Germany" }, location_type: "in_office" },
 ];
@@ -474,7 +474,7 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
   const acme = ats.CompanySchema.parse({ name: "Acme", ats: "gem", board: "acme-gmbh" });
   const jobs = await gem.listJobs(acme, "2026-11-09T00:00:00Z");
   assert.deepEqual(jobs.map((j) => [j.title, j.locationsRaw, j.url, j.workplaceType]), [
-    ["Backend Engineer", ["Barcelona, Spain"], "https://jobs.gem.com/acme-gmbh/am9i1", "hybrid"],
+    ["Backend Engineer", ["Lyon, France"], "https://jobs.gem.com/acme-gmbh/am9i1", "hybrid"],
     ["Account Executive", ["Berlin, Germany"], "https://jobs.gem.com/acme-gmbh/am9i2", "onsite"],
   ]);
   assert.equal((await gem.verifyBoard(acme)).postings, 2);
@@ -489,45 +489,45 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
 {
   const { adapterFor } = await import("../lib/ats/sources/registry.js");
   const { CompanySchema } = await import("../lib/ats/domain/campaign.js");
-  const { spainPostings } = await import("../lib/ats/presets/spain.js");
+  const { francePostings } = await import("../lib/ats/presets/france.js");
   const pages = {
     "https://careers.acme.com/en/search-jobs/results": JSON.stringify({ hasJobs: true, results:
-      '<section data-total-pages="1"><ul><li><a href="/en/job/barcelona/data-engineer/1/111" data-job-id="111">' +
-      '<h2>Data Engineer &#x2013; Platform</h2><span class="job-location"><strong>Location: </strong>Barcelona, Catalonia</span></a></li>' +
-      '<li><a href="/en/job/valencia/it-planner/1/222" data-job-id="222"><h3>IT Planner</h3>' +
-      '<span class="job-location">Valencia, Valencia</span></a></li></ul></section>' }),
-    "https://careers.acme.com/en/job/barcelona/data-engineer/1/111":
+      '<section data-total-pages="1"><ul><li><a href="/en/job/lyon/data-engineer/1/111" data-job-id="111">' +
+      '<h2>Data Engineer &#x2013; Platform</h2><span class="job-location"><strong>Location: </strong>Lyon, Auvergne-Rhône-Alpes</span></a></li>' +
+      '<li><a href="/en/job/marseille/it-planner/1/222" data-job-id="222"><h3>IT Planner</h3>' +
+      '<span class="job-location">Marseille, Marseille</span></a></li></ul></section>' }),
+    "https://careers.acme.com/en/job/lyon/data-engineer/1/111":
       '<script type="application/ld+json">{"@type":"JobPosting","description":"<p>You have 3-5 years of Spark.</p>","datePosted":"2026-10-01"}</script>',
-    "https://careers.acme.com/en/job/valencia/it-planner/1/222": "<html>no ld</html>",
+    "https://careers.acme.com/en/job/marseille/it-planner/1/222": "<html>no ld</html>",
     "https://acme.csod.com/ux/ats/careersite/4/home": '<script>var c={"token":"guest-123","cloud":"https://eu-fra.api.csod.com/"};</script>',
     "https://eu-fra.api.csod.com/rec-job-search/external/jobs": JSON.stringify({ data: { totalCount: 3, requisitions: [
       { requisitionId: 7, displayJobTitle: "Cybersecurity engineer", externalDescription: "<p>Defend.</p>",
-        postingEffectiveDate: "2026-10-02", locations: [{ city: "Tres Cantos", state: "Madrid", country: "ES" }] },
-      { requisitionId: 8, displayJobTitle: "Envía tu CV", locations: [{ country: "ES" }] },
+        postingEffectiveDate: "2026-10-02", locations: [{ city: "Massy", state: "Paris", country: "FR" }] },
+      { requisitionId: 8, displayJobTitle: "Envía tu CV", locations: [{ country: "FR" }] },
       { requisitionId: 9, displayJobTitle: "Branch clerk", locations: [{}] },
     ] } }),
     "https://jobs.acme.com/postings.json": JSON.stringify({ data: [
       { id: "1", title: "Account Manager", url: "https://jobs.acme.com/en/postings/u-1", workplace_type: "remote",
-        location: { city: "Remote", name: "EMEA-Spain-Field based" }, description: "<p>Sell.</p>" },
+        location: { city: "Remote", name: "EMEA-France-Field based" }, description: "<p>Sell.</p>" },
       { id: "2", title: "Engineer", url: "https://jobs.acme.com/en/postings/u-2", workplace_type: "hybrid",
-        location: { city: "Madrid", province: "Community of Madrid", name: "ESP Madrid" } },
+        location: { city: "Paris", province: "Île-de-France", name: "FRA Paris" } },
       { id: "3", title: "Analyst", url: "https://jobs.acme.com/en/postings/u-3", workplace_type: "onsite",
         location: { city: "Rijswijk", name: "NLD Rijswijk" } },
     ] }),
     "https://acme.bamboohr.com/careers/list": JSON.stringify({ result: [
-      { id: "5", jobOpeningName: "Backend Engineer", location: { city: "Barcelona", state: "Barcelona" },
+      { id: "5", jobOpeningName: "Backend Engineer", location: { city: "Lyon", state: "Lyon" },
         atsLocation: { country: null } },
       { id: "6", jobOpeningName: "Sales UK", location: { city: "City of London, UK#UK", state: "Hybrid" },
         atsLocation: { country: null } },
     ] }),
     "https://acme.bamboohr.com/careers/5/detail": JSON.stringify({ result: { jobOpening: {
-      description: "<p>Go.</p>", datePosted: "2026-10-28", location: { addressCountry: "Spain" } } } }),
+      description: "<p>Go.</p>", datePosted: "2026-10-28", location: { addressCountry: "France" } } } }),
     "https://acme.bamboohr.com/careers/6/detail": JSON.stringify({ result: { jobOpening: {
       description: "<p>Sell.</p>", location: { addressCountry: "Argentina" } } } }),
     "https://career2.successfactors.eu/career": `<?xml version="1.0" encoding="UTF-8"?>
 <Job-Listing>
 <Job><JobTitle><![CDATA[Arquitecto/a .NET]]></JobTitle><Job-Description><![CDATA[<p>Buscamos.</p>]]></Job-Description><ReqId>10112</ReqId>
-<filter1><label>Ubicación/provincia</label><value>Vizcaya</value></filter1></Job>
+<filter1><label>Ubicación/provincia</label><value>Bordeaux</value></filter1></Job>
 <Job><JobTitle><![CDATA[Sales &amp; Spend]]></JobTitle><ReqId>459001</ReqId><Posted-Date>09/07/2026</Posted-Date>
 <filter7><label>Country</label><value>Germany</value></filter7><filter8><label>Internal Posting Location</label><value>Walldorf</value></filter8>
 <filter10><label>Additional Locations</label><value>Virtual - Germany</value></filter10></Job>
@@ -536,12 +536,12 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
     "https://api-prod.letsdeel.com/deelapi/guest/ats/organizations/11111111-1111-4111-8111-111111111111/job_boards/22222222-2222-4222-8222-222222222222/job_postings": JSON.stringify([
       { id: "33333333-3333-4333-8333-333333333333", title: "Product Manager", richtextDescription: "<p>Ship.</p>", createdAt: "2026-10-22T15:37:26.054Z",
         isCompensationVisible: true, job: { workArrangementEnum: "REMOTE",
-          jobLocations: [{ location: { name: "Spain", country: { code: "ES", name: "Spain" } } }],
+          jobLocations: [{ location: { name: "France", country: { code: "FR", name: "France" } } }],
           currentCompensation: { currencyIsoCode: "EUR", minAmount: 41000, maxAmount: 55000, periodSlug: "annually" } } },
       { id: "44444444-4444-4444-8444-444444444444", title: "Sales", isCompensationVisible: false, job: { workArrangementEnum: "ONSITE",
           jobLocations: [{ location: { name: "Berlin", country: { code: "DE", name: "Germany" } } }] } },
     ]),
-    "https://jobs.acme.com/en_US/careers/SearchJobs/": (url) => new URL(url).searchParams.get("jobOffset") === "2" ? `<p>3 results</p><article class="article article--result 1"><h3><a class="link" href="https://jobs.acme.com/en_US/careers/JobDetail/3">Analyst</a></h3><div class="article__header__text__subtitle"><span>Lisbon, Portugal</span> &nbsp;&#8226;&nbsp; <span>Job ID: 3</span></div></article>` : `<p>3 results</p><article class="article article--result 1"><h3><a class="link" href="https://jobs.acme.com/en_US/careers/JobDetail/1">Data Engineer</a></h3><div class="article__header__text__subtitle"><span>Tres Cantos , Madrid , Spain</span> &nbsp;&#8226;&nbsp; <span>Job ID: 1</span></div></article><article class="article article--result 1"><h3><a class="link" href="https://jobs.acme.com/en_US/careers/JobDetail/2">Sales</a></h3><div class="article__header__text__subtitle"><span>Multiple Locations</span> &nbsp;&#8226;&nbsp; <span>Job ID: 2</span></div></article><a href="https://jobs.acme.com/en_US/careers/SearchJobs/?jobRecordsPerPage=2&amp;jobOffset=2">2</a>`,
+    "https://jobs.acme.com/en_US/careers/SearchJobs/": (url) => new URL(url).searchParams.get("jobOffset") === "2" ? `<p>3 results</p><article class="article article--result 1"><h3><a class="link" href="https://jobs.acme.com/en_US/careers/JobDetail/3">Analyst</a></h3><div class="article__header__text__subtitle"><span>Lisbon, Portugal</span> &nbsp;&#8226;&nbsp; <span>Job ID: 3</span></div></article>` : `<p>3 results</p><article class="article article--result 1"><h3><a class="link" href="https://jobs.acme.com/en_US/careers/JobDetail/1">Data Engineer</a></h3><div class="article__header__text__subtitle"><span>Massy , Paris , France</span> &nbsp;&#8226;&nbsp; <span>Job ID: 1</span></div></article><article class="article article--result 1"><h3><a class="link" href="https://jobs.acme.com/en_US/careers/JobDetail/2">Sales</a></h3><div class="article__header__text__subtitle"><span>Multiple Locations</span> &nbsp;&#8226;&nbsp; <span>Job ID: 2</span></div></article><a href="https://jobs.acme.com/en_US/careers/SearchJobs/?jobRecordsPerPage=2&amp;jobOffset=2">2</a>`,
     "https://jobs.acme.com/en_US/careers/JobDetail/1": `<article class="article"><div class="article__content__view__field custom--banner-title"><div class="article__content__view__field__value">Data Engineer</div></div>
       <div class="article__content__view__field icon-hands"><div class="article__content__view__field__label">Tipo de contrato</div><div class="article__content__view__field__value">Fijo</div></div>
       <div class="article__content__view__field"><div class="article__content__view__field__value"><ul><li>Spark</li></ul></div></div></article>`,
@@ -552,17 +552,17 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
     "https://acme.talentclue.com/es/job/130793753": readFileSync("tests/fixtures/talentclue-job.html", "utf8"),
     "https://jobs.acme.es/jobs/qa-1": readFileSync("tests/fixtures/bizneo-posting.html", "utf8"),
     "https://jobs.acme.es/jobs/dev-2": "<html><main><h1>Developer</h1></main></html>",
-    // Asked in English, then in Spanish (the Spanish one has its text so), then in Catalan.
+    // Asked in English, then in French (the French one has its text so), then in Catalan.
     "https://acme.jobs.personio.de/xml": (url) => (new URL(url).searchParams.get("language") === "en" ? `<?xml version="1.0" encoding="UTF-8"?>
 <workzag-jobs>
-<position><id>11</id><office>Spain - Barcelona</office><name>Backend Engineer</name>
+<position><id>11</id><office>France - Lyon</office><name>Backend Engineer</name>
 <jobDescriptions><jobDescription><name>Your role</name><value><![CDATA[<p>Build & ship.</p>]]></value></jobDescription></jobDescriptions>
 <employmentType>permanent</employmentType><createdAt>2026-10-20T09:00:00+00:00</createdAt></position>
-<position><id>12</id><office>Munich</office><additionalOffices><office>Madrid</office></additionalOffices><name>Sales</name></position>
+<position><id>12</id><office>Munich</office><additionalOffices><office>Paris</office></additionalOffices><name>Sales</name></position>
 <position><id>13</id><office>Germany - Berlin</office><name>Accountant</name></position>
 </workzag-jobs>` : `<?xml version="1.0" encoding="UTF-8"?>
 <workzag-jobs>
-<position><id>12</id><office>Munich</office><additionalOffices><office>Madrid</office></additionalOffices><name>Ventas</name>
+<position><id>12</id><office>Munich</office><additionalOffices><office>Paris</office></additionalOffices><name>Ventas</name>
 <jobDescriptions><jobDescription><name>Tu puesto</name><value><![CDATA[<p>Vender.</p>]]></value></jobDescription></jobDescriptions></position>
 </workzag-jobs>`),
 
@@ -580,57 +580,59 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
 
   const radancy = await list("radancy", "careers.acme.com/en");
   assert.deepEqual(radancy.map((j) => [j.title, j.locationsRaw[0]]),
-                   [["Data Engineer – Platform", "Barcelona, Catalonia, Spain"], ["IT Planner", "Valencia, Valencia, Spain"]],
-                   "the Spain facet was asked, so a place without its country is in Spain");
-  assert.equal(spainPostings(radancy).length, 2);
+                   [["Data Engineer – Platform", "Lyon, Auvergne-Rhône-Alpes, France"], ["IT Planner", "Marseille, Marseille, France"]],
+                   "the France facet was asked, so a place without its country is in France");
+  assert.equal(francePostings(radancy).length, 2);
   assert.match(radancy[0].descriptionText, /3-5 years/);
   assert.equal(radancy[0].postedAt, "2026-10-01");
   assert.ok(seen.some((s) => s.key === "https://careers.acme.com/en/search-jobs/results"));
 
-  const csod = await list("cornerstone", "acme/4", "ES");
+  const csod = await list("cornerstone", "acme/4", "FR");
   assert.deepEqual(csod.map((j) => [j.externalId, j.locationsRaw[0]]),
-                   [["7", "Tres Cantos, Madrid, Spain"], ["9", "Spain"]], "open applications are not postings");
+                   [["7", "Massy, Paris, France"], ["9", "France"]], "open applications are not postings");
   assert.equal(seen.find((s) => s.key.endsWith("/rec-job-search/external/jobs")).auth, "Bearer guest-123");
   assert.equal(csod[0].url, "https://acme.csod.com/ux/ats/careersite/4/home/requisition/7?c=acme");
-  assert.equal(spainPostings(csod).length, 2);
+  assert.equal(francePostings(csod).length, 2);
 
   const pinpoint = await list("pinpoint", "jobs.acme.com");
   assert.deepEqual(pinpoint.map((j) => j.locationsRaw[0]),
-                   ["Remote, Spain", "Madrid, Community of Madrid, Spain", "Rijswijk, Netherlands"]);
-  assert.deepEqual(spainPostings(pinpoint).map((j) => j.externalId), ["1", "2"]);
+                   ["Remote, France", "Paris, Île-de-France, France", "Rijswijk, Netherlands"]);
+  assert.deepEqual(francePostings(pinpoint).map((j) => j.externalId), ["1", "2"]);
   assert.equal(pinpoint[1].applyUrl, "https://jobs.acme.com/en/postings/u-2/applications/new");
 
   const bamboo = await list("bamboohr", "acme");
-  assert.deepEqual(bamboo.map((j) => j.locationsRaw[0]), ["Barcelona, Spain", "City of London, UK, United Kingdom"],
+  assert.deepEqual(bamboo.map((j) => j.locationsRaw[0]), ["Lyon, France", "City of London, UK, United Kingdom"],
                    "the country after the hash wins over the address country");
-  assert.deepEqual(spainPostings(bamboo).map((j) => j.externalId), ["5"]);
+  assert.deepEqual(francePostings(bamboo).map((j) => j.externalId), ["5"]);
   assert.equal(bamboo[0].postedAt, "2026-10-28");
   const avature = await list("avature", "jobs.acme.com/en_US/careers");
   assert.deepEqual(avature.map((j) => [j.externalId, j.locationsRaw[0]]),
-                   [["1", "Tres Cantos, Madrid, Spain"], ["2", "Spain"], ["3", "Lisbon, Portugal"]],
-                   "pages with the portal's own offset; a search for Spain places an unplaced posting there");
+                   [["1", "Massy, Paris, France"], ["2", "France"], ["3", "Lisbon, Portugal"]],
+                   "pages with the portal's own offset; a search for France places an unplaced posting there");
   assert.ok(seen.some((s) => s.key === "https://jobs.acme.com/en_US/careers/SearchJobs/"));
-  assert.deepEqual(spainPostings(avature).map((j) => j.externalId), ["1", "2"]);
+  assert.deepEqual(francePostings(avature).map((j) => j.externalId), ["1", "2"]);
   assert.equal(avature[0].descriptionText.split("\n").filter(Boolean).join(" | "), "Tipo de contrato | Fijo | - Spark",
                "the posting page's fields, under their labels, without its banner");
   assert.equal(avature[1].descriptionText, "");
-  const sfc = await list("sfclassic", "career2.successfactors.eu/acme", "Spain");
+  const sfc = await list("sfclassic", "career2.successfactors.eu/acme", "France");
   assert.deepEqual(sfc.map((j) => [j.title, j.locationsRaw]),
-                   [["Arquitecto/a .NET", ["Vizcaya, Spain"]], ["Sales & Spend", ["Walldorf, Germany", "Remote, Germany"]]],
+                   [["Arquitecto/a .NET", ["Bordeaux, France"]], ["Sales & Spend", ["Walldorf, Germany", "Remote, Germany"]]],
                    "the query's country only for postings that name none");
   assert.match(sfc[1].postedAt, /^2026-09-07/);
-  assert.deepEqual(spainPostings(sfc).map((j) => j.externalId), ["10112"]);
+  assert.deepEqual(francePostings(sfc).map((j) => j.externalId), ["10112"]);
   {
     const { allLocationClasses } = await import("../lib/ats/ranking/location.js");
-    assert.deepEqual(allLocationClasses(["La Jonquera, Catalunya, Spain", "Remote, La Rioja, Spain", "New Orleans, LA"]),
-                     ["spain", "remote-spain", "us-other"], "a place ending in Spain is in Spain, whatever word spells a state");
-    assert.deepEqual(allLocationClasses(["Logroño, La Rioja", "Baton Rouge, LA", "Lafayette, LA 70501"]),
-                     ["spain", "us-other"], "LA before a word is the article, not Louisiana");
-    assert.deepEqual(allLocationClasses(["Villanueva de la Cañada, Spain", "Alameda, Málaga, España", "SF - San Fernando, CA, Spain"]),
-                     ["spain"], "a place that ends in Spain is there, whatever Canadian or Californian name it holds");
+    assert.deepEqual(allLocationClasses(["Lyon, Auvergne-Rhône-Alpes, France", "Remote, Nouvelle-Aquitaine, France", "New Orleans, LA"]),
+                     ["france", "remote-france", "us-other"], "a place ending in France is in France, whatever word spells a state");
+    assert.deepEqual(allLocationClasses(["La Défense, Courbevoie", "Baton Rouge, LA", "Lafayette, LA 70501"]),
+                     ["paris", "us-other"], "LA before a word is the article, not Louisiana");
+    assert.deepEqual(allLocationClasses(["Villanueva de la Cañada, France", "Alameda, Toulouse, France", "SF - San Fernando, CA, France"]),
+                     ["france"], "a place that ends in France is there, whatever Canadian or Californian name it holds");
     assert.deepEqual(allLocationClasses(["Toronto, Canada", "Alameda, CA"]), ["canada", "bay-area"]);
-    assert.deepEqual(allLocationClasses(["Valdemoro, Madrid, Espagne"]), ["spain"], "Spain in French (Grupo Reifs' pages)");
+    assert.deepEqual(allLocationClasses(["Massy, Essonne, Frankreich"]), ["paris"], "France in German, a town of the Paris area");
   }
+  // Bizneo's default filter is its code for Spain, the only country code known
+  // for it: its postings are read as Spain's, and the France filter leaves them out.
   const bizneo = await list("bizneo", "jobs.acme.es");
   assert.deepEqual(bizneo.map((j) => [j.externalId, j.locationsRaw[0], j.workplaceType]),
                    [["qa-1", "Madrid, Spain", "hybrid"], ["dev-2", "Remote, Spain", "remote"]],
@@ -644,25 +646,25 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
   assert.ok(seen.some((s) => s.key === "https://jobs.acme.es/jobs"));
   const deel = await list("deel", "acme/11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222");
   assert.deepEqual(deel.map((j) => [j.locationsRaw[0], j.url]),
-                   [["Remote, Spain", "https://jobs.deel.com/acme/job-details/33333333-3333-4333-8333-333333333333"],
+                   [["Remote, France", "https://jobs.deel.com/acme/job-details/33333333-3333-4333-8333-333333333333"],
                     ["Berlin, Germany", "https://jobs.deel.com/acme/job-details/44444444-4444-4444-8444-444444444444"]]);
-  assert.deepEqual(spainPostings(deel).map((j) => j.title), ["Product Manager"]);
+  assert.deepEqual(francePostings(deel).map((j) => j.title), ["Product Manager"]);
   assert.deepEqual([deel[0].compensation?.min, deel[0].compensation?.currency], [41000, "EUR"]);
   assert.equal(deel[1].compensation, null, "pay the employer hides is not read");
   const avatureFiltered = await list("avature", "jobs.acme.com/en_US/careers", "3183=[8010]&listFilterMode=1");
   assert.ok(seen.some((s) => s.key === "https://jobs.acme.com/en_US/careers/SearchJobs/") && avatureFiltered.length === 3);
   {
     const { avatureAdapter, avaturePlace } = await import("../lib/ats/sources/avature.js");
-    const enel = { board: "jobs.enel.com/en_US/careers/JobOpeningsSpain", query: "-" };
-    assert.equal(avatureAdapter.listUrl(enel), "https://jobs.enel.com/en_US/careers/JobOpeningsSpain/?search=", "a portal's own country page");
-    assert.equal(avaturePlace("", enel), "Spain");
+    const enel = { board: "jobs.enel.com/en_US/careers/JobOpeningsFrance", query: "-" };
+    assert.equal(avatureAdapter.listUrl(enel), "https://jobs.enel.com/en_US/careers/JobOpeningsFrance/?search=", "a portal's own country page");
+    assert.equal(avaturePlace("", enel), "France");
   }
   const personio = await list("personio", "acme");
-  assert.deepEqual(personio.map((j) => j.locationsRaw), [["Barcelona, Spain"], ["Munich", "Madrid"], ["Berlin, Germany"]],
+  assert.deepEqual(personio.map((j) => j.locationsRaw), [["Lyon, France"], ["Munich", "Paris"], ["Berlin, Germany"]],
                    "\"Country - City\" is turned round; additional offices are kept");
-  assert.deepEqual(spainPostings(personio).map((j) => j.externalId), ["11", "12"]);
+  assert.deepEqual(francePostings(personio).map((j) => j.externalId), ["11", "12"]);
   assert.match(personio[0].descriptionText, /Build & ship/);
-  assert.match(personio[1].descriptionText, /Vender/, "a position with no English text has its Spanish one");
+  assert.match(personio[1].descriptionText, /Vender/, "a position with no English text has its French one");
   assert.equal(personio[1].title, "Sales", "the English feed's fields stay");
   assert.equal(personio[0].url, "https://acme.jobs.personio.de/job/11?language=en");
   assert.match(personio[0].postedAt, /^2026-10-20/);
@@ -670,8 +672,8 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
   assert.deepEqual(talentclue.map((j) => [j.externalId, j.locationsRaw[0], j.url]),
                    [["130793753", "Carcaixent, Valencia/València, Spain", "https://acme.talentclue.com/es/job/130793753"],
                     ["130447176", "Girona, Spain", "https://acme.talentclue.com/ca/job/130447176"]],
-                   "the store's open application is not a posting; a blank country is Spain; each posting in its own language");
-  assert.deepEqual(spainPostings(talentclue).map((j) => j.externalId), ["130793753", "130447176"]);
+                   "the store's open application is not a posting; a blank country is Spain (a Spanish ATS); each posting in its own language");
+  assert.deepEqual(francePostings(talentclue), [], "postings in Spain are not open to France");
   assert.match(talentclue[0].descriptionText, /vendedores\/as deportistas[\s\S]*fines de semana/);
   assert.equal(talentclue[0].postedAt, "2026-11-30");
   assert.equal(talentclue[1].descriptionText, "", "a posting page that cannot be read keeps the table's fields");
@@ -720,7 +722,7 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
         description: "<p>Data</p>", apply_job_url: "https://careers.capgemini.com/job/1/", indexed_at: "2026-10-28T17:11:57.000Z" }] },
     "https://www.sage.com/api/sagedotcom/careersearch/getcareersearchdata/": { vacancies: { TotalSize: 2, Records: [
       { Id: "VN1", Name: "Director of Engineering", Url: "https://sagehr.example/apply?vacancyNo=VN1",
-        OfficeLocation: "Barcelona", Country: "Spain", ActiveDate: "2026-11-05", Description: "x" },
+        OfficeLocation: "Paris", Country: "France", ActiveDate: "2026-11-05", Description: "x" },
       { Id: "VN2", Name: "Sales Advisor", Url: "https://sagehr.example/apply?vacancyNo=VN2",
         OfficeLocation: "Pretoria", Country: "South Africa", ActiveDate: "2026-11-05" }] } },
     "https://schwarz-digits.de/en/api/v1/job/search": (body) => body.filters.location_city.length === 0
@@ -737,7 +739,7 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
         city: null, country: [{ name: "Spain" }] }] } },
     "https://api.rippling.com/platform/api/ats/v2/board/chess/jobs": { page: 0, pageSize: 100, totalItems: 2, totalPages: 1, items: [
       { id: "a1", name: "Site Reliability Engineer", url: "https://ats.rippling.com/chess/jobs/a1",
-        locations: [{ name: "Remote", country: "Spain", countryCode: "ES", workplaceType: "REMOTE" }] },
+        locations: [{ name: "Remote", country: "France", countryCode: "FR", workplaceType: "REMOTE" }] },
       { id: "b2", name: "Japanese Translator ", url: "https://ats.rippling.com/chess/jobs/b2",
         locations: [{ name: "Remote", country: "Japan", countryCode: "JP", workplaceType: "REMOTE" }] }] },
     "https://api.rippling.com/platform/api/ats/v2/board/chess/jobs/a1": { description: { role: "<p>Run it</p>" } },
@@ -755,12 +757,13 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
   };
   const read = (name, ats, board) =>
     adapterFor(ats).listJobs(CompanySchema.parse({ name, ats, board }), "2026-11-09T00:00:00Z");
-  const inSpain = (jobs) => jobs.filter((j) => jobLocationClasses(j).some((c) => ["spain", "remote-spain", "remote-europe"].includes(c)));
+  const inFrance = (jobs) => jobs.filter((j) => jobLocationClasses(j).some((c) => ["paris", "france", "remote-france", "remote-europe"].includes(c)));
+  // The -es feeds and Schwarz Digits' office filter are Spain-only readers kept from the Spanish edition.
   const cap = await read("Capgemini", "jsonapi", "capgemini-es");
   assert.deepEqual(cap.map((j) => [j.title, j.locationsRaw, j.url]),
                    [["Senior Data Engineer", ["Valencia, Spain"], "https://careers.capgemini.com/job/1/"]]);
   const sage = await read("Sage", "jsonapi", "sage");
-  assert.deepEqual(inSpain(sage).map((j) => j.externalId), ["VN1"], "Sage lists every country; Spain is filtered after");
+  assert.deepEqual(inFrance(sage).map((j) => j.externalId), ["VN1"], "Sage lists every country; France is filtered after");
   const sd = await read("Schwarz Digits", "jsonapi", "schwarz-digits");
   assert.deepEqual(sd.map((j) => j.locationsRaw), [["Barcelona, Spain"]]);
   assert.deepEqual(posted.at(-1).filters.location_city, ["location_SIT-ES_Barcelona"], "only the Spanish offices are asked for");
@@ -768,17 +771,17 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
   assert.deepEqual(epam.map((j) => [j.title, j.locationsRaw, j.url]), [
     ["Senior Java Engineer", ["Madrid, Spain"], "https://careers.epam.com/en/vacancy/senior-java-engineer-blt1_en"],
     ["Data Engineer", ["Remote, Spain"], "https://careers.epam.com/en/vacancy/data-engineer-blt2_en"]]);
-  assert.equal(inSpain(epam).length, 2);
+  assert.equal(inFrance(epam).length, 0, "postings in Spain are not open to France");
   assert.match(epam[0].descriptionText, /5\+ years of Java/);
   await assert.rejects(read("X", "jsonapi", "nobody"), /no jsonapi mapping/);
   const chess = await read("Chess.com", "rippling", "chess");
-  assert.deepEqual(inSpain(chess).map((j) => [j.title, j.workplaceType]), [["Site Reliability Engineer", "remote"]]);
+  assert.deepEqual(inFrance(chess).map((j) => [j.title, j.workplaceType]), [["Site Reliability Engineer", "remote"]]);
   assert.match(chess[0].descriptionText, /Run it/);
   asked.length = 0;
   const lean = await adapterFor("rippling").listJobs(CompanySchema.parse({ name: "Chess.com", ats: "rippling", board: "chess" }),
-    "2026-11-09T00:00:00Z", { wanted: (job) => inSpain([job]).length > 0 });
+    "2026-11-09T00:00:00Z", { wanted: (job) => inFrance([job]).length > 0 });
   assert.deepEqual(asked.filter((key) => /\/jobs\/./.test(key)), ["https://api.rippling.com/platform/api/ats/v2/board/chess/jobs/a1"],
-                   "board discovery spends a request only on a posting open to Spain");
+                   "board discovery spends a request only on a posting open to France");
   assert.deepEqual(lean.map((j) => j.descriptionText.length > 0), [true, false], "the other comes back as the list has it");
   const rippling = adapterFor("rippling");
   assert.deepEqual(rippling.boardFromUrl("https://ats.rippling.com/chess/jobs"), { ats: "rippling", board: "chess", region: "global" });
@@ -791,25 +794,25 @@ BOARDS["https://api.gem.com/job_board/v0/acme-gmbh/job_posts/"] = [
 
 const sf = await import("../lib/ats/sources/successfactors.js");
 const sfRow = (id, title, place) => `<tr class="data-row">
-  <td class="colTitle"><span class="jobTitle"><a href="/job/Madrid-${id}/${id}/" class="jobTitle-link">${title}</a></span></td>
+  <td class="colTitle"><span class="jobTitle"><a href="/job/Paris-${id}/${id}/" class="jobTitle-link">${title}</a></span></td>
   <td class="colLocation"><span class="jobLocation"> ${place} </span></td>
   <td class="colDate"><span class="jobDate">Nov 3, 2026 </span></td></tr>`;
 const SF = {
-  "https://careers.acme.example/search/?q=&locationsearch=Spain":
+  "https://careers.acme.example/search/?q=&locationsearch=France":
     `<link href="https://rmkcdn.successfactors.com/x/site.css"><span class="paginationLabel">Resultados <b>1 – 2</b> de <b>3</b></span>
-     ${sfRow("1000001", "Backend Engineer", "Madrid, M, ES")}${sfRow("1000002", "Data &amp; AI Lead", "MADRID, ES, 28046")}`,
-  // Indra's layout: no date column, the date beside the title, in Spanish.
-  "https://careers.acme.example/search/?q=&locationsearch=Spain&startrow=2": `<tr class="data-row">
+     ${sfRow("1000001", "Backend Engineer", "Paris, IDF, FR")}${sfRow("1000002", "Data &amp; AI Lead", "PARIS, FR, 75009")}`,
+  // Indra's layout: no date column, the date beside the title, in French.
+  "https://careers.acme.example/search/?q=&locationsearch=France&startrow=2": `<tr class="data-row">
   <td class="colTitle"><span class="jobTitle"><a href="/job/Lisboa-1000003/1000003/" class="jobTitle-link">Sales Rep</a></span>
   <span class="jobDate visible-phone">3 dic 2025 </span></td><td class="colLocation"><span class="jobLocation"> Lisboa, PT </span></td></tr>`,
-  "https://careers.acme.example/job/Madrid-1000001/1000001/":
-    `<span itemprop="jobLocation"><meta itemprop="addressLocality" content="Barcelona"><meta itemprop="addressRegion" content="B">
-     <meta itemprop="addressCountry" content="ES"></span><meta itemprop="datePosted" content="Sat Nov 07 08:00:00 UTC 2026">
+  "https://careers.acme.example/job/Paris-1000001/1000001/":
+    `<span itemprop="jobLocation"><meta itemprop="addressLocality" content="Lyon"><meta itemprop="addressRegion" content="ARA">
+     <meta itemprop="addressCountry" content="FR"></span><meta itemprop="datePosted" content="Sat Nov 07 08:00:00 UTC 2026">
      <span itemprop="description"><span class="jobdescription"><p>Go and <span>Kafka</span>.</p></span></span>`,
-  "https://jobs.newer.example/search/?q=&locationsearch=Spain": `<script>var CSRFToken = "42b238cd-9b2d-4a8a";</script>`,
+  "https://jobs.newer.example/search/?q=&locationsearch=France": `<script>var CSRFToken = "42b238cd-9b2d-4a8a";</script>`,
   "https://jobs.newer.example/services/recruiting/v1/jobs": { totalJobs: 1, jobSearchResult: [{ response: {
     id: "1425", unifiedStandardTitle: "SAP Lead", unifiedUrlTitle: "SAP-Lead", supportedLocales: ["en_US"],
-    jobLocationShort: ["Sant Cugat del Valles, B, ESP, "], unifiedStandardStart: "10/15/26" } }] },
+    jobLocationShort: ["Nanterre, IDF, FRA, "], unifiedStandardStart: "10/15/26" } }] },
 };
 const sfSeen = [];
 globalThis.fetch = async (url, init = {}) => {
@@ -823,34 +826,34 @@ const sfCompany = (name, board) => ({ name, ats: "successfactors", board, query:
 process.env.ATS_SUCCESSFACTORS_MAX_DETAILS = "1";
 const sfJobs = await sf.successfactorsAdapter.listJobs(sfCompany("Acme", "careers.acme.example"), "2026-11-09T00:00:00Z");
 assert.deepEqual(sfJobs.map((j) => [j.title, j.locationsRaw.join("|")]), [
-  ["Backend Engineer", "Barcelona, B, Spain"], ["Data & AI Lead", "MADRID, Spain"], ["Sales Rep", "Lisboa, Portugal"],
+  ["Backend Engineer", "Lyon, ARA, France"], ["Data & AI Lead", "PARIS, France"], ["Sales Rep", "Lisboa, Portugal"],
 ], "postings from both pages, the posting page's place winning over the table's");
 assert.deepEqual(sfJobs.map((j) => j.postedAt), ["2026-11-07T08:00:00.000Z", "2026-11-03T00:00:00.000Z", "2025-12-03T00:00:00.000Z"],
-                 "the posting page's date, else the table's, in English or Spanish");
+                 "the posting page's date, else the table's, in English or French");
 assert.match(sfJobs[0].descriptionText, /Go and Kafka/);
 const newer = await sf.successfactorsAdapter.listJobs(sfCompany("Newer", "jobs.newer.example"), "2026-11-09T00:00:00Z");
 assert.deepEqual(newer.map((j) => [j.title, j.url, j.locationsRaw[0], j.postedAt]),
-                 [["SAP Lead", "https://jobs.newer.example/job/SAP-Lead/1425-en_US/", "Sant Cugat del Valles, B, Spain", "2026-10-15T00:00:00.000Z"]]);
+                 [["SAP Lead", "https://jobs.newer.example/job/SAP-Lead/1425-en_US/", "Nanterre, IDF, France", "2026-10-15T00:00:00.000Z"]]);
 assert.deepEqual(sfSeen.at(-1).slice(1), ["POST", "42b238cd-9b2d-4a8a"], "the API is asked with the page's own token");
-assert.deepEqual(sf.successfactorsAdapter.boardFromPage("https://careers.acme.example/", SF["https://careers.acme.example/search/?q=&locationsearch=Spain"]),
+assert.deepEqual(sf.successfactorsAdapter.boardFromPage("https://careers.acme.example/", SF["https://careers.acme.example/search/?q=&locationsearch=France"]),
                  { ats: "successfactors", board: "careers.acme.example", region: "global" });
 assert.equal(sf.successfactorsAdapter.boardFromPage("https://acme.example/", "<html>no board</html>"), null);
 assert.throws(() => sf.searchUrl({ board: "https://x.example/search" }), /career site's host/);
-assert.equal(sf.searchUrl({ board: "careers.indragroup.com", query: "locationsearch=Spain&optionsFacetsDD_customfield5=Minsait" }),
-             "https://careers.indragroup.com/search/?q=&locationsearch=Spain&optionsFacetsDD_customfield5=Minsait", "a query with = is the search's own parameters");
+assert.equal(sf.searchUrl({ board: "careers.indragroup.com", query: "locationsearch=France&optionsFacetsDD_customfield5=Minsait" }),
+             "https://careers.indragroup.com/search/?q=&locationsearch=France&optionsFacetsDD_customfield5=Minsait", "a query with = is the search's own parameters");
 
 // Phenom and iCIMS career sites live on the employer's own domain.
 const careerSite = (ats, board) => ({ name: ats === "phenom" ? "Roche" : "Keysight", ats, board, tier: "B", tags: [],
                                 active: true, region: "global", query: "" });
-const phenomJob = (jobId, extra) => ({ jobId, title: `Engineer ${jobId}`, country: "Spain", city: "Madrid",
-  multi_location: ["Madrid, Spain"], postedDate: "2026-10-13T00:00:00.000+0000", descriptionTeaser: "Teaser",
-  applyUrl: `https://roche.wd3.myworkdayjobs.com/roche-ext/job/Madrid/x_${jobId}/apply`, ...extra });
+const phenomJob = (jobId, extra) => ({ jobId, title: `Engineer ${jobId}`, country: "France", city: "Paris",
+  multi_location: ["Paris, France"], postedDate: "2026-10-13T00:00:00.000+0000", descriptionTeaser: "Teaser",
+  applyUrl: `https://roche.wd3.myworkdayjobs.com/roche-ext/job/Paris/x_${jobId}/apply`, ...extra });
 const PHENOM = {
   facets: { refineSearch: { status: 200, totalHits: 300, data: { jobs: [],
-    aggregations: [{ field: "country", value: { Switzerland: 200, SPAIN: 3 } }] } } },
+    aggregations: [{ field: "country", value: { Switzerland: 200, FRANCE: 3 } }] } } },
   spain: { refineSearch: { status: 200, totalHits: 3, data: { jobs: [
     phenomJob("A-1", { RemoteType: "Hybrid" }),
-    phenomJob("A-2", { country: "Switzerland", city: "Zurich", multi_location: ["Zurich, Switzerland", "Barcelona, Spain"] }),
+    phenomJob("A-2", { country: "Switzerland", city: "Zurich", multi_location: ["Zurich, Switzerland", "Lyon, France"] }),
     phenomJob("A-3", { country: "Switzerland", city: "Basel", multi_location: ["Basel, Switzerland"] })] } } },
 };
 const phenomBodies = [];
@@ -865,22 +868,22 @@ globalThis.fetch = async (url, init = {}) => {
     return new Response(`<script>phApp.ddo = {"jobDetail":{"data":{"job":{"description":"<p>Full text</p>"}}}}; phApp.x = 1;</script>`);
   if (u.startsWith("https://careers.keysight.com/api/jobs?"))
     return new Response(JSON.stringify({ totalCount: 2, jobs: [
-      { data: { slug: "53254", title: "Solutions Architect", language: "en-us", city: "Las Rozas", state: "Madrid",
-        country: "Spain", country_code: "ES", description: "<p>About</p>", qualifications: "<p>RF</p>",
+      { data: { slug: "53254", title: "Solutions Architect", language: "en-us", city: "Boulogne-Billancourt", state: "Paris",
+        country: "France", country_code: "FR", description: "<p>About</p>", qualifications: "<p>RF</p>",
         posted_date: "2026-07-16T10:08:00+0000", apply_url: "https://globalcareers-keysight.icims.com/jobs/53254/login" } },
       { data: { slug: "53300", title: "Test Engineer", language: "en-us", city: "Milano", country: "Italy", country_code: "IT",
-        description: "<p>Milan</p>", additional_locations: [{ city: "Malaga", country: "Spain", country_code: "ES" }] } }] }));
+        description: "<p>Milan</p>", additional_locations: [{ city: "Toulouse", country: "France", country_code: "FR" }] } }] }));
   return new Response("not found", { status: 404 });
 };
 process.env.ATS_PHENOM_MAX_DETAILS = "1";
 const phenomJobs = await adapterFor("phenom").listJobs(careerSite("phenom", "careers.roche.com/ROCHGLOBAL/global/en"), "2026-11-09T00:00:00Z");
-assert.deepEqual(phenomBodies.map((b) => b.selected_fields), [{}, { country: ["SPAIN"] }],
-                 "the Spain filter uses the value the site's own facet names");
+assert.deepEqual(phenomBodies.map((b) => b.selected_fields), [{}, { country: ["FRANCE"] }],
+                 "the France filter uses the value the site's own facet names");
 assert.equal(phenomBodies[1].refNum, "ROCHGLOBAL");
-const { spainPostings } = await import("../lib/ats/presets/spain.js");
-const inSpain = (jobs) => spainPostings(jobs).map((j) => j.externalId);
+const { francePostings } = await import("../lib/ats/presets/france.js");
+const inSpain = (jobs) => francePostings(jobs).map((j) => j.externalId);
 assert.deepEqual(phenomJobs.map((j) => j.url), ["A-1", "A-2", "A-3"].map((id) => `https://careers.roche.com/global/en/job/${id}`));
-assert.deepEqual(inSpain(phenomJobs), ["A-1", "A-2"], "a fuzzy match in Basel only is not in Spain");
+assert.deepEqual(inSpain(phenomJobs), ["A-1", "A-2"], "a fuzzy match in Basel only is not in France");
 assert.deepEqual([phenomJobs[0].descriptionText, phenomJobs[1].descriptionText], ["Full text", "Teaser"],
                  "past ATS_PHENOM_MAX_DETAILS the search teaser stands in");
 assert.equal(phenomJobs[0].workplaceType, "hybrid");
@@ -888,7 +891,7 @@ assert.equal(phenomJobs[0].postedAt, "2026-10-13T00:00:00.000Z");
 assert.match(phenomJobs[0].applyUrl, /myworkdayjobs\.com/);
 const icimsJobs = await adapterFor("icims").listJobs(careerSite("icims", "careers.keysight.com"), "2026-11-09T00:00:00Z");
 assert.deepEqual(icimsJobs.map((j) => j.url), ["53254", "53300"].map((id) => `https://careers.keysight.com/jobs/${id}?lang=en-us`));
-assert.deepEqual(inSpain(icimsJobs), ["53254", "53300"], "a second location in Spain counts");
+assert.deepEqual(inSpain(icimsJobs), ["53254", "53300"], "a second location in France counts");
 assert.match(icimsJobs[0].descriptionText, /About[\s\S]*RF/);
 assert.match(icimsJobs[0].applyUrl, /icims\.com/);
 const { phenomAdapter } = await import("../lib/ats/sources/phenom.js");
@@ -904,11 +907,11 @@ assert.deepEqual(icimsAdapter.boardFromPage("https://careers.keysight.com/extern
 assert.throws(() => phenomAdapter.listUrl({ board: "careers.cisco.com" }), /host\/refNum/);
 
 // scripts/boards.mjs: how a board is read off a link or a careers page.
-const spain = await import("../lib/ats/presets/spain.js");
+const spain = await import("../lib/ats/presets/france.js");
 {
   const { searchTexts } = await import("../lib/ats/sources/workday.js");
-  assert.deepEqual(searchTexts("Spain|Madrid| Barcelona"), ["Spain", "Madrid", "Barcelona"], "one Workday search per office");
-  assert.deepEqual(searchTexts("Spain"), ["Spain"]);
+  assert.deepEqual(searchTexts("France|Paris| Lyon"), ["France", "Paris", "Lyon"], "one Workday search per office");
+  assert.deepEqual(searchTexts("France"), ["France"]);
   assert.deepEqual(searchTexts(undefined), [undefined], "no query stays no search text");
 }
 assert.deepEqual(spain.boardFromUrl("https://redhat.wd5.myworkdayjobs.com/en-US/jobs"),
@@ -916,10 +919,10 @@ assert.deepEqual(spain.boardFromUrl("https://redhat.wd5.myworkdayjobs.com/en-US/
 assert.deepEqual(spain.boardFromUrl("https://job-boards.eu.greenhouse.io/sahajsoftware"),
                  { ats: "greenhouse", board: "sahajsoftware", region: "global" }, "EU Greenhouse");
 assert.equal(spain.boardFromUrl("https://boards.greenhouse.io/embed"), null);
-assert.deepEqual(spain.boardFromUrl("https://www.amazon.jobs/en/"), { ats: "amazon", board: "ESP", region: "global" });
-assert.equal(spain.boardFromUrl("https://www.google.com/about/careers/applications/")?.board, "Spain");
+assert.deepEqual(spain.boardFromUrl("https://www.amazon.jobs/en/"), { ats: "amazon", board: "FRA", region: "global" });
+assert.equal(spain.boardFromUrl("https://www.google.com/about/careers/applications/")?.board, "France");
 assert.equal(spain.boardFromUrl("https://www.google.com/"), null, "Google's home page is not its board");
-assert.equal(spain.boardFromUrl("https://www.metacareers.com/careers")?.query, "Spain");
+assert.equal(spain.boardFromUrl("https://www.metacareers.com/careers")?.query, "France");
 assert.deepEqual(spain.boardsLinkedFrom('<a href="https://job-boards.eu.greenhouse.io/acme/jobs/1">').map((b) => b.board), ["acme"]);
 const rules = { threshold: 60_000, companyFloor: 45_000, minRanked: 3, dataAsOf: "" };
 const pages = {
@@ -932,26 +935,26 @@ const probed = await spain.probeCompany(
     cities: [], engineerMedian: null, engineerCount: 0 },
   rules,
   { fetchPage: async (url) => pages[url] ?? null, resolve: async () => [],
-    listJobs: async (entry) => { seen.push(entry); return [{ locationClass: "spain", locationsRaw: ["Madrid, Spain"] }]; } },
+    listJobs: async (entry) => { seen.push(entry); return [{ locationClass: "france", locationsRaw: ["Paris, France"] }]; } },
 );
 assert.equal(probed.kept?.board, "Acme", "the careers page from data/careers.json is read");
 assert.equal(probed.candidates[0].source, "website");
-assert.equal(seen[0].country, "es", "SmartRecruiters is asked for postings in Spain only");
+assert.equal(seen[0].country, "fr", "SmartRecruiters is asked for postings in France only");
 const given = await spain.probeCompany(
   { name: "Acme", levelsSlug: "acme", website: null, careers: { ats: "lever", board: "acme" },
     cities: [], engineerMedian: null, engineerCount: 0 },
   rules,
-  { resolve: async () => [], listJobs: async () => [{ locationClass: "spain", locationsRaw: ["Madrid, Spain"] }] },
+  { resolve: async () => [], listJobs: async () => [{ locationClass: "france", locationsRaw: ["Paris, France"] }] },
 );
 assert.equal(given.kept?.board, "acme", "a board written out in data/careers.json is taken as it is");
-// Dormant boards: the company's own board stays with nothing in Spain today.
+// Dormant boards: the company's own board stays with nothing in France today.
 const acmeCo = { name: "Acme", levelsSlug: "acme", website: null, cities: [], engineerMedian: null, engineerCount: 0 };
 const berlin = [{ locationClass: "europe", locationsRaw: ["Berlin, Germany"], title: "Engineer at Acme", descriptionText: "Acme" }];
-const madrid = [{ locationClass: "spain", locationsRaw: ["Madrid, Spain"], title: "Engineer", descriptionText: "Acme" }];
+const paris = [{ locationClass: "france", locationsRaw: ["Paris, France"], title: "Engineer", descriptionText: "Acme" }];
 const probe = (company, guesses, jobsFor) => spain.probeCompany(company, rules,
   { resolve: async () => guesses, listJobs: async (entry) => jobsFor(entry.board) });
 const own = await probe({ ...acmeCo, careers: { ats: "lever", board: "acme" } }, [], () => berlin);
-assert.deepEqual([own.kept?.board, own.dormant], ["acme", true], "its own board with nothing in Spain is kept, dormant");
+assert.deepEqual([own.kept?.board, own.dormant], ["acme", true], "its own board with nothing in France is kept, dormant");
 const empty = await probe({ ...acmeCo, careers: { ats: "lever", board: "acme" } }, [], () => []);
 assert.equal(empty.kept?.board, "acme", "its own empty board is kept too");
 const guessedEmpty = await probe(acmeCo, [{ ats: "lever", board: "acme", url: "https://api.lever.co/v0/postings/acme" }], () => []);
@@ -960,39 +963,39 @@ const guessedNamed = await probe(acmeCo, [{ ats: "lever", board: "acme", url: "h
 assert.equal(guessedNamed.dormant, true, "a guessed board naming the company is kept, dormant");
 const spainWins = await probe({ ...acmeCo, careers: { ats: "lever", board: "acme" } },
   [{ ats: "greenhouse", board: "acmeco", url: "https://boards-api.greenhouse.io/v1/boards/acmeco" }],
-  (board) => (board === "acmeco" ? madrid : berlin));
-assert.deepEqual([spainWins.kept?.board, spainWins.dormant], ["acmeco", false], "postings in Spain beat a dormant board");
+  (board) => (board === "acmeco" ? paris : berlin));
+assert.deepEqual([spainWins.kept?.board, spainWins.dormant], ["acmeco", false], "postings in France beat a dormant board");
 
-// Bending Spoons: the positions in its own site's __NEXT_DATA__; Apple's careers links read as its search for Spain.
+// Bending Spoons: the positions in its own site's __NEXT_DATA__; Apple's careers links read as its search for France.
 const { entry } = await import("../scripts/jobs.mjs");
 const spoonsAts = await loadAts();
 const office = (title, isoCode, name) => ({ title, country: { isoCode, name, enablesRemoteWork: true } });
 const spoonsList = [
   { id: "aa1", status: "active", isEvent: false, jobTitle: "Software engineer", workSchedule: "full_time_and_part_time",
-    officeLocations: [office("Madrid (Spain)", "ES", "Spain"), office("Milan (Italy)", "IT", "Italy")],
+    officeLocations: [office("Paris (France)", "FR", "France"), office("Milan (Italy)", "IT", "Italy")],
     availableAsRemoteInDefaultCountries: false, additionalRemoteWorkCountries: [],
     highLevelDescription: "<span>We build apps.</span>", responsibilities: ["<span>Ship.</span>"],
     requirements: [{ title: "Reasoning", description: "Sharp." }], sellingPoints: [] },
   { id: "aa2", status: "active", isEvent: false, jobTitle: "Legal counsel, US",
     officeLocations: [office("New York (NY)", "US", "United States")], availableAsRemoteInDefaultCountries: false,
     additionalRemoteWorkCountries: [{ isoCode: "US", name: "United States", enablesRemoteWork: true }] },
-  { id: "aa3", status: "active", isEvent: true, jobTitle: "Hackathon", officeLocations: [office("Madrid (Spain)", "ES", "Spain")] },
+  { id: "aa3", status: "active", isEvent: true, jobTitle: "Hackathon", officeLocations: [office("Paris (France)", "FR", "France")] },
 ];
 globalThis.fetch = async () => new Response(`<html><script id="__NEXT_DATA__" type="application/json">${
   JSON.stringify({ props: { pageProps: { list: spoonsList } } })}</script></html>`, { status: 200 });
-const spoonsBoard = { name: "Bending Spoons", ats: "bendingspoons", board: "jobs.bendingspoons.com", tier: "A", tags: ["spain"] };
+const spoonsBoard = { name: "Bending Spoons", ats: "bendingspoons", board: "jobs.bendingspoons.com", tier: "A", tags: ["france"] };
 const spoonsJobs = await spoonsAts.adapterFor("bendingspoons").listJobs(spoonsAts.CompanySchema.parse(spoonsBoard), new Date().toISOString());
 assert.deepEqual(spoonsJobs.map((j) => j.externalId), ["aa1", "aa2"], "events are not postings");
-assert.deepEqual(spoonsJobs[0].locationsRaw, ["Madrid, Spain", "Milan, Italy"]);
+assert.deepEqual(spoonsJobs[0].locationsRaw, ["Paris, France", "Milan, Italy"]);
 assert.equal(spoonsJobs[0].url, "https://jobs.bendingspoons.com/positions/aa1");
 assert.ok(/Reasoning/.test(spoonsJobs[0].descriptionText));
 const spoonsRows = spoonsJobs.map((j) => entry(j, spoonsBoard, "bending-spoons", spoonsAts.location)).filter(Boolean);
-assert.deepEqual(spoonsRows.map((r) => r.id), ["bendingspoons:jobs.bendingspoons.com:aa1"], "only the Madrid role is open to Spain");
+assert.deepEqual(spoonsRows.map((r) => r.id), ["bendingspoons:jobs.bendingspoons.com:aa1"], "only the Paris role is open to France");
 assert.throws(() => spoonsAts.CompanySchema.parse({ ...spoonsBoard, ats: "nextdata" }));
 await assert.rejects(spoonsAts.adapterFor("bendingspoons").listJobs(
   spoonsAts.CompanySchema.parse({ ...spoonsBoard, board: "jobs.example.com" }), new Date().toISOString()));
 const apple = spoonsAts.adapterFor("apple");
-assert.equal(apple.boardFromUrl("https://www.apple.com/careers/us/")?.board, "spain-ESPC");
+assert.equal(apple.boardFromUrl("https://www.apple.com/careers/us/")?.board, "france-FRAC");
 assert.equal(apple.boardFromUrl("https://www.apple.com/iphone/"), null);
 assert.equal(spoonsAts.adapterFor("bendingspoons").boardFromUrl("https://jobs.bendingspoons.com/positions/x")?.board,
              "jobs.bendingspoons.com");
@@ -1007,7 +1010,7 @@ const SITE = {
   "https://acme.example/jobs/backend-engineer/": ld({ "@context": "https://schema.org", "@type": "JobPosting",
     title: "Backend Engineer", identifier: { "@type": "PropertyValue", value: "be-1" }, datePosted: "2026-11-01",
     description: "<p>You have 3+ years of experience with Go.</p>",
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "Barcelona", addressCountry: "ES" } },
+    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "Lyon", addressCountry: "FR" } },
     baseSalary: { "@type": "MonetaryAmount", currency: "EUR", value: { minValue: 55000, maxValue: 70000, unitText: "YEAR" } } }),
   "https://acme.example/jobs/sales-lead/": ld({ "@graph": [{ "@type": "WebPage" }, { "@type": "JobPosting",
     title: "Sales Lead", jobLocation: [{ "@type": "Place", address: "Boston" }], validThrough: "2020-01-01" }] }),
@@ -1021,7 +1024,7 @@ globalThis.fetch = async (url) => {
 const acme = { name: "Acme", ats: "jsonld", board: "acme.example/careers/jobs/", tier: "B", tags: [], query: "" };
 const ldJobs = await jsonldAdapter.listJobs(acme, "2026-11-09T00:00:00Z");
 globalThis.fetch = realFetch;
-assert.deepEqual(ldJobs.map((j) => [j.externalId, j.title, j.locationsRaw]), [["be-1", "Backend Engineer", ["Barcelona, Spain"]]],
+assert.deepEqual(ldJobs.map((j) => [j.externalId, j.title, j.locationsRaw]), [["be-1", "Backend Engineer", ["Lyon, France"]]],
                  "the closed posting is dropped, the template and foreign links never read");
 assert.deepEqual(seenLd.filter((u) => u.includes("other.example") || u.includes("%")), []);
 assert.equal(ldJobs[0].compensation.min, 55000);
@@ -1037,7 +1040,7 @@ assert.deepEqual(pageLinks('<a href="/jobs/page/2/">2</a><a href="/jobs/?page=3"
 // --- Boards behind a page built with JavaScript ---------------------------------
 
 {
-  const { boardFromRequest, probeCompany } = await import("../lib/ats/presets/spain.js");
+  const { boardFromRequest, probeCompany } = await import("../lib/ats/presets/france.js");
   assert.deepEqual(boardFromRequest("https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true"), { ats: "greenhouse", board: "acme", region: "global" });
   assert.deepEqual(boardFromRequest("https://api.eu.lever.co/v0/postings/acme?mode=json"), { ats: "lever", board: "acme", region: "eu" });
   assert.deepEqual(boardFromRequest("https://api.ashbyhq.com/posting-api/job-board/acme"), { ats: "ashby", board: "acme", region: "global" });
@@ -1071,7 +1074,7 @@ assert.deepEqual(pageLinks('<a href="/jobs/page/2/">2</a><a href="/jobs/?page=3"
   await probeCompany(company, rules, deps);
   assert.deepEqual(rendered, [], "no browser when the HTML links a board");
 }
-// --- Remote boards: employers with no salary in Spain on file ---------------
+// --- Remote boards: employers with no salary in France on file ---------------
 const { boardOf, cause, causes, hostsIn, judge, notHeld, rotated, technical } = await import("../scripts/remote_boards.mjs");
 assert.deepEqual([{ code: "not_found" }, { code: "timeout" }, { code: "retryable_http", details: { status: 429 } },
                   { code: "http_error", details: { status: 403 } }, new TypeError("no jobs")].map(cause),
@@ -1085,19 +1088,19 @@ const posting = (id, locations, more = {}) => normalizeJob({
   locations, url: `https://jobs.ashbyhq.com/far/${id}`, descriptionPlain: "Write to jobs@far.dev or see www.far.dev/team.", ...more,
 }, new Date().toISOString());
 const farJobs = [posting("1", ["Remote - Europe"], { workplaceType: "remote" }), posting("2", ["Remote"], { workplaceType: "remote" }),
-                 posting("3", ["Madrid, Spain"]), posting("4", ["Remote - Spain"], { workplaceType: "remote",
+                 posting("3", ["Paris, France"]), posting("4", ["Remote - France"], { workplaceType: "remote",
                    structuredCompensation: { min: 70000, max: 90000, currency: "EUR", period: "year", source: "ats-structured" } })];
 const kept = (board) => farJobs.map((j) => entry(j, board, null, spoonsAts.location)).filter(Boolean).map((r) => r.id.split(":")[2]);
-assert.deepEqual(kept(remoteBoard), ["1", "3", "4"], "a bare Remote on a remote board is not open to Spain");
+assert.deepEqual(kept(remoteBoard), ["1", "3", "4"], "a bare Remote on a remote board is not open to France");
 assert.deepEqual(kept({ ...remoteBoard, remote: undefined }), ["1", "2", "3", "4"], "as it is on a listed company's");
 assert.equal(entry(farJobs[0], remoteBoard, null, spoonsAts.location).tier, null, "and nobody without salaries is tiered");
 const asRemote = (job) => entry(job, remoteBoard, null, spoonsAts.location);
 const verdict = judge(farJobs, asRemote);
-assert.deepEqual([verdict.postings, verdict.open, verdict.paid], [4, 3, 1], "a posting open to Spain makes a board a candidate, and its pay is counted");
+assert.deepEqual([verdict.postings, verdict.open, verdict.paid], [4, 3, 1], "a posting open to France makes a board a candidate, and its pay is counted");
 // Roles are read against the site's own list, as the run reads them from data.json.
 const withRoles = (job) => entry(job, remoteBoard, null, spoonsAts.location, new Set(["software-engineer", "project-manager", "product-designer"]));
 assert.equal(judge(farJobs, withRoles).tech, 3, "and so are its technical postings, which let a board in with no pay stated");
-const untechnical = judge([posting("11", ["Madrid, Spain"], { title: "Events Project Manager" }), posting("12", ["Madrid, Spain"], { title: "Interior Designer" }),
+const untechnical = judge([posting("11", ["Paris, France"], { title: "Events Project Manager" }), posting("12", ["Paris, France"], { title: "Interior Designer" }),
                            posting("13", ["Berlin, Germany"])], withRoles);
 assert.deepEqual([untechnical.open, untechnical.tech], [2, 0], "a project manager or a designer does not make a board technical, nor an engineer elsewhere");
 assert.deepEqual([{ roles: ["sales", "data-analyst"] }, { roles: ["product-manager"] }, {}].map(technical), [true, false, false]);
@@ -1108,12 +1111,12 @@ assert.deepEqual(notHeld([{ board: "sdworxnv.teamtailor.com", pages: ["careers.s
                          { "sd-worx": { ats: "teamtailor", board: "careers.sdworx.com" } }).map((c) => c.board ?? "far"),
                  ["far"], "a board whose postings are on a listed company's board is that company's, not a new one");
 const pay = { structuredCompensation: { min: 40000, max: 50000, currency: "EUR", period: "year", source: "ats-structured" } };
-const inOffice = judge([posting("5", ["Madrid, Spain"], pay), posting("6", ["Barcelona, Spain"]), posting("7", ["Berlin, Germany"], pay)], asRemote);
-assert.deepEqual([inOffice.open, inOffice.paid], [2, 1], "an office in Spain counts like remote work, pay elsewhere does not");
-const inText = judge([posting("8", ["Valencia, Spain"], { descriptionPlain: "Salario: 45.000 - 55.000 € brutos anuales." }),
+const inOffice = judge([posting("5", ["Paris, France"], pay), posting("6", ["Lyon, France"]), posting("7", ["Berlin, Germany"], pay)], asRemote);
+assert.deepEqual([inOffice.open, inOffice.paid], [2, 1], "an office in France counts like remote work, pay elsewhere does not");
+const inText = judge([posting("8", ["Marseille, France"], { descriptionPlain: "Salario: 45.000 - 55.000 € brutos anuales." }),
                       posting("9", ["Remote - Europe"], { workplaceType: "remote", descriptionPlain: "Salary: 45.000 - 55.000 € gross per year." })], asRemote);
-assert.deepEqual([inText.open, inText.paid], [2, 1], "pay in the description counts where the crawl reads it: in Spain or remote from it");
-assert.deepEqual(judge([posting("10", ["Berlin, Germany"], pay)], asRemote).hosts, [], "nothing open to Spain, nothing to ask about");
+assert.deepEqual([inText.open, inText.paid], [2, 1], "pay in the description counts where the crawl reads it: in France or remote from it");
+assert.deepEqual(judge([posting("10", ["Berlin, Germany"], pay)], asRemote).hosts, [], "nothing open to France, nothing to ask about");
 assert.equal(boardOf("com,ashbyhq,jobs)/linear/abc 2026", "com,ashbyhq,jobs)/", "path"), "linear");
 assert.equal(boardOf("com,ashbyhq,jobs)/api/x", "com,ashbyhq,jobs)/", "path"), null);
 assert.equal(boardOf("com,teamtailor,acme)/jobs", "com,teamtailor,", "host"), "acme");
@@ -1128,7 +1131,7 @@ console.log(`jobs: crawl ${index.jobs.length} kept of 10, fixture ${fixture.jobs
 {
   const { titlePlace } = await import("../lib/ats/sources/avature.js");
   assert.deepEqual(["Operador de Loja - Braga", "Médico/a - Lugo", "Médico/a"].map(titlePlace),
-                   ["Braga, Portugal", "Lugo, Spain", ""], "a place read off the title's end");
+                   ["Braga, Portugal", "Lugo, France", ""], "a place read off the title's end");
 }
 
 // --- Classic iCIMS and Jobvite parsers ----------------------------------------
@@ -1145,35 +1148,36 @@ console.log(`jobs: crawl ${index.jobs.length} kept of 10, fixture ${fixture.jobs
 <li class="iCIMS_JobCardItem"><div class="row"><div class="col-xs-6 header left"><span class="sr-only field-label">Job Locations</span><span >ES-Rivas-Vaciamadrid | ES-Remote | PL</span></div>
 <div class="col-xs-12 title"><a href="https://internationalcareers-bruker.icims.com/jobs/20395/team-leader/job?hub=12&amp;in_iframe=1" class="iCIMS_Anchor" title="20395 - Team Leader"><h3 >Team Leader Commercial, IBERIA (m/f/d)</h3></a></div></div></li></ul>`, "worldwidecareers-bruker.icims.com");
   assert.deepEqual(cards.map((c) => c.id), ["58722", "20395"]);
+  // ES- codes are Spain's: the reader names the country, the France filter then leaves them out.
   assert.match(JSON.stringify(cards[0]), /Le[oó]n, Castilla y Le[oó]n, Spain/);
   assert.match(JSON.stringify(cards[1]), /Rivas-Vaciamadrid, Spain.*Remote, Spain.*Poland/);
   assert.ok(cards[1].url.startsWith("https://worldwidecareers-bruker.icims.com/jobs/20395/"), "postings are read on the board's own host");
   const { parseJobviteList, parseJobviteDetail } = await import("../lib/ats/sources/jobvite.js");
   const rows = parseJobviteList(`<table class="jv-job-list"><tbody><tr><td class="jv-job-list-name"><a href="/nutanix/job/omDAAfwT">Senior Support Engineer</a></td><td class="jv-job-list-location">
-    Barcelona,
-    Spain
+    Lyon,
+    France
 </td></tr>
 <tr><td class="jv-job-list-name"><a href="/telemedicine-clinic/job/oB94Afw8">Consultant Radiologist</a></td><td class="jv-job-list-location"><div class="jv-meta">
     2 Locations
 </div></td></tr></tbody></table>
 <div class="jv-job-item card"><div class="jv-job-list-name"><a href="/drillinginfo/job/oy9CAfwD">Business Development Representative</a></div><div class="jv-job-list-location">
-    Madrid,
-    Spain
+    Paris,
+    France
 </div></div>`, "x");
   assert.equal(rows.length, 3);
-  assert.match(JSON.stringify(rows), /Barcelona, Spain.*2.*Madrid, Spain/s);
+  assert.match(JSON.stringify(rows), /Lyon, France.*2.*Paris, France/s);
   const detail = parseJobviteDetail(`<p class="jv-job-detail-meta">
     Marketing<span class='jv-inline-separator'></span>
-    Madrid,
-    Spain
+    Paris,
+    France
     <span class="jv-inline-separator"></span>
     Remote,
-    Spain
+    France
 <span class='jv-inline-separator'></span>Req.Num.: 32252
 </p>
 <div class="jv-job-detail-description" ng-non-bindable><h3>Description</h3><p>Sell.</p></div>
 <script type="application/ld+json">{"@context":"http://schema.org","@type":"JobPosting","datePosted":"2026-11-06","identifier":"ojK3Afwq"}</script>`, 2);
-  assert.match(JSON.stringify(detail), /Madrid, Spain.*Remote, Spain/);
+  assert.match(JSON.stringify(detail), /Paris, France.*Remote, France/);
   assert.match(JSON.stringify(detail), /2026-11-06/);
 }
 
@@ -1195,10 +1199,10 @@ console.log(`jobs: crawl ${index.jobs.length} kept of 10, fixture ${fixture.jobs
   assert.equal(post.place, "Gurb, Barcelona, Spain", "the country is read in the site's language");
   assert.match(post.descriptionHtml, /Què esperem de tu/);
   const { parseNjoynListing, parseNjoynPosting } = await import("../lib/ats/sources/njoyn.js");
-  const listing = parseNjoynListing(`<header>Search Results (51)</header><table><tr HasMultipleLocations='0' RemoteWork='False' CountryIDs=''><td><a href='xweb.asp?NTKN=c&amp;clid=21001&amp;Page=JobDetails&amp;Jobid=J1026-2018&amp;BRID=1342822&amp;lang=1'>J1026-2018</a></td><td>DevOps Engineer con francés</td><td>Project Management</td><td>Madrid</td><td name='CountryCell'>Spain</td></tr>
+  const listing = parseNjoynListing(`<header>Search Results (51)</header><table><tr HasMultipleLocations='0' RemoteWork='False' CountryIDs=''><td><a href='xweb.asp?NTKN=c&amp;clid=21001&amp;Page=JobDetails&amp;Jobid=J1026-2018&amp;BRID=1342822&amp;lang=1'>J1026-2018</a></td><td>DevOps Engineer con francés</td><td>Project Management</td><td>Paris</td><td name='CountryCell'>France</td></tr>
 <tr HasMultipleLocations='0' RemoteWork='True' CountryIDs=''><td><a href='xweb.asp?NTKN=c&amp;clid=21001&amp;Page=JobDetails&amp;Jobid=J0321-3585&amp;BRID=804338&amp;lang=1'>J0321-3585</a></td><td>Multilingual Service Desk Analyst</td><td>Service Desk</td><td>Eschborn</td><td name='CountryCell'>Germany</td></tr></table>`, "https://cgi.njoyn.com/CORP/xweb/");
   assert.match(JSON.stringify(listing), /51/);
-  assert.match(JSON.stringify(listing), /Madrid.*Spain.*Eschborn.*Germany/s);
+  assert.match(JSON.stringify(listing), /Paris.*France.*Eschborn.*Germany/s);
   assert.match(JSON.stringify(parseNjoynPosting(`<script type="application/ld+json">{"@context":"http://schema.org/","@type":"JobPosting","title":"DevOps Engineer","description":"Da el siguiente paso<br />","datePosted":"2026-11-18","validThrough":"2026-12-31","jobLocation":{"@type":"Place","address":{"addressLocality":"Madrid","addressCountry":"ES "}}}</script>`)), /2026-11-18/);
   const { beesitePostingUrl } = await import("../lib/ats/sources/beesite.js");
   assert.equal(beesitePostingUrl({ id: "76098", PositionURI: "/index.php?ac=jobad&id=76098" },
@@ -1213,9 +1217,9 @@ console.log(`jobs: crawl ${index.jobs.length} kept of 10, fixture ${fixture.jobs
   assert.deepEqual([bnp[0].id, bnp[0].city, bnp[0].country], ["department-office-pmo-swift-2", "Madrid", "ES"]);
   const bsc = j.parseBscRows('<table class="views-table cols-4"><tbody><tr class="odd views-row-first"><td class="views-field views-field-title" ><a href="/join-us/job-opportunities/23126aiimtre1">231_26_AII_MT_RE1</a></td><td class="views-field views-field-field-jobref" >NLP Engineer (RE1)</td></tr></tbody></table>');
   assert.deepEqual([bsc[0].reference, bsc[0].title], ["231_26_AII_MT_RE1", "NLP Engineer (RE1)"]);
-  const ms = j.parseManagementSolutionsOffers('<div id="MainContent_div1"><hr /><span id="MainContent_pais0"><font>United States <br /></font></span><a id="MainContent_1" href="VerOfertas.aspx?num=1"><b><font>BUSINESS CONSULTANT BOSTON<br /></font></b></a><span id="MainContent_provincia0"><font>Boston &nbsp;/ &nbsp;</font></span><br /><hr /><span id="MainContent_pais1"><font>Spain <br /></font></span><a id="MainContent_12" href="VerOfertas.aspx?num=12"><b><font>DATA SCIENCE CONSULTANT BILBAO<br /></font></b></a><span id="MainContent_provincia1"><font>Bilbao &nbsp;/ &nbsp;</font></span><br /></div>');
+  const ms = j.parseManagementSolutionsOffers('<div id="MainContent_div1"><hr /><span id="MainContent_pais0"><font>United States <br /></font></span><a id="MainContent_1" href="VerOfertas.aspx?num=1"><b><font>BUSINESS CONSULTANT BOSTON<br /></font></b></a><span id="MainContent_provincia0"><font>Boston &nbsp;/ &nbsp;</font></span><br /><hr /><span id="MainContent_pais1"><font>France <br /></font></span><a id="MainContent_12" href="VerOfertas.aspx?num=12"><b><font>DATA SCIENCE CONSULTANT BILBAO<br /></font></b></a><span id="MainContent_provincia1"><font>Bilbao &nbsp;/ &nbsp;</font></span><br /></div>');
   assert.equal(ms.length, 2);
-  assert.match(JSON.stringify(ms), /Spain.*Bilbao/);
+  assert.match(JSON.stringify(ms), /France.*Bilbao/);
 }
 
 // --- Cloudflare's challenge and the cloud browser ---------------------------------
@@ -1305,7 +1309,7 @@ console.log(`jobs: crawl ${index.jobs.length} kept of 10, fixture ${fixture.jobs
     "We build hybrid cloud infrastructure.": null,
     "Horario flexible, teletrabajo y semanas full remote.": null,
     "Medidas de flexibilidad (trabajo en remoto, flexibilidad entrada).": null,
-    "Remote or hybrid: fully remote, or a hybrid model in Madrid.": null,
+    "Remote or hybrid: fully remote, or a hybrid model in Paris.": null,
   };
   assert.deepEqual(Object.keys(said).map(workplaceAsked), Object.values(said));
   const known = new Set(["software-engineer", "security-analyst", "information-technologist", "accountant", "marketing",
@@ -1342,14 +1346,14 @@ console.log(`jobs: crawl ${index.jobs.length} kept of 10, fixture ${fixture.jobs
     ["Salario: 21.000€ brutos anuales (1.500€ al mes en 14 pagas)", eur(21000, 21000)],
     ["Ticket restaurante de 11 € al día. Salario 28.000€ brutos", eur(28000, 28000)],
     ["The anticipated base salary range is $123,500 - $145,000 per year.", null],
-    ["Spain 40.000€-50.000€ gross; Portugal 30.000€ - 35.000€ gross", eur(40000, 50000)],
+    ["France 40.000€-50.000€ gross; Portugal 30.000€ - 35.000€ gross", eur(40000, 50000)],
     ["Junior 30.000€-35.000€ gross; Senior 45.000€ - 55.000€ gross", null],
     ["Base Salary: 50K - 75K EUR Total Compensation: 67K - 90K EUR", eur(50000, 75000)],
     ["Base Salary: 65.000 - 80.000EUR Total Comp: 80.000 - 100.000EUR", eur(65000, 80000)],
     ["Compensation & Rewards: In Germany, the base compensation range for this role is EUR 78,336 - EUR 94,003", null],
     ["In Ireland, the base compensation range for this role is € 121,128 - €145,354. " +
-     "In Spain, the base compensation range for this role is € 96,846 - €116,215", eur(96846, 116215)],
-    ["Compensation & Rewards In Spain, the OTE compensation range for this role is EUR 170,000 - EUR 211,250",
+     "In France, the base compensation range for this role is € 96,846 - €116,215", eur(96846, 116215)],
+    ["Compensation & Rewards In France, the OTE compensation range for this role is EUR 170,000 - EUR 211,250",
      eur(170000, 211250, { variable_included: true })],
     ["Medical insurance Total compensation: 100,000 - 170,000 EUR The total compensation range listed here",
      eur(100000, 170000, { variable_included: true })],

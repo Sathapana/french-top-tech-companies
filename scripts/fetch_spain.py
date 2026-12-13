@@ -79,9 +79,13 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 MONTHS = {name: number for number, name in enumerate(
     ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1)}
 
-# The signed-in table. Levels.fyi's own id for Spain, the API's page-size
-# ceiling (it answers 400 above it).
-SPAIN_COUNTRY_ID = 226
+# The signed-in table. Levels.fyi's own id for the country, the API's
+# page-size ceiling (it answers 400 above it). The France edition has no
+# salaries yet: 226 was Spain's id, and France's is read off the site when the
+# salary phase starts. Until then feed() refuses to query, so no whole read can
+# replace a role's rows with the nothing a guard on France keeps from Spain.
+SPAIN_COUNTRY_ID = None
+COUNTRY = "France"
 TABLE_PAGE = 50
 # The API refuses an offset past 990 ("offset must not be greater than 990"),
 # so one query sees at most 1,000 rows. Software engineers in Spain are
@@ -536,8 +540,10 @@ def feed(bearer: str, role: str, delay: float, company: str | None = None,
     Truncated when a whole query shares one offer date, so the cursor cannot
     move.
     """
+    if SPAIN_COUNTRY_ID is None:
+        raise SystemExit("fetch_spain: Levels.fyi's country id for France is not set (SPAIN_COUNTRY_ID)")
     rows: list[dict] = []
-    headers = _api_headers(bearer, f"{BASE}/t/{role}/locations/spain")
+    headers = _api_headers(bearer, f"{BASE}/t/{role}/locations/{COUNTRY.lower()}")
     while True:
         window: list[dict] = []
         for offset in range(0, MAX_OFFSET + 1, TABLE_PAGE):
@@ -819,7 +825,8 @@ def eur(amount, rate) -> int | None:
 
 
 def in_spain(where) -> bool:
-    return str(where or "").strip().endswith("Spain")
+    """A submission in the edition's country: "Lyon, ARA, France"."""
+    return str(where or "").strip().endswith(COUNTRY)
 
 
 def reported(raw) -> str | None:

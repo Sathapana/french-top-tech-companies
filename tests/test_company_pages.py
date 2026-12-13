@@ -14,28 +14,28 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import company_pages
 
 ROLES = {"software-engineer": "Software Engineer", "sales": "Sales"}
-REGIONS = {"MD": {"es": "Madrid", "en": "Madrid"}, "CT": {"es": "Cataluña", "en": "Catalonia"}}
+REGIONS = {"IDF": {"fr": "Île-de-France", "en": "Paris Region"}, "ARA": {"fr": "Auvergne-Rhône-Alpes", "en": "Auvergne-Rhône-Alpes"}}
 
 
 def posting(k: int, **over) -> dict:
     """One posting as jobs.json has it, with words no page may repeat."""
     return {"id": f"greenhouse:acme:{k}", "company": "Acme", "slug": "acme", "title": f"Zeppelin Pilot {k}",
             "url": f"https://job-boards.greenhouse.io/acme/jobs/77{k}", "ats": "greenhouse",
-            "location": f"Calle Falsa {k}", "workplace": None, "department": "Hangar",
-            "roles": ["software-engineer"], "regions": ["MD"], "keywords": ["dirigible"], **over}
+            "location": f"Rue Imaginaire {k}", "workplace": None, "department": "Hangar",
+            "roles": ["software-engineer"], "regions": ["IDF"], "keywords": ["dirigible"], **over}
 
 
-def render(company: dict, lang: str = "es") -> str:
+def render(company: dict, lang: str = "fr") -> str:
     return company_pages.page(lang, company, roles=ROLES, regions=REGIONS, head="", version="v")
 
 
 # A page from MIN_POSTINGS postings up, and none under it.
 assert company_pages.MIN_POSTINGS == 5
 assert company_pages.companies([posting(k) for k in range(4)], {}) == []
-five = [posting(0, workplace="remote"), posting(1, regions=["MD", "CT"]), posting(2, roles=["sales", "software-engineer"]),
+five = [posting(0, workplace="remote"), posting(1, regions=["IDF", "ARA"]), posting(2, roles=["sales", "software-engineer"]),
         posting(3, roles=[]), posting(4)]
 [acme] = company_pages.companies(five, {})
-assert acme == {"slug": "acme", "name": "Acme", "total": 5, "remote": 1, "places": [("MD", 5), ("CT", 1)],
+assert acme == {"slug": "acme", "name": "Acme", "total": 5, "remote": 1, "places": [("IDF", 5), ("ARA", 1)],
                 # A posting counts under its first role only.
                 "roles": [("software-engineer", 3), ("sales", 1)],
                 "board": "https://boards.greenhouse.io/acme"}, acme
@@ -61,21 +61,21 @@ shared = [posting(k, id=f"sfclassic:acme:{k}", url=f"https://career5.successfact
 assert company_pages.board(None, shared) is None
 
 # The page has the name, the counts and the board, in each language.
-for lang, words in (("es", ("Ofertas de trabajo en <mark>Acme</mark>", "ofertas abiertas hoy", "en remoto", "en Madrid",
-                            "Ver el portal de Acme", "Otros roles", 'href="/en/companies/acme/"')),
-                    ("en", ("Jobs at <mark>Acme</mark> in Spain", "open postings today", "remote", "in Madrid",
-                            "See Acme&#x27;s job board", "Other roles", 'href="/es/empresas/acme/"'))):
+for lang, words in (("fr", ("Offres d&#x27;emploi chez <mark>Acme</mark>", "offres ouvertes aujourd&#x27;hui", "en remote",
+                            "en Île-de-France", "Voir le site carrières de Acme", "Autres métiers", 'href="/en/companies/acme/"')),
+                    ("en", ("Jobs at <mark>Acme</mark> in France", "open postings today", "remote", "in Paris Region",
+                            "See Acme&#x27;s job board", "Other roles", 'href="/fr/entreprises/acme/"'))):
     text = render(acme, lang)
     for word in words:
         assert word in text, (lang, word)
     assert "<b>5</b>" in text and "<li><span>Software Engineer</span><b>3</b></li>" in text, lang
     assert 'href="https://boards.greenhouse.io/acme"' in text, lang
     # Three figures at most: the total, the remote ones, one place.
-    assert text.count("<div><b>") == 3 and "Catalonia" not in text and "Cataluña" not in text, lang
+    assert text.count("<div><b>") == 3 and "Auvergne" not in text, lang
     # Nothing of a posting: no title, address, id, place or word of its own.
-    for secret in ("Zeppelin", "/jobs/", "greenhouse:acme", "Calle Falsa", "Hangar", "dirigible"):
+    for secret in ("Zeppelin", "/jobs/", "greenhouse:acme", "Rue Imaginaire", "Hangar", "dirigible"):
         assert secret not in text, (lang, secret)
-assert set(company_pages.TEXT["es"]) == set(company_pages.TEXT["en"])
+assert set(company_pages.TEXT["fr"]) == set(company_pages.TEXT["en"])
 
 # With no board the blue button stands alone, and with no role known there are no rows.
 bare = render({**acme, "board": None, "roles": []})
@@ -94,10 +94,10 @@ if "--built" in sys.argv:
         subprocess.run([sys.executable, str(ROOT / "scripts" / "site.py"), "--companies"], check=True, cwd=ROOT)
     finally:
         index.unlink()
-    for lang, folder in (("es", "empresas"), ("en", "companies")):
+    for lang, folder in (("fr", "entreprises"), ("en", "companies")):
         built = (site / lang / folder / "acme" / "index.html").read_text(encoding="utf-8")
         assert f'<link rel="canonical" href="https://french-top-tech-companies.vercel.app/{lang}/{folder}/acme/">' in built, lang
-        assert 'hreflang="x-default" href="https://french-top-tech-companies.vercel.app/es/empresas/acme/"' in built, lang
+        assert 'hreflang="x-default" href="https://french-top-tech-companies.vercel.app/fr/entreprises/acme/"' in built, lang
         assert "Zeppelin" not in built and "/jobs/" not in built, lang
         assert not (site / lang / folder / "few").exists(), lang
     sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")

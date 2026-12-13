@@ -126,7 +126,11 @@ def ask(bearer: str, slug: str, role: str, delay: float, spain: bool = False) ->
 
 def in_spain(bearer: str, slug: str, delay: float) -> bool | None:
     """Whether Levels.fyi has a submission in Spain for the company, in the
-    roles the count is made over. None when an answer could not be read."""
+    roles the count is made over. None when an answer could not be read, or
+    while the country's Levels.fyi id is unset (the France edition before its
+    salary phase)."""
+    if fs.SPAIN_COUNTRY_ID is None:
+        return None
     for role in ("software-engineer", *OTHER_ROLES):
         found = ask(bearer, slug, role, delay, spain=True)
         if found is None:

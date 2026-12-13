@@ -31,24 +31,24 @@ async function stubbed(serve, run) {
 
 // --- Workday -------------------------------------------------------------------
 
-const { placesInSpain, spainFacet } = await import("../lib/ats/sources/workday.js");
-assert.deepEqual(spainFacet([{ facetParameter: "locationCountry", values: [{ descriptor: "España", id: "x" }] }]), { locationCountry: ["x"] });
-assert.deepEqual(spainFacet([{ facetParameter: "locationMainGroup", values: [
-  { facetParameter: "locationCountry", values: [{ descriptor: "Spain", id: "y" }] }] }]), { locationCountry: ["y"] }, "the country inside a group");
-assert.equal(spainFacet([{ facetParameter: "locations", values: [{ descriptor: "Spain - Madrid", id: "m" }] }]), null, "an office is not the country");
-assert.equal(spainFacet(undefined), null);
-assert.deepEqual(placesInSpain(["LEÓN"], true), ["LEÓN, Spain"], "one place under Spain's facet is in Spain");
-assert.deepEqual(placesInSpain(["Madrid, Spain"], true), ["Madrid, Spain"]);
-assert.deepEqual(placesInSpain(["LEÓN"], false), ["LEÓN"], "found by the search, the text decides");
-assert.deepEqual(placesInSpain(["MADRID", "LISBOA"], true), ["MADRID", "LISBOA"], "the facet does not say which of several");
+const { placesInCountry, countryFacet } = await import("../lib/ats/sources/workday.js");
+assert.deepEqual(countryFacet([{ facetParameter: "locationCountry", values: [{ descriptor: "Frankreich", id: "x" }] }]), { locationCountry: ["x"] });
+assert.deepEqual(countryFacet([{ facetParameter: "locationMainGroup", values: [
+  { facetParameter: "locationCountry", values: [{ descriptor: "France", id: "y" }] }] }]), { locationCountry: ["y"] }, "the country inside a group");
+assert.equal(countryFacet([{ facetParameter: "locations", values: [{ descriptor: "France - Paris", id: "m" }] }]), null, "an office is not the country");
+assert.equal(countryFacet(undefined), null);
+assert.deepEqual(placesInCountry(["MASSY"], true), ["MASSY, France"], "one place under France's facet is in France");
+assert.deepEqual(placesInCountry(["Paris, France"], true), ["Paris, France"]);
+assert.deepEqual(placesInCountry(["MASSY"], false), ["MASSY"], "found by the search, the text decides");
+assert.deepEqual(placesInCountry(["PARIS", "LISBOA"], true), ["PARIS", "LISBOA"], "the facet does not say which of several");
 
 {
   const base = (tenant, site) => `https://${tenant}.wd3.myworkdayjobs.com/wday/cxs/${tenant}/${site}`;
   const entry = (id, title, place) => ({ title, externalPath: `/job/${place.replace(/\W+/g, "-")}/${id}`, locationsText: place, bulletFields: [id] });
-  const inSpain = [entry("R-1", "Data Engineer", "Madrid"), entry("R-2", "Warehouse Operator", "Boadilla del Monte")];
-  const named = [entry("B-1", "Account Manager", "Madrid, Spain"),
-                 ...Array.from({ length: 19 }, (_, i) => entry(`B-${10 + i}`, `Analyst ${i}`, "Lyon, France"))];
-  const all = [...inSpain, ...named];
+  const inFrance = [entry("R-1", "Data Engineer", "Paris"), entry("R-2", "Warehouse Operator", "Massy")];
+  const named = [entry("B-1", "Account Manager", "Paris, France"),
+                 ...Array.from({ length: 19 }, (_, i) => entry(`B-${10 + i}`, `Analyst ${i}`, "Madrid, Spain"))];
+  const all = [...inFrance, ...named];
   // Past its end a tenant answers its first page again, for ever.
   const page = (list, body) => {
     const from = body.offset >= list.length ? 0 : body.offset;
@@ -62,8 +62,8 @@ assert.deepEqual(placesInSpain(["MADRID", "LISBOA"], true), ["MADRID", "LISBOA"]
     if (url === `${base("acme", "ext")}/jobs`) {
       if (body.limit === 1)
         return json({ total: 99, jobPostings: [], facets: [{ facetParameter: "locationMainGroup", values: [
-          { facetParameter: "locationCountry", values: [{ descriptor: "Germany", id: "de" }, { descriptor: "Spain", id: "es-id" }] }] }] });
-      return json(body.appliedFacets.locationCountry?.[0] === "es-id" ? page(inSpain, body) : page(named, body));
+          { facetParameter: "locationCountry", values: [{ descriptor: "Germany", id: "de" }, { descriptor: "France", id: "fr-id" }] }] }] });
+      return json(body.appliedFacets.locationCountry?.[0] === "fr-id" ? page(inFrance, body) : page(named, body));
     }
     if (url === `${base("bravo", "site")}/jobs`)
       return json(body.limit === 1 ? { total: 20, jobPostings: [], facets: [{ facetParameter: "jobFamilyGroup", values: [] }] } : page(named, body));
@@ -74,19 +74,19 @@ assert.deepEqual(placesInSpain(["MADRID", "LISBOA"], true), ["MADRID", "LISBOA"]
   };
   const lists = (asked) => asked.filter((a) => a.url.endsWith("/jobs")).map((a) => [JSON.stringify(a.body.appliedFacets), a.body.searchText, a.body.offset]);
 
-  const faceted = await stubbed(serve, () => adapterFor("workday").listJobs(company("workday", "acme/wd3/ext", { query: "Spain" }), AT));
-  assert.deepEqual(lists(faceted.asked), [["{}", "", 0], ['{"locationCountry":["es-id"]}', "", 0]],
-                   "the facets, then Spain's value alone: no search");
-  assert.deepEqual(faceted.result.map((j) => [j.externalId, j.locationsRaw[0]]), [["R-1", "Madrid, Spain"], ["R-2", "Boadilla del Monte, Spain"]],
-                   "a posting naming only a town comes with the facet, placed in Spain");
+  const faceted = await stubbed(serve, () => adapterFor("workday").listJobs(company("workday", "acme/wd3/ext", { query: "France" }), AT));
+  assert.deepEqual(lists(faceted.asked), [["{}", "", 0], ['{"locationCountry":["fr-id"]}', "", 0]],
+                   "the facets, then France's value alone: no search");
+  assert.deepEqual(faceted.result.map((j) => [j.externalId, j.locationsRaw[0]]), [["R-1", "Paris, France"], ["R-2", "Massy, France"]],
+                   "a posting naming only a town comes with the facet, placed in France");
 
-  const searched = await stubbed(serve, () => adapterFor("workday").listJobs(company("workday", "bravo/wd3/site", { query: "Spain" }), AT));
-  assert.deepEqual(lists(searched.asked), [["{}", "", 0], ["{}", "Spain", 0]],
+  const searched = await stubbed(serve, () => adapterFor("workday").listJobs(company("workday", "bravo/wd3/site", { query: "France" }), AT));
+  assert.deepEqual(lists(searched.asked), [["{}", "", 0], ["{}", "France", 0]],
                    "no country facet: the search, which ends at its total though the tenant would repeat its first page");
   assert.equal(searched.result.length, 20);
 
-  const endless = await stubbed(serve, () => adapterFor("workday").listJobs(company("workday", "charlie/wd3/site", { query: "Spain" }), AT));
-  assert.deepEqual(lists(endless.asked), [["{}", "", 0], ["{}", "Spain", 0], ["{}", "Spain", 20]],
+  const endless = await stubbed(serve, () => adapterFor("workday").listJobs(company("workday", "charlie/wd3/site", { query: "France" }), AT));
+  assert.deepEqual(lists(endless.asked), [["{}", "", 0], ["{}", "France", 0], ["{}", "France", 20]],
                    "with no total, the walk ends at the page that brings nothing new");
   assert.equal(endless.result.length, 20);
 }
@@ -174,11 +174,11 @@ assert.deepEqual(placesInSpain(["MADRID", "LISBOA"], true), ["MADRID", "LISBOA"]
 
 {
   const sf = await import("../lib/ats/sources/successfactors.js");
-  assert.deepEqual(sf.splitLocation("Valencia, Vale, Es"), { label: "Valencia, Vale, Spain", country: "ES" }, "a code in title case");
-  assert.deepEqual(sf.splitLocation("Es"), { label: "Es", country: "" }, "a lone word is not read as a code");
+  assert.deepEqual(sf.splitLocation("Lyon, Ara, Fr"), { label: "Lyon, Ara, France", country: "FR" }, "a code in title case");
+  assert.deepEqual(sf.splitLocation("Fr"), { label: "Fr", country: "" }, "a lone word is not read as a code");
   assert.equal(sf.apiLocation({ query: "q=" }), "", "the whole board, for a site whose postings name no country");
-  assert.equal(sf.apiLocation({ query: "q=&locationsearch=Madrid" }), "Madrid");
-  assert.equal(sf.apiLocation({ query: "" }), "Spain");
+  assert.equal(sf.apiLocation({ query: "q=&locationsearch=Paris" }), "Paris");
+  assert.equal(sf.apiLocation({ query: "" }), "France");
 
   assert.equal(adapterFor("sfclassic").boardFromUrl("https://career55.sapsf.eu/career?company=bundesamtfP2&career_ns=job_application")?.board,
                "career55.sapsf.eu/bundesamtfP2", "SAP's sapsf.eu hosts are classic sites too");
@@ -199,7 +199,11 @@ assert.deepEqual(placesInSpain(["MADRID", "LISBOA"], true), ["MADRID", "LISBOA"]
   assert.equal(rmxProps("<html></html>", "roles"), null, "a page without it: its caller reads the stream");
   assert.throws(() => rmxProps('<script id="rmx-data">{ cut</script>', "roles"), /rmx-data is not JSON/);
 
-  assert.deepEqual(allLocationClasses(["Port of Spain, Trinidad and Tobago"]).includes("spain"), false, "Trinidad's capital is not Spain");
+  assert.deepEqual(allLocationClasses(["Paris, TX"]).some((c) => ["paris", "france"].includes(c)), false, "Paris, Texas is not France");
+  assert.deepEqual(allLocationClasses(["Nice"]).includes("france"), false, "Nice alone is not France");
+  assert.deepEqual(allLocationClasses(["La Défense"]), ["paris"], "La Défense is Paris's");
+  assert.deepEqual(allLocationClasses(["Lyon, France"]), ["france"]);
+  assert.deepEqual(allLocationClasses(["Remote - France"]), ["remote-france"]);
 }
 
 console.log("readers: ok");
