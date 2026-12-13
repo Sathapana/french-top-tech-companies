@@ -1,4 +1,4 @@
-"""The home page: a funnel into the MCP server, in Spanish and English.
+"""The home page: a funnel into the MCP server, in French and English.
 
 One minimalist page (white, black and the blue) that gets a reader to connect
 their agent: the mascot above a headline with no figure in it, one agent's
@@ -47,80 +47,86 @@ MOON_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 # <title>, written for what people type into a search engine; `title` is the
 # headline a link preview shows.
 TEXT = {
-    "es": {
+    "fr": {
         "name": "French Top Tech Companies",
-        "title": "Aplica a miles de trabajos en tech con tu agente · French Top Tech Companies",
-        "search": "Trabajo tech en España y en remoto: tu agente de IA aplica por ti · French Top Tech Companies",
-        "description": ("Servidor MCP gratuito para Claude Code, Codex o Cursor: tu agente busca trabajo tech en "
-                        "España o en remoto, te dice lo que paga cada empresa y aplica con tu sí."),
-        "h1": "Aplica a **miles de trabajos** en tech con tu agente",
-        "sub": "Haz que {agent} aplique por ti. **Gratis.**",
-        "agents": "tu agente", "cta": "Conéctalo a tu agente", "github": "Ver en GitHub",
-        "stars": "{n} estrellas en GitHub", "theme": "Modo claro u oscuro", "mascot": "Mascota: España con dos ojos y seis brazos que envían CVs",
-        "stats": ("llamadas de agentes, en directo", "ofertas abiertas hoy", "empresas"),
-        "connect": ("Conéctalo", "Un minuto, con el agente que ya usas.",
-                    "Pégalo en el chat de tu agente, o añádelo como servidor MCP. **Sin registro ni claves.**"),
-        "copy": "Copiar", "copied": "Copiado",
-        "how": ("Cómo funciona", "Tu agente hace el trabajo, tú decides."),
-        "steps": (("Conéctalo", "Un enlace en tu agente. **Sin registro, sin claves y sin instalar nada.**"),
-                  ("Pídele ofertas", "«Backend en remoto por encima de 60k»: busca entre las ofertas de hoy y te "
-                                     "dice **lo que paga cada empresa**."),
-                  ("Aplica con tu sí", "Rellena el formulario con tu CV, te pregunta lo que no sabe y envía **solo "
-                                       "cuando lo apruebas**.")),
-        "faq_title": "Preguntas frecuentes",
-        "faq": (("¿Es gratis?", "Sí. No hay registro, claves ni nada que instalar: es un enlace que añades a tu agente."),
-                ("¿Para qué roles hay ofertas?", "Para todos los que las empresas tienen abiertos: ingeniería, datos, "
-                 "producto, diseño, ventas, marketing y los demás."),
-                ("¿Qué empresas salen?", "Las que tienen posiciones para España y hemos podido encontrar en "
-                 "Levels.fyi, o que publican el salario en la oferta."),
-                ("¿Envía candidaturas sin preguntarme?", "No. Te enseña la candidatura completa y solo la envía "
-                 "cuando dices que sí."),
-                ("¿Se inventa respuestas?", "No. Rellena con lo que dice tu CV y te pregunta lo que falta, las "
-                 "preguntas de opinión son tuyas."),
-                ("¿Qué datos míos se guardan?", "Ninguno. Tu CV, tus respuestas y tus candidaturas se quedan en tu "
-                 "agente, de cada llamada solo se cuenta una estadística anónima."),
-                ("¿De dónde salen las ofertas?", "De los portales de empleo de las propias empresas, más de 800, "
-                 "leídos cada día: puestos en España o en remoto abiertos a España o Europa."),
-                ("¿Con qué agentes funciona?", "Con cualquiera que admita MCP: Claude Code, Codex, Cursor, Hermes, "
-                 "Grok, Instinct y los demás."),
-                ("No me funciona, ¿qué hago?", "En {readme} está explicado paso a paso cómo conectarlo y cómo "
-                 "usarlo bien.")),
-        "readme": "GitHub", "legal": "Aviso legal y privacidad",
+        "title": "Postulez à des milliers d'offres tech avec votre agent · French Top Tech Companies",
+        "search": ("Emploi tech et data à Paris, en France et en remote : votre agent IA postule pour vous "
+                   "· French Top Tech Companies"),
+        "description": ("Serveur MCP gratuit pour Claude Code, Codex ou Cursor : votre agent cherche des offres "
+                        "tech et data à Paris, en France ou en remote, et postule avec votre accord."),
+        "h1": "Postulez à **des milliers d'offres** tech avec votre agent",
+        "sub": "Laissez {agent} postuler pour vous. **Gratuit.**",
+        "agents": "votre agent", "cta": "Connectez-le à votre agent", "github": "Voir sur GitHub",
+        "stars": "{n} étoiles sur GitHub", "theme": "Mode clair ou sombre",
+        "mascot": "Mascotte : un personnage à deux yeux et six bras qui envoie des CV",
+        "stats": ("appels d'agents, en direct", "offres ouvertes aujourd'hui", "entreprises"),
+        "connect": ("Connectez-le", "Une minute, avec l'agent que vous utilisez déjà.",
+                    "Collez-le dans le chat de votre agent, ou ajoutez-le comme serveur MCP. "
+                    "**Sans inscription ni clé.**"),
+        "copy": "Copier", "copied": "Copié",
+        "how": ("Comment ça marche", "Votre agent fait le travail, vous décidez."),
+        "steps": (("Connectez-le", "Un lien dans votre agent. **Sans inscription, sans clé, rien à installer.**"),
+                  ("Demandez des offres", "« Data scientist à Paris ou en remote » : il cherche parmi les offres "
+                                          "du jour, **Paris et remote en premier**."),
+                  ("Postulez avec votre accord", "Il remplit le formulaire à partir de votre CV, vous demande ce "
+                                                 "qu'il ne sait pas et n'envoie **qu'une fois que vous validez**.")),
+        "faq_title": "Questions fréquentes",
+        "faq": (("C'est gratuit ?", "Oui. Ni inscription, ni clé, rien à installer : c'est un lien que vous "
+                 "ajoutez à votre agent."),
+                ("Pour quels métiers ?", "La data, le machine learning et l'IA en premier, et tous les autres "
+                 "postes ouverts : ingénierie, produit, design, ventes, marketing et le reste."),
+                ("Quelles entreprises ?", "Des employeurs qui recrutent à Paris, en France ou en remote ouvert à "
+                 "la France ou à l'Europe : start-up d'IA, tech parisienne, grands groupes de la santé, de "
+                 "l'énergie, de la finance et du conseil, et les bureaux français des géants de la tech."),
+                ("Envoie-t-il des candidatures sans me demander ?", "Non. Il vous montre la candidature complète "
+                 "et ne l'envoie que si vous dites oui."),
+                ("Invente-t-il des réponses ?", "Non. Il remplit avec ce que dit votre CV et vous demande le "
+                 "reste. Les questions d'opinion, c'est à vous d'y répondre."),
+                ("Quelles données sont conservées ?", "Aucune. Votre CV, vos réponses et vos candidatures restent "
+                 "dans votre agent. Chaque appel n'est compté que comme une statistique anonyme."),
+                ("D'où viennent les offres ?", "Des sites carrières des entreprises elles-mêmes, lus chaque "
+                 "jour : postes à Paris et en France, ou en remote ouverts à la France ou à l'Europe."),
+                ("Avec quels agents ça marche ?", "Avec tous ceux qui prennent en charge MCP : Claude Code, "
+                 "Codex, Cursor, Hermes, Grok, Instinct et les autres."),
+                ("Ça ne marche pas, que faire ?", "Le README sur {readme} explique pas à pas comment le "
+                 "connecter et bien l'utiliser.")),
+        "readme": "GitHub", "legal": "Mentions légales et confidentialité",
     },
     "en": {
         "name": "French Top Tech Companies",
         "title": "Apply to thousands of tech jobs with your agent · French Top Tech Companies",
-        "search": "Tech jobs in Spain and remote: your AI agent applies for you · French Top Tech Companies",
-        "description": ("A free MCP server for Claude Code, Codex or Cursor: your agent finds tech jobs in Spain "
-                        "or remote, tells you what each company pays and applies with your yes."),
+        "search": "Tech and data jobs in Paris, France and remote: your AI agent applies for you · French Top Tech Companies",
+        "description": ("A free MCP server for Claude Code, Codex or Cursor: your agent finds tech and data jobs "
+                        "in Paris, in France or remote and applies with your yes."),
         "h1": "Apply to **thousands of tech jobs** with your agent",
         "sub": "Have {agent} apply for you. **Free.**",
         "agents": "your agent", "cta": "Connect it to your agent", "github": "See it on GitHub",
-        "stars": "{n} stars on GitHub", "theme": "Light or dark mode", "mascot": "Mascot: Spain with two eyes and six arms sending CVs",
+        "stars": "{n} stars on GitHub", "theme": "Light or dark mode", "mascot": "Mascot: a figure with two eyes and six arms sending CVs",
         "stats": ("agent calls, live", "open postings today", "companies"),
         "connect": ("Connect it", "One minute, with the agent you already use.",
                     "Paste it into your agent's chat, or add it as an MCP server. **No sign-up, no keys.**"),
         "copy": "Copy", "copied": "Copied",
         "how": ("How it works", "Your agent does the work, you decide."),
         "steps": (("Connect it", "One link in your agent. **No sign-up, no keys, nothing to install.**"),
-                  ("Ask it for jobs", "“Remote backend above 60k”: it searches today's postings and tells you **what "
-                                      "each company pays**."),
+                  ("Ask it for jobs", "“Data scientist in Paris or remote”: it searches today's postings, **Paris and "
+                                      "remote first**."),
                   ("Apply with your yes", "It fills in the form from your CV, asks you what it does not know and "
                                           "sends **only when you approve**.")),
         "faq_title": "Questions",
         "faq": (("Is it free?", "Yes. No sign-up, no keys and nothing to install: it is a link you add to your agent."),
-                ("Which roles are there postings for?", "Every role the companies have open: engineering, data, "
-                 "product, design, sales, marketing and the rest."),
-                ("Which companies are in it?", "Those with positions for Spain that we could find on Levels.fyi, "
-                 "or that state the salary in the posting."),
+                ("Which roles are there postings for?", "Data, machine learning and AI first, and every other role "
+                 "the companies have open: engineering, product, design, sales, marketing and the rest."),
+                ("Which companies are in it?", "Employers hiring in Paris, in France or remote open to France or "
+                 "Europe: AI start-ups, Paris tech, large groups in health, energy, finance and consulting, and "
+                 "the French offices of big tech."),
                 ("Does it send applications without asking me?", "No. It shows you the whole application and sends "
                  "it only when you say yes."),
                 ("Does it make up answers?", "No. It fills in what your CV says and asks you for the rest, opinion "
                  "questions are yours to answer."),
                 ("What data of mine is stored?", "None. Your CV, your answers and your applications stay with your "
                  "agent, each call is only counted as an anonymous statistic."),
-                ("Where do the postings come from?", "From the companies' own job boards, more than 800, read "
-                 "every day: roles in Spain or remote ones open to Spain or Europe."),
+                ("Where do the postings come from?", "From the companies' own job boards, read every day: roles in "
+                 "Paris and France, or remote ones open to France or Europe."),
                 ("Which agents does it work with?", "Any that supports MCP: Claude Code, Codex, Cursor, Hermes, "
                  "Grok, Instinct and the rest."),
                 ("It is not working. What do I do?", "{readme} explains step by step how to connect it and how "
@@ -136,7 +142,8 @@ def ink(text: str) -> str:
 
 
 def grouped(n: int, lang: str) -> str:
-    return f"{n:,}".replace(",", "." if lang == "es" else ",")
+    # French groups thousands with a narrow no-break space.
+    return f"{n:,}".replace(",", "\u202f" if lang == "fr" else ",")
 
 
 def faq_ld(lang: str) -> dict:
@@ -161,7 +168,7 @@ def site_ld(lang: str, url: str) -> dict:
 
 def cta(lang: str) -> str:
     """The one blue button, which goes down to the link."""
-    return f'<a class="cta" href="#conectar" data-track="cta">{html.escape(TEXT[lang]["cta"])} {ARROW_ICON}</a>'
+    return f'<a class="cta" href="#connecter" data-track="cta">{html.escape(TEXT[lang]["cta"])} {ARROW_ICON}</a>'
 
 
 def connect(lang: str) -> str:
@@ -170,7 +177,7 @@ def connect(lang: str) -> str:
     e = html.escape
     logos = "".join(f'<img src="/agents/{file}" alt="{e(name)}" title="{e(name)}" width="28" height="28" '
                     f'loading="lazy">' for name, file in AGENTS)
-    return f"""<section class="block" id="conectar">
+    return f"""<section class="block" id="connecter">
   <h2>{e(t['connect'][0])}</h2><p>{e(t['connect'][1])}</p>
   <div class="one">
     <button class="copy" type="button" data-copy="https://{MCP}"><code>{MCP}</code><span>{e(t['copy'])}</span></button>
@@ -263,4 +270,4 @@ def page(lang: str, *, head: str, stars: int | None, version: str) -> str:
   {faq}
 </section>"""
     return shell(lang, title=t["search"], share=t["title"], description=t["description"], head=head,
-                 version=version, paths={"es": "/es/", "en": "/en/"}, header=header, sections=sections)
+                 version=version, paths={"fr": "/fr/", "en": "/en/"}, header=header, sections=sections)

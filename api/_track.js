@@ -8,8 +8,9 @@
 // because the address it would see is Vercel's, not the caller's.
 
 const HOST = "https://eu.i.posthog.com";
-// The public phc_ token the page already ships (scripts/site.py POSTHOG_TOKEN).
-const TOKEN = process.env.POSTHOG_PROJECT_TOKEN || "phc_pZPnNWRnbona6CeHA5pBjQBfLTPng4jetnXHbuSZyGaX";
+// The public phc_ token of this deployment's own PostHog project (the page ships
+// the same one, scripts/site.py POSTHOG_TOKEN). Without it nothing is counted.
+const TOKEN = process.env.POSTHOG_PROJECT_TOKEN || "";
 // Production only: tests, `vercel dev` and previews must not count.
 const ON = process.env.VERCEL_ENV === "production";
 
@@ -62,7 +63,7 @@ export const event = (name, properties, distinctId = uuidv7()) => ({
 
 // Sends the events and never throws: counting must not change what a caller gets.
 export async function capture(events) {
-  if (!ON || !events.length) return;
+  if (!ON || !TOKEN || !events.length) return;
   try {
     const response = await fetch(`${HOST}/batch/`, {
       method: "POST", headers: { "Content-Type": "application/json" },

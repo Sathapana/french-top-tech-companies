@@ -21,7 +21,7 @@ const web = join(root, "web");
 const mascot = await readFile(join(web, "mascot.js"), "utf8");
 const coast = mascot.match(/const COAST = "([^"]+)"/)[1];
 const headlines = JSON.parse(execFileSync("python3", ["-c",
-  "import json, landing; print(json.dumps({l: landing.TEXT[l]['h1'] for l in ('es', 'en')}))"],
+  "import json, landing; print(json.dumps({l: landing.TEXT[l]['h1'] for l in ('fr', 'en')}))"],
   { cwd: join(root, "scripts"), encoding: "utf-8" }));
 const font = (await readFile(join(web, "fonts", "InterTight-Variable.woff2"))).toString("base64");
 const antonio = (await readFile(join(web, "fonts", "Antonio-Variable.woff2"))).toString("base64");

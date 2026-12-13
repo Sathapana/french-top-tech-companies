@@ -1,0 +1,958 @@
+{
+ "about": "The employers the France edition lists: hand-picked, hiring in France or remotely for data, ML, AI and other tech roles. slug is the company's Levels.fyi slug where it has one. Its job board is in data/careers.json (by hand) and data/boards.json (scripts/boards.mjs).",
+ "companies": [
+  {
+   "slug": "mistral-ai",
+   "name": "Mistral AI",
+   "website": "https://mistral.ai",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI"
+  },
+  {
+   "slug": "hugging-face",
+   "name": "Hugging Face",
+   "website": "https://huggingface.co",
+   "linkedin": "https://www.linkedin.com/company/huggingface",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI"
+  },
+  {
+   "slug": "dataiku",
+   "name": "Dataiku",
+   "website": "https://www.dataiku.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI"
+  },
+  {
+   "slug": "lighton",
+   "name": "LightOn",
+   "website": "https://www.lighton.ai",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI"
+  },
+  {
+   "slug": "giskard",
+   "name": "Giskard",
+   "website": "https://www.giskard.ai",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI"
+  },
+  {
+   "slug": "photoroom",
+   "name": "Photoroom",
+   "website": "https://www.photoroom.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI"
+  },
+  {
+   "slug": "h-company",
+   "name": "H Company",
+   "website": "https://www.hcompany.ai",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI"
+  },
+  {
+   "slug": "poolside",
+   "name": "Poolside",
+   "website": "https://poolside.ai",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI"
+  },
+  {
+   "slug": "nabla",
+   "name": "Nabla",
+   "website": "https://www.nabla.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI"
+  },
+  {
+   "slug": "owkin",
+   "name": "Owkin",
+   "website": "https://www.owkin.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI / biotech"
+  },
+  {
+   "slug": "bioptimus",
+   "name": "Bioptimus",
+   "website": "https://www.bioptimus.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI / biotech"
+  },
+  {
+   "slug": "shift-technology",
+   "name": "Shift Technology",
+   "website": "https://www.shift-technology.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "AI / insurance"
+  },
+  {
+   "slug": "ekimetrics",
+   "name": "Ekimetrics",
+   "website": "https://www.ekimetrics.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Data consulting"
+  },
+  {
+   "slug": "artefact",
+   "name": "Artefact",
+   "website": "https://www.artefact.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Data consulting"
+  },
+  {
+   "slug": "pasqal",
+   "name": "Pasqal",
+   "website": "https://www.pasqal.com",
+   "linkedin": null,
+   "cities": [
+    "Massy"
+   ],
+   "sector": "Quantum computing"
+  },
+  {
+   "slug": "alice-bob",
+   "name": "Alice & Bob",
+   "website": "https://alice-bob.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Quantum computing"
+  },
+  {
+   "slug": "criteo",
+   "name": "Criteo",
+   "website": "https://www.criteo.com",
+   "linkedin": "https://www.linkedin.com/company/criteo",
+   "cities": [
+    "Paris",
+    "Grenoble"
+   ],
+   "sector": "Adtech"
+  },
+  {
+   "slug": "datadog",
+   "name": "Datadog",
+   "website": "https://www.datadoghq.com",
+   "linkedin": "https://www.linkedin.com/company/datadog",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Software"
+  },
+  {
+   "slug": "contentsquare",
+   "name": "Contentsquare",
+   "website": "https://contentsquare.com",
+   "linkedin": "https://www.linkedin.com/company/contentsquare",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Software"
+  },
+  {
+   "slug": "doctolib",
+   "name": "Doctolib",
+   "website": "https://www.doctolib.fr",
+   "linkedin": null,
+   "cities": [
+    "Paris",
+    "Levallois-Perret"
+   ],
+   "sector": "Healthtech"
+  },
+  {
+   "slug": "alan",
+   "name": "Alan",
+   "website": "https://alan.com",
+   "linkedin": "https://www.linkedin.com/company/avec-alan",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Insurtech"
+  },
+  {
+   "slug": "qonto",
+   "name": "Qonto",
+   "website": "https://qonto.com",
+   "linkedin": "https://www.linkedin.com/company/qonto",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Fintech"
+  },
+  {
+   "slug": "blablacar",
+   "name": "BlaBlaCar",
+   "website": "https://www.blablacar.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Mobility"
+  },
+  {
+   "slug": "back-market",
+   "name": "Back Market",
+   "website": "https://www.backmarket.com",
+   "linkedin": "https://www.linkedin.com/company/back-market",
+   "cities": [
+    "Paris",
+    "Bordeaux"
+   ],
+   "sector": "E-commerce"
+  },
+  {
+   "slug": "ledger",
+   "name": "Ledger",
+   "website": "https://www.ledger.com",
+   "linkedin": null,
+   "cities": [
+    "Paris",
+    "Vierzon"
+   ],
+   "sector": "Crypto / hardware"
+  },
+  {
+   "slug": "pennylane",
+   "name": "Pennylane",
+   "website": "https://www.pennylane.com",
+   "linkedin": "https://www.linkedin.com/company/pennylaneaccounting",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Fintech"
+  },
+  {
+   "slug": "payfit",
+   "name": "PayFit",
+   "website": "https://payfit.com",
+   "linkedin": "https://www.linkedin.com/company/payfit",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "HR software"
+  },
+  {
+   "slug": "mirakl",
+   "name": "Mirakl",
+   "website": "https://www.mirakl.com",
+   "linkedin": null,
+   "cities": [
+    "Paris",
+    "Bordeaux"
+   ],
+   "sector": "E-commerce"
+  },
+  {
+   "slug": "algolia",
+   "name": "Algolia",
+   "website": "https://www.algolia.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Software"
+  },
+  {
+   "slug": "malt",
+   "name": "Malt",
+   "website": "https://www.malt.com",
+   "linkedin": null,
+   "cities": [
+    "Paris",
+    "Lyon"
+   ],
+   "sector": "Marketplace"
+  },
+  {
+   "slug": "swile",
+   "name": "Swile",
+   "website": "https://www.swile.co",
+   "linkedin": null,
+   "cities": [
+    "Paris",
+    "Montpellier"
+   ],
+   "sector": "HR software"
+  },
+  {
+   "slug": "spendesk",
+   "name": "Spendesk",
+   "website": "https://www.spendesk.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Fintech"
+  },
+  {
+   "slug": "sorare",
+   "name": "Sorare",
+   "website": "https://sorare.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Gaming"
+  },
+  {
+   "slug": "deezer",
+   "name": "Deezer",
+   "website": "https://www.deezer.com",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Media"
+  },
+  {
+   "slug": "ubisoft",
+   "name": "Ubisoft",
+   "website": "https://www.ubisoft.com",
+   "linkedin": "https://www.linkedin.com/company/ubisoft",
+   "cities": [
+    "Paris",
+    "Montpellier",
+    "Bordeaux"
+   ],
+   "sector": "Gaming"
+  },
+  {
+   "slug": "ovhcloud",
+   "name": "OVHcloud",
+   "website": "https://www.ovhcloud.com",
+   "linkedin": null,
+   "cities": [
+    "Roubaix",
+    "Paris",
+    "Lyon"
+   ],
+   "sector": "Cloud"
+  },
+  {
+   "slug": "withings",
+   "name": "Withings",
+   "website": "https://www.withings.com",
+   "linkedin": null,
+   "cities": [
+    "Issy-les-Moulineaux"
+   ],
+   "sector": "Healthtech"
+  },
+  {
+   "slug": "leboncoin",
+   "name": "leboncoin",
+   "website": "https://www.leboncoin.fr",
+   "linkedin": null,
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Marketplace"
+  },
+  {
+   "slug": "dassault-systemes",
+   "name": "Dassault Systèmes",
+   "website": "https://www.3ds.com",
+   "linkedin": null,
+   "cities": [
+    "Vélizy-Villacoublay"
+   ],
+   "sector": "Software"
+  },
+  {
+   "slug": "spotify",
+   "name": "Spotify",
+   "website": "https://www.spotify.com",
+   "linkedin": "https://www.linkedin.com/company/spotify",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Media"
+  },
+  {
+   "slug": "stripe",
+   "name": "Stripe",
+   "website": "https://stripe.com",
+   "linkedin": "https://www.linkedin.com/company/stripe",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Fintech"
+  },
+  {
+   "slug": "uber",
+   "name": "Uber",
+   "website": "https://www.uber.com",
+   "linkedin": "https://www.linkedin.com/company/uber-com",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Mobility"
+  },
+  {
+   "slug": "google",
+   "name": "Google",
+   "website": "https://www.google.com",
+   "linkedin": "https://www.linkedin.com/company/google",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Big tech"
+  },
+  {
+   "slug": "facebook",
+   "name": "Meta",
+   "website": "https://www.meta.com",
+   "linkedin": "https://www.linkedin.com/company/facebook",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Big tech"
+  },
+  {
+   "slug": "microsoft",
+   "name": "Microsoft",
+   "website": "https://www.microsoft.com",
+   "linkedin": "https://www.linkedin.com/company/microsoft",
+   "cities": [
+    "Issy-les-Moulineaux"
+   ],
+   "sector": "Big tech"
+  },
+  {
+   "slug": "amazon",
+   "name": "Amazon",
+   "website": "https://www.amazon.jobs",
+   "linkedin": "https://www.linkedin.com/company/amazon",
+   "cities": [
+    "Paris",
+    "Clichy"
+   ],
+   "sector": "Big tech"
+  },
+  {
+   "slug": "apple",
+   "name": "Apple",
+   "website": "https://www.apple.com",
+   "linkedin": "https://www.linkedin.com/company/apple",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Big tech"
+  },
+  {
+   "slug": "nvidia",
+   "name": "NVIDIA",
+   "website": "https://www.nvidia.com",
+   "linkedin": "https://www.linkedin.com/company/nvidia",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Big tech"
+  },
+  {
+   "slug": "ibm",
+   "name": "IBM",
+   "website": "https://www.ibm.com",
+   "linkedin": "https://www.linkedin.com/company/ibm",
+   "cities": [
+    "Paris",
+    "Bois-Colombes"
+   ],
+   "sector": "Big tech"
+  },
+  {
+   "slug": "sanofi",
+   "name": "Sanofi",
+   "website": "https://www.sanofi.com",
+   "linkedin": "https://www.linkedin.com/company/sanofi",
+   "cities": [
+    "Paris",
+    "Gentilly",
+    "Lyon"
+   ],
+   "sector": "Pharma"
+  },
+  {
+   "slug": "servier",
+   "name": "Servier",
+   "website": "https://servier.com",
+   "linkedin": null,
+   "cities": [
+    "Suresnes",
+    "Saclay"
+   ],
+   "sector": "Pharma"
+  },
+  {
+   "slug": "ipsen",
+   "name": "Ipsen",
+   "website": "https://www.ipsen.com",
+   "linkedin": null,
+   "cities": [
+    "Boulogne-Billancourt"
+   ],
+   "sector": "Pharma"
+  },
+  {
+   "slug": "biomerieux",
+   "name": "bioMérieux",
+   "website": "https://www.biomerieux.com",
+   "linkedin": null,
+   "cities": [
+    "Marcy-l'Étoile",
+    "Lyon"
+   ],
+   "sector": "Diagnostics"
+  },
+  {
+   "slug": "novartis",
+   "name": "Novartis",
+   "website": "https://www.novartis.com",
+   "linkedin": "https://www.linkedin.com/company/novartis",
+   "cities": [
+    "Rueil-Malmaison"
+   ],
+   "sector": "Pharma"
+  },
+  {
+   "slug": "roche",
+   "name": "Roche",
+   "website": "https://www.roche.com",
+   "linkedin": "https://www.linkedin.com/company/roche",
+   "cities": [
+    "Boulogne-Billancourt"
+   ],
+   "sector": "Pharma"
+  },
+  {
+   "slug": "astrazeneca",
+   "name": "AstraZeneca",
+   "website": "https://www.astrazeneca.com",
+   "linkedin": "https://www.linkedin.com/company/astrazeneca",
+   "cities": [
+    "Courbevoie"
+   ],
+   "sector": "Pharma"
+  },
+  {
+   "slug": "pfizer",
+   "name": "Pfizer",
+   "website": "https://www.pfizer.com",
+   "linkedin": "https://www.linkedin.com/company/pfizer",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Pharma"
+  },
+  {
+   "slug": "bayer",
+   "name": "Bayer",
+   "website": "https://www.bayer.com",
+   "linkedin": "https://www.linkedin.com/company/bayer",
+   "cities": [
+    "Lyon",
+    "La Garenne-Colombes"
+   ],
+   "sector": "Pharma / crop science"
+  },
+  {
+   "slug": "medtronic",
+   "name": "Medtronic",
+   "website": "https://www.medtronic.com",
+   "linkedin": "https://www.linkedin.com/company/medtronic",
+   "cities": [
+    "Boulogne-Billancourt"
+   ],
+   "sector": "Medtech"
+  },
+  {
+   "slug": "philips",
+   "name": "Philips",
+   "website": "https://www.philips.com",
+   "linkedin": "https://www.linkedin.com/company/philips",
+   "cities": [
+    "Suresnes"
+   ],
+   "sector": "Medtech"
+  },
+  {
+   "slug": "loreal",
+   "name": "L'Oréal",
+   "website": "https://www.loreal.com",
+   "linkedin": "https://www.linkedin.com/company/loréal",
+   "cities": [
+    "Clichy",
+    "Paris"
+   ],
+   "sector": "Cosmetics / R&I"
+  },
+  {
+   "slug": "totalenergies",
+   "name": "TotalEnergies",
+   "website": "https://totalenergies.com",
+   "linkedin": null,
+   "cities": [
+    "Paris",
+    "Courbevoie"
+   ],
+   "sector": "Energy"
+  },
+  {
+   "slug": "edf",
+   "name": "EDF",
+   "website": "https://www.edf.fr",
+   "linkedin": null,
+   "cities": [
+    "Paris",
+    "Palaiseau"
+   ],
+   "sector": "Energy"
+  },
+  {
+   "slug": "engie",
+   "name": "ENGIE",
+   "website": "https://www.engie.com",
+   "linkedin": null,
+   "cities": [
+    "Courbevoie"
+   ],
+   "sector": "Energy"
+  },
+  {
+   "slug": "rte",
+   "name": "RTE",
+   "website": "https://www.rte-france.com",
+   "linkedin": null,
+   "cities": [
+    "Paris La Défense"
+   ],
+   "sector": "Energy"
+  },
+  {
+   "slug": "schneider-electric",
+   "name": "Schneider Electric",
+   "website": "https://www.se.com",
+   "linkedin": "https://www.linkedin.com/company/schneider-electric",
+   "cities": [
+    "Rueil-Malmaison",
+    "Grenoble"
+   ],
+   "sector": "Energy / industry"
+  },
+  {
+   "slug": "air-liquide",
+   "name": "Air Liquide",
+   "website": "https://www.airliquide.com",
+   "linkedin": null,
+   "cities": [
+    "Paris",
+    "Saclay"
+   ],
+   "sector": "Chemicals"
+  },
+  {
+   "slug": "arkema",
+   "name": "Arkema",
+   "website": "https://www.arkema.com",
+   "linkedin": null,
+   "cities": [
+    "Colombes",
+    "Lyon"
+   ],
+   "sector": "Chemicals"
+  },
+  {
+   "slug": "saint-gobain",
+   "name": "Saint-Gobain",
+   "website": "https://www.saint-gobain.com",
+   "linkedin": null,
+   "cities": [
+    "Courbevoie"
+   ],
+   "sector": "Materials"
+  },
+  {
+   "slug": "michelin",
+   "name": "Michelin",
+   "website": "https://www.michelin.com",
+   "linkedin": null,
+   "cities": [
+    "Clermont-Ferrand",
+    "Paris"
+   ],
+   "sector": "Materials / mobility"
+  },
+  {
+   "slug": "veolia",
+   "name": "Veolia",
+   "website": "https://www.veolia.com",
+   "linkedin": null,
+   "cities": [
+    "Aubervilliers"
+   ],
+   "sector": "Environment"
+  },
+  {
+   "slug": "suez",
+   "name": "SUEZ",
+   "website": "https://www.suez.com",
+   "linkedin": null,
+   "cities": [
+    "Paris La Défense"
+   ],
+   "sector": "Environment"
+  },
+  {
+   "slug": "airbus",
+   "name": "Airbus",
+   "website": "https://www.airbus.com",
+   "linkedin": "https://www.linkedin.com/company/airbusgroup",
+   "cities": [
+    "Toulouse",
+    "Paris"
+   ],
+   "sector": "Aerospace"
+  },
+  {
+   "slug": "thales",
+   "name": "Thales",
+   "website": "https://www.thalesgroup.com",
+   "linkedin": "https://www.linkedin.com/company/thales",
+   "cities": [
+    "Paris La Défense",
+    "Palaiseau"
+   ],
+   "sector": "Aerospace / defence"
+  },
+  {
+   "slug": "safran",
+   "name": "Safran",
+   "website": "https://www.safran-group.com",
+   "linkedin": "https://www.linkedin.com/company/safran",
+   "cities": [
+    "Paris",
+    "Massy"
+   ],
+   "sector": "Aerospace"
+  },
+  {
+   "slug": "renault-group",
+   "name": "Renault Group",
+   "website": "https://www.renaultgroup.com",
+   "linkedin": null,
+   "cities": [
+    "Boulogne-Billancourt",
+    "Guyancourt"
+   ],
+   "sector": "Automotive"
+  },
+  {
+   "slug": "stellantis",
+   "name": "Stellantis",
+   "website": "https://www.stellantis.com",
+   "linkedin": "https://www.linkedin.com/company/stellantis",
+   "cities": [
+    "Poissy",
+    "Vélizy-Villacoublay"
+   ],
+   "sector": "Automotive"
+  },
+  {
+   "slug": "amadeus",
+   "name": "Amadeus",
+   "website": "https://amadeus.com",
+   "linkedin": "https://www.linkedin.com/company/amadeus",
+   "cities": [
+    "Sophia Antipolis",
+    "Paris"
+   ],
+   "sector": "Travel tech"
+  },
+  {
+   "slug": "bnp-paribas",
+   "name": "BNP Paribas",
+   "website": "https://group.bnpparibas",
+   "linkedin": "https://www.linkedin.com/company/bnp-paribas",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Banking"
+  },
+  {
+   "slug": "societe-generale",
+   "name": "Société Générale",
+   "website": "https://www.societegenerale.com",
+   "linkedin": null,
+   "cities": [
+    "Paris La Défense"
+   ],
+   "sector": "Banking"
+  },
+  {
+   "slug": "axa",
+   "name": "AXA",
+   "website": "https://www.axa.com",
+   "linkedin": "https://www.linkedin.com/company/axa",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Insurance"
+  },
+  {
+   "slug": "allianz",
+   "name": "Allianz",
+   "website": "https://www.allianz.com",
+   "linkedin": "https://www.linkedin.com/company/allianz",
+   "cities": [
+    "Paris La Défense"
+   ],
+   "sector": "Insurance"
+  },
+  {
+   "slug": "capgemini",
+   "name": "Capgemini",
+   "website": "https://www.capgemini.com",
+   "linkedin": "https://www.linkedin.com/company/capgemini",
+   "cities": [
+    "Paris",
+    "Issy-les-Moulineaux"
+   ],
+   "sector": "IT services"
+  },
+  {
+   "slug": "accenture",
+   "name": "Accenture",
+   "website": "https://www.accenture.com",
+   "linkedin": "https://www.linkedin.com/company/accenture",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Consulting"
+  },
+  {
+   "slug": "sopra-steria",
+   "name": "Sopra Steria",
+   "website": "https://www.soprasteria.com",
+   "linkedin": "https://www.linkedin.com/company/soprasteria",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "IT services"
+  },
+  {
+   "slug": "atos",
+   "name": "Atos",
+   "website": "https://atos.net",
+   "linkedin": "https://www.linkedin.com/company/atos",
+   "cities": [
+    "Bezons"
+   ],
+   "sector": "IT services"
+  },
+  {
+   "slug": "devoteam",
+   "name": "Devoteam",
+   "website": "https://www.devoteam.com",
+   "linkedin": "https://www.linkedin.com/company/devoteam",
+   "cities": [
+    "Levallois-Perret"
+   ],
+   "sector": "IT services"
+  },
+  {
+   "slug": "orange",
+   "name": "Orange",
+   "website": "https://www.orange.com",
+   "linkedin": "https://www.linkedin.com/company/orange",
+   "cities": [
+    "Issy-les-Moulineaux",
+    "Châtillon"
+   ],
+   "sector": "Telecom"
+  },
+  {
+   "slug": "cgi",
+   "name": "CGI",
+   "website": "https://www.cgi.com",
+   "linkedin": "https://www.linkedin.com/company/cgi",
+   "cities": [
+    "Paris La Défense"
+   ],
+   "sector": "IT services"
+  },
+  {
+   "slug": "bcg",
+   "name": "BCG",
+   "website": "https://www.bcg.com",
+   "linkedin": "https://www.linkedin.com/company/boston-consulting-group",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "Consulting"
+  },
+  {
+   "slug": "ntt-data",
+   "name": "NTT DATA",
+   "website": "https://www.nttdata.com",
+   "linkedin": "https://www.linkedin.com/company/nttdata",
+   "cities": [
+    "Paris"
+   ],
+   "sector": "IT services"
+  },
+  {
+   "slug": "wavestone",
+   "name": "Wavestone",
+   "website": "https://www.wavestone.com",
+   "linkedin": null,
+   "cities": [
+    "Paris La Défense"
+   ],
+   "sector": "Consulting"
+  }
+ ]
+}

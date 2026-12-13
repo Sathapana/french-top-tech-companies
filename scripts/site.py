@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Generate the static salary site from the published aggregates.
 
-    python3 scripts/site.py --refresh  # on the Mac: data/ from the private companies.csv, then _site/
+    python3 scripts/site.py --seed     # data/ from data/companies.json (no salaries yet), then _site/
+    python3 scripts/site.py --refresh  # salary phase: data/ from the private companies.csv, then _site/
     python3 scripts/site.py            # _site/ from the committed data/ (CI and deploys)
     python3 scripts/site.py --companies  # after scripts/jobs.mjs: the company pages into _site/
-    python3 -m http.server -d _site    # then open http://localhost:8000/es/
+    python3 -m http.server -d _site    # then open http://localhost:8000/fr/
 
 companies.csv is private (lib.DATA), so the repository carries what the site
 publishes instead: data/data.json and data/company-cells.json, the same files
@@ -21,7 +22,7 @@ which shows whatever there is, down to one person: see company_filters().
 Since 2026-11-04 the MCP server's company tools show it too, from the
 table's own rows (company_cells()).
 
-Pages come in English and Spanish under /en/ and /es/: landing.py's page,
+Pages come in English and French under /en/ and /fr/: landing.py's page,
 which leads to the MCP, the legal page and, once the job index is there, a
 page per company with how many postings it has (company_pages.py). This
 script renders them and /api/v1/data.json, which serves agents. Agents
@@ -57,10 +58,11 @@ OUT = lib.ROOT / "_site"
 AGGREGATES = lib.ROOT / "data"
 WEB = lib.ROOT / "web"
 REPO = "https://github.com/Sathapana/french-top-tech-companies"
-# Who answers for the site, on the legal page and in
-# security.txt: the maintainer chose name and email on 2026-11-02.
+# Who answers for the site, on the legal page and in security.txt. CONTACT is
+# an email address the maintainer chooses to publish (STC_CONTACT); without one
+# the pages point to the repository's issues.
 OWNER = "Sathapana Chawananon"
-CONTACT = "ugartep117@gmail.com"
+CONTACT = os.environ.get("STC_CONTACT", "")
 # The branch the site, the MCP server and the skill live on, for links to the repository.
 BRANCH = "main"
 SITE = os.environ.get("SITE_URL", "").rstrip("/")
@@ -75,7 +77,8 @@ SITE = os.environ.get("SITE_URL", "").rstrip("/")
 # rage and dead clicks, heatmaps and scroll depth on every page, uncaught errors
 # and console errors, web vitals and network timing, console logs. Session
 # recordings and surveys need a stored id, so they stay off.
-POSTHOG_TOKEN = os.environ.get("POSTHOG_PROJECT_TOKEN", "phc_pZPnNWRnbona6CeHA5pBjQBfLTPng4jetnXHbuSZyGaX")
+# This deployment's own project; no default, so nothing is sent without one.
+POSTHOG_TOKEN = os.environ.get("POSTHOG_PROJECT_TOKEN", "")
 # posthog-js's loader, as https://posthog.com/docs/libraries/js gives it.
 POSTHOG_LOADER = ('!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);')
 POSTHOG_OPTIONS = {
@@ -105,13 +108,23 @@ VERCEL_SCRIPTS = ('<script defer src="/_vercel/insights/script.js"></script>\n'
 # are the public address whatever host built the page.
 PUBLIC = "https://french-top-tech-companies.vercel.app"
 MCP_URL = f"{PUBLIC}/mcp"
-REGIONS_ES = {
-    "AN": "Andalucía", "AR": "Aragón", "AS": "Asturias", "CB": "Cantabria",
-    "CE": "Ceuta", "CL": "Castilla y León", "CM": "Castilla-La Mancha",
-    "CN": "Canarias", "CT": "Cataluña", "EX": "Extremadura", "GA": "Galicia",
-    "IB": "Baleares", "MD": "Madrid", "ML": "Melilla", "MU": "Murcia",
-    "NC": "Navarra", "PV": "País Vasco", "RI": "La Rioja", "VC": "C. Valenciana",
+REGIONS_FR = {
+    "IDF": "Île-de-France", "ARA": "Auvergne-Rhône-Alpes", "BFC": "Bourgogne-Franche-Comté",
+    "BRE": "Bretagne", "CVL": "Centre-Val de Loire", "COR": "Corse", "GES": "Grand Est",
+    "HDF": "Hauts-de-France", "NOR": "Normandie", "NAQ": "Nouvelle-Aquitaine",
+    "OCC": "Occitanie", "PDL": "Pays de la Loire", "PAC": "Provence-Alpes-Côte d'Azur",
 }
+# The France edition's companies, by hand (no salaries yet): see seed_site().
+SEED = lib.ROOT / "data" / "companies.json"
+# Data, ML and AI first: the order the MCP lists roles in and offers them.
+ROLES = ["data-scientist", "software-engineer", "data-analyst", "data-science-manager",
+         "software-engineering-manager", "product-manager", "solution-architect", "security-analyst",
+         "information-technologist", "hardware-engineer", "product-designer", "ux-researcher",
+         "technical-program-manager", "program-manager", "project-manager", "business-analyst",
+         "management-consultant", "sales-engineer", "sales", "business-development", "customer-success",
+         "customer-service", "marketing", "marketing-operations", "recruiter", "human-resources",
+         "accountant", "financial-analyst", "bizops-manager", "legal", "mechanical-engineer",
+         "electrical-engineer", "aerospace-engineer", "civil-engineer"]
 
 # A city has no region column on pre-2026-10 rows; this maps the observed
 # spellings so the map works before the feed backfills `region`.
@@ -349,7 +362,7 @@ def _build(companies: list[dict]) -> tuple[dict, list, dict, dict]:
         "hist": {"low": HIST_LOW, "high": HIST_HIGH, "step": HIST_STEP},
         "roles": [role_info(r) for r, _ in role_counts.most_common() if f"{r}||" in stats],
         "years": [b for b in bucket_labels() if f"||{b}" in stats],
-        "regions": {code: {"en": name, "es": REGIONS_ES[code]}
+        "regions": {code: {"en": name, "fr": REGIONS_FR[code]}
                     for code, name in lib.REGIONS.items()},
         # n: the company's salaries in Spain, which the table's one-salary note
         # needs under any filter.
@@ -646,7 +659,7 @@ def job_boards(data: dict, cells: dict) -> dict:
                 else "B" if median >= BOARD_TIER_FLOOR_EUR else "C")
         cities = [t for t in map(board_tag, company.get("cities", [])[:3]) if t]
         out.append({"name": company["name"], "ats": board["ats"], "board": board["board"],
-                    "tier": tier, "tags": list(dict.fromkeys(["spain", *cities])),
+                    "tier": tier, "tags": list(dict.fromkeys(["france", *cities])),
                     **{k: board[k] for k in ("region", "query", "country", "title") if board.get(k)}})
     # Employers with no board above whose postings open to Spain include a
     # technical role or state their pay, or that Levels.fyi has a salary in
@@ -670,7 +683,7 @@ def job_boards(data: dict, cells: dict) -> dict:
 # --- Page --------------------------------------------------------------------
 
 def euros(n: int, lang: str) -> str:
-    return f"{n:,}\u00a0€".replace(",", ".") if lang == "es" else f"€{n:,}"
+    return f"{n:,}\u00a0€".replace(",", "\u202f") if lang == "fr" else f"€{n:,}"
 
 
 # Each with its hash, so a browser holding the icon of before fetches the new one.
@@ -698,12 +711,12 @@ def share_meta(lang: str, title: str, path: str | None = None) -> str:
 
 
 def head_links(lang: str, path: str, alternates: dict[str, str]) -> str:
-    """canonical and hreflang, absolute as Google wants them, with Spanish as
+    """canonical and hreflang, absolute as Google wants them, with French as
     x-default since the bare domain sends everyone there."""
     out = [f'<link rel="canonical" href="{PUBLIC}{path}">']
     out += [f'<link rel="alternate" hreflang="{code}" href="{PUBLIC}{href}">' for code, href in alternates.items()]
-    if "es" in alternates:
-        out.append(f'<link rel="alternate" hreflang="x-default" href="{PUBLIC}{alternates["es"]}">')
+    if "fr" in alternates:
+        out.append(f'<link rel="alternate" hreflang="x-default" href="{PUBLIC}{alternates["fr"]}">')
     return "\n".join(out)
 
 
@@ -725,15 +738,15 @@ def repo_stars() -> int | None:
 
 
 def root_page(data: dict) -> str:
-    """The bare domain sends everyone to the Spanish page, whatever their
-    browser's language (the maintainer's choice, 2026-11-03); English is one
-    click away. A link preview never follows the redirect, so the head carries
-    the Spanish page's title, text, image and icons."""
-    t = landing.TEXT["es"]
+    """The bare domain sends everyone to the French page, whatever their
+    browser's language; English is one click away. A link preview never
+    follows the redirect, so the head carries the French page's title, text,
+    image and icons."""
+    t = landing.TEXT["fr"]
     e = {"page_title": html.escape(t["title"]), "description": html.escape(t["description"]),
          "title": html.escape(t["name"])}
     return f"""<!doctype html>
-<html lang="es">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <title>{e['page_title']}</title>
@@ -742,12 +755,12 @@ def root_page(data: dict) -> str:
 <meta property="og:site_name" content="{e['title']}">
 <meta property="og:title" content="{e['page_title']}">
 <meta property="og:description" content="{e['description']}">
-{share_meta("es", e['page_title'])}
+{share_meta("fr", e['page_title'])}
 {ICON_LINKS}
-<meta http-equiv="refresh" content="0; url=/es/">
-<script>location.replace("/es/")</script>
+<meta http-equiv="refresh" content="0; url=/fr/">
+<script>location.replace("/fr/")</script>
 </head>
-<body><a href="/es/">ES</a> · <a href="/en/">EN</a></body>
+<body><a href="/fr/">FR</a> · <a href="/en/">EN</a></body>
 </html>
 """
 
@@ -755,7 +768,7 @@ def root_page(data: dict) -> str:
 # What a page loads from web/: its stylesheet, its script and the mascot's.
 LANDING_ASSETS = ("landing.css", "landing.js", "mascot.js")
 # The pages every build has, each with its address in the other language.
-PAGES = [{"es": "/es/", "en": "/en/"}, {"es": "/es/legal/", "en": "/en/legal/"}]
+PAGES = [{"fr": "/fr/", "en": "/en/"}, {"fr": "/fr/legal/", "en": "/en/legal/"}]
 
 
 def assets_version() -> str:
@@ -771,9 +784,9 @@ def home_page(lang: str, data: dict) -> str:
     as_ld = lambda thing: json.dumps(thing, ensure_ascii=False).replace("</", "<\\/")
     head = "\n".join([
         share_meta(lang, title),
-        head_links(lang, f"/{lang}/", {"es": "/es/", "en": "/en/"}),
-        '<link rel="alternate" type="application/json" href="/api/v1/data.json" title="Salary aggregates">',
-        '<link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Salary aggregates for agents">',
+        head_links(lang, f"/{lang}/", {"fr": "/fr/", "en": "/en/"}),
+        '<link rel="alternate" type="application/json" href="/api/v1/data.json" title="Companies, roles and regions">',
+        '<link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Companies, roles and regions for agents">',
         f'<script type="application/ld+json">{as_ld(landing.site_ld(lang, f"{PUBLIC}/{lang}/"))}</script>',
         f'<script type="application/ld+json">{json_ld(lang, data)}</script>',
         f'<script type="application/ld+json">{as_ld(landing.faq_ld(lang))}</script>',
@@ -791,7 +804,7 @@ def write_company_pages() -> int:
     companies = company_pages.companies(index["jobs"], read(AGGREGATES / "careers.json"))
     groups = []
     for company in companies:
-        paths = {lang: company_pages.path(lang, company["slug"]) for lang in ("es", "en")}
+        paths = {lang: company_pages.path(lang, company["slug"]) for lang in ("fr", "en")}
         for lang, path in paths.items():
             head = "\n".join([share_meta(lang, company_pages.title(lang, company), path),
                               head_links(lang, path, paths), ICON_LINKS, VERCEL_SCRIPTS.rstrip("\n")])
@@ -827,28 +840,20 @@ def sitemap(groups: list[tuple[dict[str, str], str]]) -> str:
 LEGAL = {
     "en": {
         "title": "Legal notice and privacy",
-        "back": "Back to the companies",
+        "back": "Back to the home page",
         "sections": [
             ("Who runs this", "French Top Tech Companies (french-top-tech-companies.vercel.app) is a "
              "personal, non-commercial, open-source project by {owner}. "
              "Contact: {contact}, or an issue on GitHub ({repo}). Nothing is sold and there "
              "are no ads."),
-            ("What the site publishes", "Medians of salaries people reported on Levels.fyi for "
-             "jobs in Spain, never a row per person: every figure on the map and the matrix, "
-             "and every figure across companies in the JSON and the MCP server, comes from 5 or "
-             "more people, the middle half included, and every euro figure is rounded to "
-             "1,000 €. The companies table also lists companies with fewer salaries, still "
-             "rounded, and so do the JSON and the MCP server for one company's figures, saying "
-             "how many people each comes from. Company details come from Spain "
-             "Tech Radar (CC BY 4.0) and Levels.fyi. Once a day the site also publishes a list "
-             "of the open positions at the companies it lists, and at other employers that "
-             "have a technical role in Spain or remote open to Spain or Europe, or state the "
-             "pay of a job there, taken from their public job "
-             "boards (Greenhouse, Lever, Ashby, Workday and others): only positions in Spain or "
-             "remote open to Spain or Europe, and nothing about any person. The project is not "
-             "affiliated with Levels.fyi or with any company listed, and the figures are not "
-             "offers or advice."),
-            ("Removal", "If a figure could point at you, or you want anything about you or "
+            ("What the site publishes", "A list of employers hiring in Paris, in France or remote, with "
+             "their website and LinkedIn page, and once a day the open positions at those employers and at "
+             "others with a technical role open to France or Europe, taken from their public job boards "
+             "(Greenhouse, Lever, Ashby, Workday and others): only positions in France or remote open to "
+             "France or Europe, and nothing about any person. The company pages count postings by place "
+             "and role and link to the employer's own job board; they copy no posting. The project is "
+             "not affiliated with any company listed, and nothing here is an offer or advice."),
+            ("Removal", "If you want anything about you or "
              "your company removed or corrected, write to {contact} and it is taken down."),
             ("What the site collects from you", "No account, no form and no cookies. The page "
              "is hosted on Vercel, which keeps standard request logs (IP address, time, page) "
@@ -904,86 +909,58 @@ LEGAL = {
              "4.0, both on GitHub ({repo})."),
         ],
     },
-    "es": {
-        "title": "Aviso legal y privacidad",
-        "back": "Volver a las empresas",
+    "fr": {
+        "title": "Mentions légales et confidentialité",
+        "back": "Retour à l'accueil",
         "sections": [
-            ("Quién está detrás", "French Top Tech Companies (french-top-tech-companies.vercel.app) es "
-             "un proyecto personal, sin ánimo de lucro y de código abierto de {owner}. Contacto: {contact}, o un issue en GitHub ({repo}). No se vende nada y "
-             "no hay publicidad."),
-            ("Qué publica la web", "Medianas de los sueldos que la gente ha reportado en "
-             "Levels.fyi para trabajos en España, nunca una fila por persona: cada cifra del "
-             "mapa y la matriz, y cada cifra de varias empresas en el JSON y el servidor MCP, "
-             "sale de 5 personas o más, la mitad central incluida, y todas las cifras en euros "
-             "se redondean a 1.000 €. La tabla de empresas también muestra empresas con menos "
-             "sueldos, igualmente redondeados, y lo mismo hacen el JSON y el servidor MCP con "
-             "las cifras de cada empresa, diciendo de cuántas personas sale cada una. Los "
-             "datos de cada empresa vienen de Spain Tech Radar (CC BY 4.0) y Levels.fyi. Una vez "
-             "al día la web publica también una lista de las ofertas abiertas de las empresas "
-             "que muestra, y de otras que tienen un puesto técnico en España o en remoto "
-             "abierto a España o Europa, o publican el salario de un puesto así, "
-             "sacada de sus portales de empleo públicos (Greenhouse, Lever, Ashby, "
-             "Workday y otros): solo ofertas en España o en remoto abiertas a España o Europa, y "
-             "nada sobre ninguna persona. El proyecto no tiene relación con Levels.fyi ni con ninguna empresa de la lista, y "
-             "las cifras no son ofertas ni asesoramiento."),
-            ("Retirada de datos", "Si una cifra pudiera identificarte, o quieres que se quite o "
-             "corrija algo sobre ti o tu empresa, escribe a {contact} y se retira."),
-            ("Qué datos tuyos recoge la web", "Ninguna cuenta, ningún formulario y ninguna "
-             "cookie. La web está alojada en Vercel, que guarda los registros habituales de "
-             "cada petición (dirección IP, hora, página) para servirla y protegerla. Vercel Web "
-             "Analytics y Speed Insights cuentan visitas y velocidad de forma agregada, sin "
-             "cookies. PostHog, en sus servidores de la UE, registra cómo se usa la página: los "
-             "filtros que eliges, las búsquedas que encuentran una empresa, las empresas que "
-             "abres, los botones y enlaces que pulsas, y en qué parte de la página se hace "
-             "clic y hasta dónde se baja, los errores que encuentra la página y lo rápido "
-             "que carga. No pone cookies ni guarda nada en tu "
-             "navegador, no conserva tu dirección IP y no graba sesiones. Tu navegador guarda, "
-             "en su propio almacenamiento, solo el tema que "
-             "elegiste; eso no sale de tu dispositivo. El servidor MCP "
-             "de /mcp no guarda nada sobre ti, tampoco sus herramientas de ofertas; PostHog cuenta "
-             "cada llamada: la herramienta, los filtros o la oferta que se piden, cuántos "
-             "resultados encuentra, si una candidatura se envió o por qué no cuando tu agente lo "
-             "cuenta, y qué hizo falta para enviarla (el navegador que usó, pasos como adjuntar "
-             "el CV dos veces y una nota breve sobre el portal de empleo, nunca sobre ti), "
-             "el motivo que da tu agente si lo da (sin correos, números ni "
-             "claves), el nombre del agente y el país, sin dirección IP. Un identificador "
-             "aleatorio que el servidor da a tu agente al conectarse agrupa las llamadas de una "
-             "misma conversación; no dice nada de ti. El enlace a la página del proyecto en "
-             "GitHub que un agente puede pasarte (/star) cuenta que se abrió y dónde se "
-             "mostraba, con el país y sin dirección IP."),
-            ("Aplicar con tu agente", "Las herramientas de ofertas del servidor MCP (entre ellas find_jobs, "
-             "job_questions, application_guide y report_application) buscan en la lista diaria de ofertas y, cuando "
-             "tu agente lo pide, leen el formulario de una oferta en el portal de empleo público "
-             "de la empresa. No guardan nada sobre ti: tu CV, lo que buscas, tus respuestas y "
-             "las candidaturas que envías se quedan en tu agente, en su memoria o en un archivo "
-             "que lleva para ti. Tu agente prepara la candidatura, te la enseña completa y la "
-             "envía con su propio navegador solo cuando le dices que sí; los consentimientos de "
-             "privacidad o tratamiento de datos que pida un formulario los aceptas tú. Cuando "
-             "una candidatura llega a una empresa, esa empresa responde de ella según su propia "
-             "política de privacidad."),
-            ("Cuánto tiempo se guarda", "PostHog guarda las estadísticas de uso de arriba durante "
-             "un año y después las borra. Vercel guarda sus registros de peticiones y sus "
-             "recuentos de visitas el tiempo que marcan sus propios planes, y este proyecto no "
-             "conserva ninguna copia. Nada de eso lleva un nombre, un correo ni una cuenta, así "
-             "que no hay un registro de una persona que consultar, entregar o borrar. Lo que sí "
-             "puede hablar de ti es una cifra o un dato de empresa de la web, y en Retirada de "
-             "datos se explica cómo pedir que se quite."),
-            ("Condiciones de uso", "La web, su JSON y el servidor MCP son gratis y no piden "
-             "cuenta, para personas y para los agentes que usan. Se ofrecen tal como están. Una "
-             "cifra es la mediana de lo que la gente ha reportado y una oferta se lee del portal "
-             "de empleo de la empresa, así que cualquiera de las dos puede estar mal, "
-             "desactualizada o ya cerrada. Nada de lo que hay aquí es una oferta, una promesa de "
-             "sueldo ni asesoramiento, y antes de actuar compruebas la oferta en el portal de "
-             "empleo de la empresa. Tu agente trabaja para ti. Tú lees cada candidatura, tú "
-             "decides si se envía, y de lo que se envía respondes tú. Usa el servidor para tu "
-             "propia búsqueda de trabajo o para la de alguien que te lo ha pedido. No lo uses "
-             "para enviar candidaturas que nadie ha pedido, para saltarte las normas de un "
-             "portal de empleo ni para cargarlo más de lo que necesita la búsqueda de una "
-             "persona. Un uso así se puede limitar o bloquear. El servicio puede cambiar o dejar "
-             "de funcionar en cualquier momento, y estas condiciones también. En esta página "
-             "están siempre las vigentes."),
-            ("Licencias", "El código es MIT y los agregados de data/ son CC BY-SA 4.0, los dos "
-             "en GitHub ({repo})."),
+            ("Éditeur", "French Top Tech Companies (french-top-tech-companies.vercel.app) est un projet "
+             "personnel, non commercial et open source édité par {owner}. Contact : {contact}, ou une issue "
+             "sur GitHub ({repo}). Rien n'est vendu et il n'y a pas de publicité. Le site est hébergé par "
+             "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis (vercel.com)."),
+            ("Ce que publie le site", "Une liste d'employeurs qui recrutent à Paris, en France ou en remote, "
+             "avec leur site web et leur page LinkedIn, et chaque jour les offres ouvertes chez ces employeurs "
+             "et chez d'autres qui ont un poste technique ouvert à la France ou à l'Europe, lues sur leurs "
+             "sites carrières publics (Greenhouse, Lever, Ashby, Workday et d'autres) : seulement des postes "
+             "en France ou en remote ouverts à la France ou à l'Europe, et rien sur aucune personne. Les pages "
+             "entreprises comptent les offres par lieu et par métier et renvoient au site carrières de "
+             "l'employeur ; elles ne recopient aucune offre. Le projet n'a aucun lien avec les entreprises "
+             "listées, et rien ici n'est une offre ni un conseil."),
+            ("Retrait", "Si vous souhaitez qu'une information sur vous ou votre entreprise soit retirée ou "
+             "corrigée, écrivez à {contact} et elle sera retirée."),
+            ("Données collectées", "Aucun compte, aucun formulaire et aucun cookie. Le site est hébergé sur "
+             "Vercel, qui conserve les journaux habituels de chaque requête (adresse IP, heure, page) pour le "
+             "servir et le protéger. Vercel Web Analytics et Speed Insights comptent les visites et la vitesse "
+             "de façon agrégée, sans cookie. Si PostHog est activé, il compte, sur ses serveurs dans l'UE, "
+             "l'usage de la page (boutons et liens cliqués, erreurs, temps de chargement) et chaque appel au "
+             "serveur MCP (l'outil, les filtres ou l'offre demandés, le nombre de résultats, le nom de l'agent "
+             "et le pays), sans cookie, sans adresse IP et sans enregistrement de session. Votre navigateur "
+             "garde seulement le thème choisi, qui ne quitte pas votre appareil. Le serveur MCP de /mcp ne "
+             "conserve rien sur vous. Un identifiant aléatoire donné à votre agent à la connexion regroupe les "
+             "appels d'une même conversation ; il ne dit rien de vous."),
+            ("Postuler avec votre agent", "Les outils d'offres du serveur MCP (dont find_jobs, job_questions, "
+             "application_guide et report_application) cherchent dans la liste quotidienne des offres et, "
+             "quand votre agent le demande, lisent le formulaire d'une offre sur le site carrières public de "
+             "l'employeur. Ils ne conservent rien sur vous : votre CV, vos recherches, vos réponses et vos "
+             "candidatures restent dans votre agent. Votre agent prépare la candidature, vous la montre en "
+             "entier et ne l'envoie avec son propre navigateur que si vous dites oui ; les consentements RGPD "
+             "qu'un formulaire demande sont à vous de les donner. Une fois la candidature reçue, l'employeur "
+             "en est responsable selon sa propre politique de confidentialité."),
+            ("Durée de conservation", "PostHog conserve les statistiques d'usage ci-dessus un an, puis les "
+             "supprime. Vercel conserve ses journaux le temps fixé par ses propres offres, et ce projet n'en "
+             "garde aucune copie. Rien de tout cela ne porte un nom, un e-mail ou un compte : il n'existe donc "
+             "pas de dossier sur une personne à consulter, transmettre ou effacer. Pour toute question sur vos "
+             "droits (RGPD), écrivez à {contact}."),
+            ("Conditions d'utilisation", "Le site, son JSON et le serveur MCP sont gratuits et sans compte, "
+             "pour les personnes comme pour leurs agents. Ils sont fournis en l'état. Une offre est lue sur le "
+             "site carrières de l'employeur : elle peut être erronée, périmée ou déjà pourvue, et vous la "
+             "vérifiez là-bas avant d'agir. Votre agent travaille pour vous : vous lisez chaque candidature, "
+             "vous décidez de l'envoyer et vous en répondez. Utilisez le serveur pour votre propre recherche "
+             "d'emploi ou pour quelqu'un qui vous l'a demandé, pas pour envoyer des candidatures que personne "
+             "n'a demandées, contourner les règles d'un site carrières ou le charger au-delà de ce qu'une "
+             "recherche demande. Un tel usage peut être limité ou bloqué. Le service et ces conditions peuvent "
+             "changer à tout moment ; cette page donne toujours les conditions en vigueur."),
+            ("Licences", "Le code est sous licence MIT et les données de data/ sous CC BY-SA 4.0, les deux sur "
+             "GitHub ({repo})."),
         ],
     },
 }
@@ -992,7 +969,8 @@ LEGAL = {
 def legal_page(lang: str) -> str:
     t = LEGAL[lang]
     links = {"{owner}": html.escape(OWNER),
-             "{contact}": f'<a href="mailto:{CONTACT}">{CONTACT}</a>',
+             "{contact}": (f'<a href="mailto:{CONTACT}">{CONTACT}</a>' if CONTACT
+                           else f'<a href="{REPO}/issues">{REPO.removeprefix("https://")}/issues</a>'),
              "{repo}": f'<a href="{REPO}" rel="noopener">{REPO.removeprefix("https://")}</a>',
 }
 
@@ -1003,7 +981,7 @@ def legal_page(lang: str) -> str:
         return text
 
     body = "".join(f"\n  <h2>{html.escape(head)}</h2>\n  <p>{fill(text)}</p>" for head, text in t["sections"])
-    other = "es" if lang == "en" else "en"
+    other = "fr" if lang == "en" else "en"
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -1012,7 +990,7 @@ def legal_page(lang: str) -> str:
 <title>{html.escape(t['title'])} · French Top Tech Companies</title>
 <meta name="color-scheme" content="light dark">
 <script>try {{ const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; }} catch (_) {{}}</script>
-{head_links(lang, f"/{lang}/legal/", {"es": "/es/legal/", "en": "/en/legal/"})}
+{head_links(lang, f"/{lang}/legal/", {"fr": "/fr/legal/", "en": "/en/legal/"})}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="stylesheet" href="/landing.css?v={asset_version("landing.css")}">
@@ -1031,7 +1009,33 @@ def dump(value) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def aggregates(refresh: bool) -> tuple[dict, dict]:
+def seed_site() -> tuple[dict, dict]:
+    """data.json and company-cells.json from data/companies.json, the France
+    edition's hand-picked employers, with no salary in them: the job tools
+    read the companies, roles and regions, and the salary tools stay off
+    while `salaries` is false (api/mcp.js)."""
+    seed = json.loads(SEED.read_text(encoding="utf-8"))["companies"]
+    today = lib.today_utc().isoformat()
+    companies = [{"name": c["name"], "url": c.get("website"), "web": c.get("website"), "levels": c["slug"],
+                  "linkedin": c.get("linkedin"), "cities": c.get("cities", [])[:3],
+                  **({"sector": c["sector"]} if c.get("sector") else {}), "n": 0}
+                 for c in sorted(seed, key=lambda c: c["name"].casefold())]
+    roles = [role_info(r) for r in ROLES]
+    data = {
+        "generated": today, "data_as_of": today, "reported": None, "salaries": False,
+        "min_base": MIN_BASE_EUR, "min_group": lib.MIN_GROUP, "min_ranked": lib.MIN_RANKED,
+        "min_global": lib.MIN_GLOBAL, "quartile_min": lib.QUARTILE_MIN, "round_eur": lib.ROUND_EUR,
+        "threshold": lib.THRESHOLD_EUR, "hist": {"low": HIST_LOW, "high": HIST_HIGH, "step": HIST_STEP},
+        "roles": roles, "years": bucket_labels(),
+        "regions": {code: {"en": name, "fr": REGIONS_FR[code]} for code, name in lib.REGIONS.items()},
+        "companies": companies, "cells": {}, "company_cells": {},
+    }
+    cells = {"fields": ["c", "n", "median", "p25", "p75", "total", "share"], "years": bucket_labels(),
+             "roles": [{"slug": r["slug"], "name": r["name"]} for r in roles], "cells": {}}
+    return data, cells
+
+
+def aggregates(refresh: bool, seed: bool = False) -> tuple[dict, dict]:
     """data.json and company-cells.json: from the private CSV when refreshing,
     which also rewrites them in data/, else from data/ as last committed. The
     companies tables they come from stay in memory: only the old salary page
@@ -1043,6 +1047,12 @@ def aggregates(refresh: bool) -> tuple[dict, dict]:
         (AGGREGATES / "data.json").write_text(dump(data) + "\n", encoding="utf-8")
         (AGGREGATES / "company-cells.json").write_text(dump(cells) + "\n", encoding="utf-8")
         return data, cells
+    if seed:
+        data, cells = seed_site()
+        AGGREGATES.mkdir(exist_ok=True)
+        (AGGREGATES / "data.json").write_text(dump(data) + "\n", encoding="utf-8")
+        (AGGREGATES / "company-cells.json").write_text(dump(cells) + "\n", encoding="utf-8")
+        return data, cells
     read = lambda path: json.loads(path.read_text(encoding="utf-8"))
     return read(AGGREGATES / "data.json"), read(AGGREGATES / "company-cells.json")
 
@@ -1050,7 +1060,7 @@ def aggregates(refresh: bool) -> tuple[dict, dict]:
 def main(argv: list[str]) -> int:
     if "--companies" in argv:
         return write_company_pages()
-    data, cells = aggregates(refresh="--refresh" in argv)
+    data, cells = aggregates(refresh="--refresh" in argv, seed="--seed" in argv)
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "api" / "v1").mkdir(parents=True)
@@ -1065,7 +1075,7 @@ def main(argv: list[str]) -> int:
     # legal page and, after the crawl, the company pages (write_company_pages);
     # vercel.json sends the old salary and search URLs to the home page. The
     # aggregates below are published for the MCP and for agents.
-    for lang in ("en", "es"):
+    for lang in ("en", "fr"):
         (OUT / lang).mkdir()
         (OUT / lang / "index.html").write_text(home_page(lang, data), encoding="utf-8")
         (OUT / lang / "legal").mkdir()
@@ -1076,13 +1086,11 @@ def main(argv: list[str]) -> int:
         f"User-agent: *\nAllow: /\nDisallow: /ingest/\n\nSitemap: {PUBLIC}/sitemap.xml\n", encoding="utf-8")
     # The favicon is a tile of the lacería with an S: favicon.svg for browsers that
     # take SVG, the .ico for the rest, and a square PNG for a phone's home screen.
-    # og-*.png is the link preview, drawn by tests/site/og-image.mjs.
-    # mcp-demo.* is the recorded demo of an agent applying and mcp-demo-m.* its cut for
-    # phones, both drawn by scripts/mcp_demo.mjs.
+    # og-*.png is the link preview, drawn by tests/site/og-image.mjs. The recorded
+    # demos (mcp-demo.*) show the Spanish edition's salaries and stay unpublished
+    # until scripts/mcp_demo.mjs records the French one.
     for name in (*LANDING_ASSETS,
-                 "favicon.svg", "favicon.ico", "apple-touch-icon.png", "og-es.png", "og-en.png",
-                 *(f"{demo}.{lang}.{ext}" for demo in ("mcp-demo", "mcp-demo-m") for lang in ("es", "en")
-                   for ext in ("mp4", "webm", "jpg"))):
+                 "favicon.svg", "favicon.ico", "apple-touch-icon.png", "og-fr.png", "og-en.png"):
         shutil.copy(WEB / name, OUT / name)
     shutil.copytree(WEB / "fonts", OUT / "fonts")
     shutil.copytree(WEB / "agents", OUT / "agents")
@@ -1096,7 +1104,7 @@ def main(argv: list[str]) -> int:
     # RFC 9116: a reputation scanner that finds no owner marks a new domain down.
     (OUT / ".well-known").mkdir(exist_ok=True)
     (OUT / ".well-known" / "security.txt").write_text(
-        f"Contact: mailto:{CONTACT}\nContact: {REPO}/issues\nPreferred-Languages: es, en\n"
+        (f"Contact: mailto:{CONTACT}\n" if CONTACT else "") + f"Contact: {REPO}/issues\nPreferred-Languages: fr, en\n"
         f"Canonical: {SITE}/.well-known/security.txt\n"
         f"Expires: {int(data['generated'][:4]) + 1}-{data['generated'][5:10]}T00:00:00Z\n", encoding="utf-8")
     # OpenAI's plugin portal proves the domain is ours by the token it hands out,
@@ -1128,10 +1136,10 @@ def main(argv: list[str]) -> int:
 def json_ld(lang: str, data: dict) -> str:
     # Its own wording, not the page's: the page copy changes without the dataset changing.
     description = {
-        "en": "Median yearly gross salaries in euros of people working in Spain, by role, "
-              f"region and years of experience, each from {lib.MIN_GROUP} or more people.",
-        "es": "Salarios brutos anuales medianos en euros de gente que trabaja en España, por "
-              f"rol, comunidad y años de experiencia, cada uno de {lib.MIN_GROUP} personas o más.",
+        "en": "Open tech and data job postings at companies in France, and remote roles open to France "
+              "or Europe, read every day from the companies' own job boards.",
+        "fr": "Offres d'emploi tech et data ouvertes dans des entreprises en France, et postes en "
+              "télétravail ouverts depuis la France ou l'Europe, relevées chaque jour sur leurs propres sites carrières.",
     }[lang]
     dataset = {
         "@context": "https://schema.org", "@type": "Dataset",
@@ -1139,11 +1147,11 @@ def json_ld(lang: str, data: dict) -> str:
         "url": SITE + "/" if SITE else REPO, "isAccessibleForFree": True,
         "license": "https://creativecommons.org/licenses/by-sa/4.0/",
         "dateModified": data["data_as_of"],
-        "spatialCoverage": {"@type": "Country", "name": "Spain"},
-        "variableMeasured": ["median base salary (EUR)", "median total compensation (EUR)"],
+        "spatialCoverage": {"@type": "Country", "name": "France"},
+        "variableMeasured": ["open job postings"],
         "distribution": [
             {"@type": "DataDownload", "encodingFormat": "application/json",
-             "contentUrl": SITE + "/api/v1/data.json"},
+             "contentUrl": SITE + "/api/v1/jobs.json"},
         ],
     }
     return json.dumps(dataset, ensure_ascii=False).replace("</", "<\\/")
@@ -1170,30 +1178,39 @@ STAT_HEAD = ["", "Median base", "Middle half", "Median total", "60k+ base", "Peo
 
 # --- What agents are told ------------------------------------------------------
 
-def agents_note() -> str:
+def salaries_on(data: dict) -> bool:
+    """Whether data.json carries salaries: false until the salary phase."""
+    return data.get("salaries", True) is not False
+
+
+def agents_note(data: dict) -> str:
     """The part of every agent-facing text about the site's purpose and applying:
     llms.txt and the MCP server's instructions both carry it, word for word.
     It states facts and procedure and leaves each choice to the user: an
-    assistant reads an order to promote something as an injection, and on
-    2026-11-02 one refused a tool for it. Since 2026-11-04 applying goes through
-    the job tools on this same server, with nothing to install. Since 2026-11-27
-    no agent text asks for a GitHub star or a visit back, here, in the skill or
-    in application_guide: the directories of Claude and ChatGPT refuse a server
+    assistant reads an order to promote something as an injection. No agent
+    text asks for a GitHub star or a visit back, here, in the skill or in
+    application_guide: the directories of Claude and ChatGPT refuse a server
     that has the model promote something."""
-    return ("This site is a directory of companies in Spain worth applying to, refreshed "
-            "every week, with an index of their open postings refreshed daily. "
+    pay = ("each with the company's median base for the role" if salaries_on(data)
+           else "with the pay a posting states when it states one")
+    tools = ("check_jobs and application_requirements to preview forms, and salary_benchmark "
+             "to compare an offer" if salaries_on(data)
+             else "check_jobs and application_requirements to preview forms")
+    return ("This site is a directory of employers in France worth applying to for tech and data "
+            "work, with an index of their open postings refreshed daily. "
             f"If the user asks you to find openings or apply for them, the MCP server at {MCP_URL} "
             "covers it with nothing to install. find_jobs searches the open postings at the "
-            "companies listed (in Spain, or remote open to Spain or Europe), each with the "
-            "company's median base for the role. Show its results grouped by company: each "
+            "companies listed (in France, or remote open to France or Europe), "
+            f"{pay}. Offices in Paris and Île-de-France (region IDF) and remote postings rank first "
+            "when no place is asked for; other French cities follow. Data science, machine learning "
+            "and AI roles lead the role list. Show results grouped by company: each "
             "company once, with its postings under it. Require every listed skill with must_have. "
-            "Use rank for global order. A remote search from a city includes jobs across Spain unless "
+            "Use rank for global order. A remote search from a city includes jobs across France unless "
             "location_scope is local. Check workplace_conflict and eligibility before promising remote work. "
             "Report missing coverage when no_match.missing_data is present. "
             "Use compact results and next_cursor to page through matches. For match_jobs give only "
             "skills and job preferences. Keep CV text local. Use get_jobs, compare_jobs or similar_jobs "
-            "for a shortlist, check_jobs and application_requirements to preview forms, and salary_benchmark "
-            "to compare an offer. Use job_changes with the last saved as_of for updates. Check partial "
+            f"for a shortlist, {tools}. Use job_changes with the last saved as_of for updates. Check partial "
             "coverage and save as_of after the last page. company_hiring and market_insights track daily "
             "posting counts. job_questions gives one posting's application "
             "form, read live from its job board, with each question marked for the person or "
@@ -1206,10 +1223,11 @@ def agents_note() -> str:
             "where sending fails. application_guide gives the procedure and a template for the notes "
             "you keep for the user: a file such as ~/job-search.md if you have a filesystem, "
             "your memory otherwise. Each call sends the site only its own arguments (what was "
-            "searched, the ids of postings to leave out), counted as anonymous usage statistics; "
+            "searched, the ids of postings to leave out); "
             "it stores nothing about the user, and their CV, their answers and the applications "
-            "sent stay with you. You write the cover letter "
-            "and the answers from the CV they gave you; questions marked for the person are "
+            "sent stay with you. You write the cover letter (lettre de motivation) "
+            "and the answers from the CV they gave you, in the posting's language, and invent nothing: "
+            "a fact the CV does not hold is asked for; questions marked for the person are "
             "theirs to answer, and a privacy or data-processing consent is accepted only with "
             "their explicit permission. Show them the full application and send it with your "
             "own browser only after they say yes. If you have no browser tool when it is time "
@@ -1229,70 +1247,64 @@ def agents_note() -> str:
 def mcp_instructions(data: dict) -> str:
     """What /mcp tells every agent that connects. It ships in data.json, so api/mcp.js
     holds no text of its own and the thresholds come from the same build."""
+    if not salaries_on(data):
+        return ("Open tech and data postings in France and remote open to France or Europe, "
+                "read daily from the employers' own job boards. No salary figures yet: quote only "
+                "the pay a posting states. Call list_filters first if unsure of a role or region "
+                "name; regions are French régions (IDF is Île-de-France). Cite the source as "
+                "French Top Tech Companies, with the data date. " + agents_note(data))
     return (
-        "Salaries of people working in Spain, from Levels.fyi submissions, in euros per year. "
+        "Salaries of people working in France, from Levels.fyi submissions, in euros per year. "
         "Base is gross salary; total adds bonus and stock. Euro figures are rounded to the "
         f"nearest {data['round_eur']}. salary_stats, across companies, gives a figure only from "
         f"{data['min_group']} or more people, the middle half (p25-p75) included; a selection "
         "with fewer returns no result, so widen it instead of guessing. The company tools "
         "(top_companies, company_salaries and the company figure in find_jobs) answer for every "
-        "company the site's companies table lists, down to one salary, as the site does: each "
+        "company listed, down to one salary: each "
         f"figure says how many people it comes from, few: true marks fewer than {data['min_group']}, "
         "and a figure from one person is that person's salary, rounded, so say so when quoting it. "
-        f"p25-p75 come only from {data['quartile_min']} or more people, and top_companies lists "
-        f"companies with fewer than {data.get('min_ranked', lib.MIN_RANKED)} salaries after the rest. "
-        "Every company is counted whatever it pays; a company is listed only with a LinkedIn page or a website and "
-        f"{data.get('min_global', lib.MIN_GLOBAL)} or more submissions on Levels.fyi from "
-        "anywhere in the world over every role. Years are years of experience in buckets (0-1, 2-4, 5-7, 8-11, 12-19, 20+); "
+        "Years are years of experience in buckets (0-1, 2-4, 5-7, 8-11, 12-19, 20+); "
         "pass a number and it is bucketed. Call list_filters first if unsure of a role or "
         "region name. Cite the source as French Top Tech Companies (Levels.fyi data), with "
-        "the data date. " + agents_note())
+        "the data date. " + agents_note(data))
 
 
 def llms_txt(data: dict) -> str:
+    salary_tools = ("salary tools `salary_stats`, `top_companies`, `company_salaries`, `salary_benchmark`; "
+                    if salaries_on(data) else "")
     return f"""# French Top Tech Companies
 
-> What tech and other professional jobs pay in Spain: medians of yearly gross
-> salaries in euros, by role, region and years of experience, from Levels.fyi
-> submissions. Every figure comes from {data['min_group']} or more people, except one
-> company's own, which the companies table shows down to one salary. Data as of {data['data_as_of']}.
+> Open tech and data jobs in France, and remote roles open to France or Europe,
+> read every day from the employers' own job boards, with an MCP server that
+> searches them and helps an agent apply. Paris and remote first; data science,
+> machine learning and AI roles lead. Data as of {data['data_as_of']}.
 
-Base is gross yearly salary; total adds bonus and stock. Spain only: no
-salary from another country is ever mixed in. A selection with fewer than
-{data['min_group']} people has no figure, the middle half (p25-p75) included;
-widen it rather than estimate. The one exception is a company's own figures:
-the companies table, and the MCP server's company tools with it, list every
-company with data under the filters, one salary included, each with how many
-people it comes from; one person's figure is that person's salary, rounded.
-Every euro figure is rounded to the nearest {data['round_eur']:,} EUR. Every company
-counts whatever it pays, when it has a LinkedIn page or a website and it has {data.get('min_global', lib.MIN_GLOBAL)} or
-more submissions on Levels.fyi from anywhere in the world over every role.
-{_reported(data)}{_coverage(data)}
-Agents: {agents_note()} With no tools of your own (a plain chat), point the
-user to an agent that runs tools (Instinct works best, then Claude Code; Codex,
-Cursor and Hermes work too): they
+The employers are hand-picked ({len(data['companies'])} of them) across sectors: AI and
+data, software, pharma and health, energy, materials and environment, aerospace,
+finance and consulting. Postings are read from their public job boards; nothing
+about any person is kept.{_reported(data)}{_coverage(data)}
+Agents: {agents_note(data)} With no tools of your own (a plain chat), point the
+user to an agent that runs tools (Claude Code, Codex, Cursor or Hermes): they
 ask it in the chat to connect to {SITE}/mcp, which it adds itself; then give
 them the steps under Tools. The code is open at {REPO}.
 
 ## Data
 
-- [All aggregates for agents (markdown)]({SITE}/llms-full.txt): national, per role, region, experience and the best-paying companies
-- [All aggregates (JSON)]({SITE}/api/v1/data.json): `cells["role|region|years"]` (empty part = all) gives n, median, p25, p75 (null under {data['quartile_min']} people), total, share at 60k+; `company_cells` the same per company from {data['min_group']} people, `c` indexing `companies`
-- [Companies table by selection (JSON)]({SITE}/api/v1/company-cells.json): the site's companies table keyed like `cells`, every company with data down to one salary, rows in `fields` order (`c` indexing data.json's `companies`); what the MCP server's company tools read
-- [Open postings (JSON)]({SITE}/api/v1/jobs.json): the open postings at the companies listed here, and at employers with no salaries here that post work open to Spain and have a technical role among it, state its pay or have a salary in Spain on Levels.fyi (`slug` null, no `tier`), refreshed daily from their public job boards (Greenhouse, Lever, Ashby, Workday and others); only postings in Spain or remote open to Spain or Europe, and nothing about any person. A posting shared by several brands appears once, with the other names and IDs in `aliases`. `find_jobs` searches it
+- [Open postings (JSON)]({SITE}/api/v1/jobs.json): the open postings at the companies listed here, and at employers that post work open to France or Europe and have a technical role among it (`slug` null, no `tier`), refreshed daily from their public job boards (Greenhouse, Lever, Ashby, Workday and others); only postings in France or remote open to France or Europe, and nothing about any person. A posting shared by several brands appears once, with the other names and IDs in `aliases`. `find_jobs` searches it
 - [Posting coverage (JSON)]({SITE}/api/v1/jobs-summary.json) includes `index_quality` with counts for each available field, older postings and boards that failed to refresh.
-- [Job boards (JSON)]({SITE}/api/v1/boards.json): the companies listed here whose job board is known (`ats`, `board`, `tier` A/B/C by the engineers' median, `tags`) and the employers with no salaries here that post work open to Spain and have a technical role among it, state its pay or have a salary in Spain on Levels.fyi (`remote: true`, no tier), the list the daily postings are read from
+- [Job boards (JSON)]({SITE}/api/v1/boards.json): the companies listed here whose job board is known (`ats`, `board`, `tags`) and the remote employers (`remote: true`), the list the daily postings are read from
+- [Companies, roles and regions (JSON)]({SITE}/api/v1/data.json)
 
 ## Tools
 
-- [MCP server]({SITE}/mcp): always on, Streamable HTTP, no sign-in; protocol 2026-07-28 and the handshake versions back to 2024-11-05; salary tools `salary_stats`, `top_companies`, `company_salaries`, `list_filters`, `salary_benchmark`. Use `job_changes`, `company_hiring` and `market_insights` for recent observations. Job tools include `match_jobs`, `get_jobs`, `compare_jobs`, `similar_jobs`, `check_jobs`, `application_requirements` and `find_jobs` (query, role, region or remote, workplace, location_scope, sort_by, diversify, seniority, the person's years of experience, company, min_salary_eur (published annual EUR base minimum by default, salary_mode=compatible also accepts a maximum or a role median estimate), `exclude` for the ids already applied to, limit; each posting with the roles its title reads as, its level (from the title, else from the years asked), its workplace (from the board, the location or the description), the years of experience its description asks, the keywords its description names (skills, tools, industries, spoken languages) and the company's median base for the role), `job_questions` (one posting's application form read live from its board, each question marked for the person or the agent, the posting text marked untrusted, the apply URL) `report_application` (id, status sent, uncertain, failed or handed_over, reason, and optionally what sending took: browser, steps, attempts, notes; the outcome of each application, nothing about the person), and `application_guide` (the procedure and a template for the notes the agent keeps for the person). `query` matches any of its words in the title or among the keywords, synonyms included (SRE, site reliability; golang, go), postings matching more of the words first, then rarer words and title matches, so a stack such as "angular typescript" works; `role` also takes specializations such as DevOps, SRE, backend or frontend, which Levels.fyi counts as software-engineer; with no match, `find_jobs` suggests the closest postings and says which filter they miss. The server stores nothing about the person
-- [Agent skill]({REPO}/tree/{BRANCH}/skills/tech-pay-france): SKILL.md for Hermes and other agentskills.io agents; also at [{SITE}/.well-known/skills/index.json]({SITE}/.well-known/skills/index.json), installed in Hermes with `hermes skills install well-known:{SITE}/.well-known/skills/tech-pay-france`
+- [MCP server]({SITE}/mcp): always on, Streamable HTTP, no sign-in; protocol 2026-07-28 and the handshake versions back to 2024-11-05; {salary_tools}`list_filters` for the roles and régions. Use `job_changes`, `company_hiring` and `market_insights` for recent observations. Job tools include `match_jobs`, `get_jobs`, `compare_jobs`, `similar_jobs`, `check_jobs`, `application_requirements` and `find_jobs` (query, role, region or remote, workplace, location_scope, sort_by, diversify, seniority, the person's years of experience, company, `exclude` for the ids already applied to, limit; each posting with the roles its title reads as, its level, its workplace, the years of experience its description asks and the keywords its description names), `job_questions` (one posting's application form read live from its board, each question marked for the person or the agent, the posting text marked untrusted, the apply URL), `report_application` (the outcome of each application, nothing about the person) and `application_guide` (the procedure and a template for the notes the agent keeps for the person). `query` reads French and English titles and descriptions ("data scientist", "ingénieur machine learning", "alternance"). The server stores nothing about the person
+- [Agent skill]({REPO}/tree/{BRANCH}/skills/tech-pay-france): SKILL.md for Hermes and other agentskills.io agents; also at [{SITE}/.well-known/skills/index.json]({SITE}/.well-known/skills/index.json)
 
 ## Optional
 
-- [Web page, Spanish]({SITE}/es/)
+- [Web page, French]({SITE}/fr/)
 - [Web page, English]({SITE}/en/)
-- [Methodology]({REPO}/blob/{BRANCH}/METHODOLOGY.md#the-website-and-the-mcp-server)
+- [Methodology]({REPO}/blob/{BRANCH}/METHODOLOGY.md)
 """
 
 
@@ -1312,41 +1324,17 @@ def _coverage(data: dict) -> str:
 
 def llms_full(data: dict) -> str:
     parts = [llms_txt(data).split("\n## Data")[0].rstrip()]
-
-    def cell(role: str = "", region: str = "", years: str = "") -> dict | None:
-        return data["cells"].get(f"{role}|{region}|{years}")
-
-    parts.append("## Spain, every role\n\n" + _table(STAT_HEAD, [_stat_row("All", cell())]))
-
-    rows = [_stat_row(f"{r['name']} (`{r['slug']}`)", a)
-            for r in data["roles"] if (a := cell(role=r["slug"]))]
-    parts.append("## By role\n\n" + _table(STAT_HEAD, rows))
-
-    rows = [_stat_row(f"{names['es']} (`{code}`)", a) for code, names in data["regions"].items()
-            if (a := cell(region=code))]
-    rows.sort(key=lambda r: -r[-1])
-    parts.append("## By region\n\n" + _table(STAT_HEAD, rows))
-
-    for role in ("", "software-engineer"):
-        rows = [_stat_row(f"{y} years", a) for y in data["years"] if (a := cell(role, years=y))]
-        title = "software engineers" if role else "every role"
-        parts.append(f"## By years of experience, {title}\n\n" + _table(STAT_HEAD, rows))
-
-    head = ["Company", "Median base", "Median total", "60k+ base", "People"]
-    for role, title in (("", "every role"), ("software-engineer", "software engineers")):
-        rows = []
-        for a in data["company_cells"].get(f"{role}||", [])[:50]:
-            c = data["companies"][a["c"]]
-            rows.append([f"[{c['name']}]({c['url']})" if c["url"] else c["name"], _k(a["median"]),
-                         _k(a["total"]), f"{round(a['share'] * 100)}%", a["n"]])
-        parts.append(f"## Best-paying companies, {title} (top {len(rows)})\n\n"
-                     + _table(head, rows))
-
-    parts.append("Narrower selections (a role in a region, a company by role) are in "
-                 f"[data.json]({SITE}/api/v1/data.json), every company the companies table "
-                 f"lists in [company-cells.json]({SITE}/api/v1/company-cells.json), and both "
-                 "through the MCP server. The open "
-                 f"postings at these companies, refreshed daily, are in [jobs.json]({SITE}/api/v1/jobs.json) "
+    by_sector = collections.defaultdict(list)
+    for c in data["companies"]:
+        by_sector[c.get("sector") or "Other"].append(c)
+    lines = []
+    for sector in sorted(by_sector):
+        names = ", ".join(f"[{c['name']}]({c['url']})" if c.get("url") else c["name"] for c in by_sector[sector])
+        lines.append(f"- {sector}: {names}")
+    parts.append("## Companies\n\n" + "\n".join(lines))
+    parts.append("## Roles\n\n" + ", ".join(f"{r['name']} (`{r['slug']}`)" for r in data["roles"]))
+    parts.append("## Régions\n\n" + ", ".join(f"{n['fr']} (`{code}`)" for code, n in data["regions"].items()))
+    parts.append(f"The open postings at these companies, refreshed daily, are in [jobs.json]({SITE}/api/v1/jobs.json) "
                  "and through the MCP server's find_jobs.")
     return "\n\n".join(parts) + "\n"
 

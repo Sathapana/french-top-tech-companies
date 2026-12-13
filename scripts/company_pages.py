@@ -19,9 +19,8 @@ import landing
 import lib
 
 MIN_POSTINGS = 5
-# The folders of the company pages the site had until 2026-11: search engines
-# still hold those addresses.
-FOLDER = {"es": "empresas", "en": "companies"}
+# The folder of the company pages in each language.
+FOLDER = {"fr": "entreprises", "en": "companies"}
 # The roles a page names. The rest are counted together.
 TOP_ROLES = 5
 # ATSs that serve every customer's postings from one host of their own: the
@@ -30,22 +29,22 @@ SHARED_HOSTS = {"sfclassic"}
 
 # {name} is the company and {n} its postings. **Two asterisks** put words in the blue.
 TEXT = {
-    "es": {
-        "title": "Trabajar en {name}: ofertas de empleo abiertas hoy · French Top Tech Companies",
-        "description": ("{name} tiene {n} ofertas abiertas en España o en remoto. Tu agente te las enseña y aplica "
-                        "por ti con tu sí. Gratis, sin registro."),
-        "h1": "Ofertas de trabajo en **{name}**",
-        "sub": "Tu agente te las enseña y aplica por ti. **Gratis.**",
-        "board": "Ver el portal de {name}",
-        "open": "ofertas abiertas hoy", "remote": "en remoto", "in": "en {place}",
-        "what": ("Qué tiene abierto", "Contadas hoy en su portal de empleo. Las ofertas están allí."),
-        "other": "Otros roles",
+    "fr": {
+        "title": "Travailler chez {name} : offres d'emploi ouvertes aujourd'hui · French Top Tech Companies",
+        "description": ("{name} a {n} offres ouvertes à Paris, en France ou en remote. Votre agent vous les montre "
+                        "et postule pour vous avec votre accord. Gratuit, sans inscription."),
+        "h1": "Offres d'emploi chez **{name}**",
+        "sub": "Votre agent vous les montre et postule pour vous. **Gratuit.**",
+        "board": "Voir le site carrières de {name}",
+        "open": "offres ouvertes aujourd'hui", "remote": "en remote", "in": "en {place}",
+        "what": ("Ce qui est ouvert", "Comptées aujourd'hui sur son site carrières. Les offres sont là-bas."),
+        "other": "Autres métiers",
     },
     "en": {
-        "title": "Jobs at {name} in Spain: openings today · French Top Tech Companies",
-        "description": ("{name} has {n} open postings in Spain or remote. Your agent shows them to you and applies "
+        "title": "Jobs at {name} in France: openings today · French Top Tech Companies",
+        "description": ("{name} has {n} open postings in Paris, in France or remote. Your agent shows them to you and applies "
                         "with your yes. Free, no sign-up."),
-        "h1": "Jobs at **{name}** in Spain",
+        "h1": "Jobs at **{name}** in France",
         "sub": "Your agent shows them to you and applies for you. **Free.**",
         "board": "See {name}'s job board",
         "open": "open postings today", "remote": "remote", "in": "in {place}",
@@ -137,5 +136,5 @@ def page(lang: str, company: dict, *, roles: dict[str, str], regions: dict[str, 
     return landing.shell(
         lang, title=title(lang, company), share=title(lang, company),
         description=t["description"].format(name=company["name"], n=n(total)), head=head, version=version,
-        paths={code: path(code, company["slug"]) for code in ("es", "en")},
+        paths={code: path(code, company["slug"]) for code in ("fr", "en")},
         header=header, sections=landing.connect(lang) + what)

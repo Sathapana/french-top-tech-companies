@@ -5,7 +5,7 @@
 
 const LANG = document.body.dataset.lang;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const grouped = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === "es" ? "." : ",");
+const grouped = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === "fr" ? "\u202f" : ",");
 // PostHog exists only on Vercel's deployments; anywhere else nothing is sent.
 const send = (event, props) => window.posthog?.capture(event, props);
 const dark = () => document.documentElement.dataset.theme === "dark";
