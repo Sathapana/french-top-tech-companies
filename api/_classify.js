@@ -1,5 +1,5 @@
 // What a job posting is: its likely roles, the level its title names, the years
-// of experience its text asks for, the Spanish regions its location names and
+// of experience its text asks for, the French régions its location names and
 // the skills, tools, industries and spoken languages its text names.
 //
 // Shared by scripts/jobs.mjs, which stores these in /api/v1/jobs.json when it
@@ -12,42 +12,47 @@ export const norm = (text) => String(text ?? "").normalize("NFKD").replace(/[^\x
   .toLowerCase().replace(/-/g, " ").split(/\s+/).filter(Boolean).join(" ");
 
 // Lowercase ASCII words: accents, case and punctuation do not matter. Keeps +
-// and # so c++ and c# stay apart from c. Spanish titles name both genders
-// ("Ingeniero/a", "Jefe/a", "Delegad@"): the first form stands for both.
-export const words = (text) => norm(text)
-  .replace(/([a-z])\s*\/\s*(?:a|as|ra|ras)\b/g, "$1").replace(/([a-z])\s*\((?:a|as)\)/g, "$1")
+// and # so c++ and c# stay apart from c. Titles name both genders, in Spanish
+// ("Ingeniero/a", "Jefe/a", "Delegad@") and in French ("Ingénieur(e)",
+// "Développeur·se", "Chef·fe de projet"): the first form stands for both.
+export const words = (text) => norm(String(text ?? "").replace(/[·•]/g, "/"))
+  .replace(/([a-z])\s*\/\s*(?:a|as|ra|ras|e|es|se|euse|euses|rice|fe|ne)\b/g, "$1")
+  .replace(/([a-z])\s*\((?:a|as|e|es|se|euse|rice|fe|ne)\)/g, "$1")
   .replace(/([a-z])@/g, "$1o")
   .replace(/[^a-z0-9+#]+/g, " ").trim();
 
 // --- Places --------------------------------------------------------------------------
 
-// Other names of a region (and the Basque provinces, the only ones named
-// unlike their capital or their region), and its main cities; "/" joins names of one city,
-// and the first is the one reported back.
+// Other names of a région, and its main cities; "/" joins names of one city,
+// and the first is the one reported back. Codes are ISO 3166-2:FR's.
 export const REGION_NAMES = {
-  AN: "Andalucía, Andalusia", AR: "Aragón, Aragon", AS: "Asturias", CB: "Cantabria",
-  CE: "Ceuta", CL: "Castilla y León, Castile and León", CM: "Castilla La Mancha, Castile La Mancha",
-  CN: "Canary Islands, Canarias", CT: "Catalunya, Catalonia, Cataluña", EX: "Extremadura",
-  GA: "Galicia", IB: "Balearic Islands, Illes Balears, Islas Baleares, Baleares",
-  MD: "Madrid, Comunidad de Madrid, Community of Madrid", ML: "Melilla",
-  MU: "Murcia, Región de Murcia, Region of Murcia", NC: "Navarra, Navarre",
-  PV: "Euskadi, Basque Country, País Vasco, Gipuzkoa, Guipúzcoa, Bizkaia, Vizcaya, Biscay, Álava, Araba", RI: "La Rioja",
-  VC: "Comunidad Valenciana, Comunitat Valenciana, Valencian Community, C. Valenciana",
+  IDF: "Île-de-France, Ile de France, Paris Region, Région parisienne, Greater Paris",
+  ARA: "Auvergne-Rhône-Alpes, Auvergne Rhone Alpes, Rhône-Alpes",
+  BFC: "Bourgogne-Franche-Comté, Burgundy-Franche-Comté",
+  BRE: "Bretagne, Brittany",
+  CVL: "Centre-Val de Loire",
+  COR: "Corse, Corsica",
+  GES: "Grand Est, Alsace, Lorraine",
+  HDF: "Hauts-de-France",
+  NOR: "Normandie, Normandy",
+  NAQ: "Nouvelle-Aquitaine, New Aquitaine",
+  OCC: "Occitanie, Occitania",
+  PDL: "Pays de la Loire",
+  PAC: "Provence-Alpes-Côte d'Azur, PACA, Côte d'Azur, French Riviera",
 };
 export const CITIES = {
-  AN: "Sevilla/Seville, Málaga, Granada, Córdoba, Cádiz, Almería, Huelva, Jaén, Jerez, Marbella",
-  AR: "Zaragoza, Huesca, Teruel", AS: "Oviedo, Gijón", CB: "Santander", CE: "Ceuta",
-  CL: "Valladolid, León, Burgos, Salamanca, Segovia, Ávila, Soria, Palencia, Zamora",
-  CM: "Toledo, Albacete, Ciudad Real, Cuenca, Guadalajara",
-  CN: "Las Palmas/Las Palmas de Gran Canaria, Santa Cruz de Tenerife, Tenerife, Gran Canaria",
-  CT: "Barcelona, Girona/Gerona, Lleida/Lérida, Tarragona, Sabadell, Terrassa, Sant Cugat/Sant Cugat del Vallès",
-  EX: "Badajoz, Cáceres, Mérida",
-  GA: "A Coruña/La Coruña/Coruña, Vigo, Santiago de Compostela/Santiago, Pontevedra, Lugo, Ourense",
-  IB: "Palma/Palma de Mallorca, Mallorca/Majorca, Ibiza/Eivissa, Menorca",
-  MD: "Alcobendas, Las Rozas, Pozuelo/Pozuelo de Alarcón, Getafe, Tres Cantos",
-  ML: "Melilla", MU: "Cartagena", NC: "Pamplona/Iruña",
-  PV: "Bilbao, San Sebastián/Donostia/Donostia-San Sebastián, Vitoria/Vitoria-Gasteiz/Gasteiz",
-  RI: "Logroño", VC: "Valencia/València, Alicante/Alacant, Castellón/Castelló, Elche/Elx",
+  IDF: "Paris, La Défense/Paris La Défense, Issy-les-Moulineaux/Issy, Boulogne-Billancourt, Saint-Denis/La Plaine Saint-Denis, " +
+       "Courbevoie, Puteaux, Levallois-Perret/Levallois, Nanterre, Neuilly-sur-Seine, Rueil-Malmaison, Clichy, Montrouge, " +
+       "Saclay/Paris-Saclay, Palaiseau, Massy, Orsay, Gif-sur-Yvette, Vélizy-Villacoublay/Vélizy, Guyancourt, " +
+       "Saint-Quentin-en-Yvelines, Versailles, Cergy, Évry/Evry, Saint-Ouen, Ivry-sur-Seine, Vincennes, Montreuil, " +
+       "Châtillon, Malakoff, Roissy, Marne-la-Vallée, Noisy-le-Grand, Suresnes, Meudon, Gennevilliers",
+  ARA: "Lyon, Villeurbanne, Grenoble, Saint-Étienne/Saint-Etienne, Clermont-Ferrand, Annecy, Chambéry, Valence",
+  BFC: "Dijon, Besançon, Belfort", BRE: "Rennes, Brest, Lannion, Vannes, Lorient", CVL: "Orléans, Tours",
+  COR: "Ajaccio, Bastia", GES: "Strasbourg, Metz, Nancy, Reims, Mulhouse", HDF: "Lille, Villeneuve-d'Ascq, Roubaix, Amiens",
+  NOR: "Rouen, Caen, Le Havre", NAQ: "Bordeaux, Mérignac, Limoges, Poitiers, La Rochelle, Pau, Biarritz, Bayonne",
+  OCC: "Toulouse, Labège, Montpellier, Nîmes, Perpignan",
+  PDL: "Nantes, Angers, Le Mans, Saint-Nazaire",
+  PAC: "Marseille, Nice, Sophia Antipolis/Sophia-Antipolis, Valbonne, Aix-en-Provence, Toulon, Avignon, Cannes",
 };
 const split = (text, sep) => String(text ?? "").split(sep).map((x) => x.trim()).filter(Boolean);
 export const plainWords = (text) => norm(text).replace(/[^a-z0-9]+/g, " ").trim();
@@ -77,8 +82,8 @@ export function regionsOf(location) {
 // Engineering that is not software: a bare "engineer" in a title with one of
 // these, and none of SOFTWARE, is not a software engineer (Airbus's "Landing
 // Gear Engineer" got software medians when every engineer was one).
-const PHYSICAL = /\b(aerospace|aeronaut\w*|aerodynamics?|aircraft|airframe|landing gear|propulsion|avionics|flight|stress|structures?|structural|estructur\w*|mechanical|mecanic\w*|manufactur\w*|industri\w*|process|procesos|production|produccion|maintenance|mantenimiento|chemical|quimic\w*|civil|electric\w*|hvac|climatiz\w*|installation|instalacion\w*|field service|quality|calidad|materials?|materiales|thermal|piping|plant|planta|construction|construccion|obra|mining|petroleum|naval|nuclear|automotive|automocion|rail|ferroviari\w*|telecom\w*|rf|hardware|electronic\w*|optical|photonics|biomedical|clinical|energ\w*|renovables|solar|eolic\w*|subestacion\w*|alta tension|aeropuertos?)\b/;
-const SOFTWARE = /\b(software|backend|frontend|front end|back end|full ?stack|web|mobile|ios|android|data|ml|machine learning|ai|cloud|devops|sre|platform|infrastructure|security|qa|test automation|automation|sdet|api|java|python|golang|go|javascript|typescript|react|node|kotlin|scala|ruby|php|net|c\+\+|c#|rust|firmware|embedded|site reliability|systems?|network|database|salesforce|sap|integration|solutions?|applications?|computer vision|llm|genai|analytics|bi|developer|deployed)\b/;
+const PHYSICAL = /\b(aerospace|aeronaut\w*|aerodynamics?|aircraft|airframe|landing gear|propulsion|avionics|flight|stress|structures?|structural|estructur\w*|mechanical|mecanic\w*|mecaniq\w*|manufactur\w*|fabrication|industri\w*|process|procesos|production|produccion|maintenance|mantenimiento|chemical|quimic\w*|chimi\w*|civil|genie civil|electric\w*|electri\w*|hvac|climatiz\w*|installation|instalacion\w*|field service|quality|calidad|qualite|materials?|materiales|materiaux|thermal|piping|plant|planta|construction|construccion|obra|batiment|mining|petroleum|naval|nuclear|automotive|automocion|rail|ferroviari\w*|ferroviaire|telecom\w*|rf|hardware|electronic\w*|electroni\w*|optical|photonics|biomedical|clinical|energ\w*|renovables|solar|eolic\w*|subestacion\w*|alta tension|aeropuertos?)\b/;
+const SOFTWARE = /\b(software|backend|frontend|front end|back end|full ?stack|web|mobile|ios|android|data|ml|machine learning|ai|cloud|devops|sre|platform|infrastructure|security|qa|test automation|automation|sdet|api|java|python|golang|go|javascript|typescript|react|node|kotlin|scala|ruby|php|net|c\+\+|c#|rust|firmware|embedded|site reliability|systems?|network|database|salesforce|sap|integration|solutions?|applications?|computer vision|llm|genai|analytics|bi|developer|deployed|logiciel|donnees|developpement|informatique|ia|intelligence artificielle|apprentissage)\b/;
 
 const NOT_SOFTWARE = { test: (t) => PHYSICAL.test(t) && !SOFTWARE.test(t) };
 
@@ -88,53 +93,53 @@ const NOT_SOFTWARE = { test: (t) => PHYSICAL.test(t) && !SOFTWARE.test(t) };
 // unless]; patterns read words(title).
 export const ROLE_TITLES = [
   ["sales-engineer", /\b(sales|solutions?|pre ?sales) engineering (manager|director|head|lead)\b/],
-  ["software-engineering-manager", /\bengineering (manager|director|head)\b|\bmanager (i{1,3} )?(of )?(software |machine learning |ml |data |platform |backend |frontend |mobile |infrastructure )?engineering\b|\b(head|director|vp|vice president) (of )?(software |platform )?engineering\b|\bjefe de (desarrollo|ingenieria)\b/,
+  ["software-engineering-manager", /\bengineering (manager|director|head)\b|\bmanager (i{1,3} )?(of )?(software |machine learning |ml |data |platform |backend |frontend |mobile |infrastructure )?engineering\b|\b(head|director|vp|vice president) (of )?(software |platform )?engineering\b|\bjefe de (desarrollo|ingenieria)\b|\bresponsable (du |de l )?(developpement|engineering|ingenierie)\b|\bdirect(eur|rice) (technique|de l ingenierie|de l engineering)\b/,
     /\b(sales|solutions?|pre ?sales|customer|field|manufacturing|process|quality) engineering\b/],
-  ["data-science-manager", /\b(data science|machine learning|ml|analytics) (manager|director|head)\b|\b(head|director) of (data science|machine learning|analytics)\b/],
+  ["data-science-manager", /\b(data science|machine learning|ml|analytics) (manager|director|head)\b|\b(head|director) of (data science|machine learning|analytics)\b|\bresponsable (data science|ia|intelligence artificielle|machine learning)\b|\bdirect(eur|rice) (data|des donnees|data science|de l ia)\b|\bchief data officer\b/],
   ["technical-program-manager", /\btechnical program(me)? manager\b|\btpm\b/],
   ["program-manager", /\bprogram(me)? (manager|lead|specialist|management)\b/],
-  ["project-manager", /\bproject (manager|lead|coordinator)\b|\bscrum master\b|\bdelivery (manager|lead)\b|\bjefe de proyecto|\bproject (management|specialist|officer|controller|leader)\b|\bpmo\b|\b(gestor|responsable|director) de proyecto/],
-  ["product-manager", /\bproduct (manager|owner|lead)\b|\b(head|director|vp) (of )?product\b/],
+  ["project-manager", /\bproject (manager|lead|coordinator)\b|\bscrum master\b|\bdelivery (manager|lead)\b|\bjefe de proyecto|\bproject (management|specialist|officer|controller|leader)\b|\bpmo\b|\b(gestor|responsable|director) de proyecto|\bchef\w* de projets?\b|\b(directeur|directrice|responsable) de projets?\b/],
+  ["product-manager", /\bproduct (manager|owner|lead)\b|\b(head|director|vp) (of )?product\b|\bchef\w* de produit\b|\bresponsable produit\b/],
   ["ux-researcher", /\b(ux|user) research/],
-  ["product-designer", /\bdesigner\b|\bdisenador/, NOT_SOFTWARE],
+  ["product-designer", /\bdesigner\b|\bdisenador|\bconcepteur ux\b/, NOT_SOFTWARE],
   ["sales-engineer", /\b(sales|solutions?|pre ?sales) engineer\b|\bsolutions? consultant\b/],
   ["solution-architect", /\barchitect\b|\barquitect[oa]\b/, NOT_SOFTWARE],
-  ["security-analyst", /\bsecurity (analyst|specialist|operations)\b|\bsoc analyst\b|\bcyber ?security\b|\bcyber\b|\bciberseguridad\b/, /\b(marketing|sales|account|recruit\w*)\b/],
+  ["security-analyst", /\bsecurity (analyst|specialist|operations)\b|\bsoc analyst\b|\bcyber ?security\b|\bcyber\b|\bciberseguridad\b|\bcybersecurite\b|\banalyste soc\b|\brssi\b/, /\b(marketing|sales|account|recruit\w*)\b/],
   ["security-analyst", /\b(information|it|cloud|application|offensive|ot) security\b|\bseguridad (de la informacion|informatica|it|ot)\b|\bpentest|\bpenetration test|\bred team\b|\bgrc\b|\bvulnerabilit/,
-    /\b(engineer|ingenier[oa]|marketing|sales|account|recruit\w*)\b/],
-  ["data-scientist", /\bdata scien|\b(research|applied|applied ai|ai|machine learning|ml) scientist\b|\bcientifico de datos\b/],
-  ["data-analyst", /\b(data|bi|business intelligence|analytics|product|marketing) analyst\b|\banalista de datos\b/],
-  ["business-analyst", /\bbusiness analyst\b|\banalista de negocio/],
+    /\b(engineer|ingeni(?:er[oa]|eur)|marketing|sales|account|recruit\w*)\b/],
+  ["data-scientist", /\bdata scien|\b(research|applied|applied ai|ai|machine learning|ml) scientist\b|\bcientifico de datos\b|\bscientifique (des|de) donnees\b|\bchercheur\w* (en )?(ia|intelligence artificielle|machine learning|apprentissage automatique)\b/],
+  ["data-analyst", /\b(data|bi|business intelligence|analytics|product|marketing) analyst\b|\banalista de datos\b|\banalyste (de |des )?donnees\b|\bdata analyste\b|\banalyste (bi|decisionnel)\b/],
+  ["business-analyst", /\bbusiness analyst\b|\banalista de negocio|\banalyste (metier|fonctionnel|business)\b/],
   ["financial-analyst", /\b(financial|finance|fp a) analyst\b/],
-  ["legal", /\blegal\b|\bcounsel\b|\blawyer\b|\battorney\b|\bparalegal\b|\babogad[oa]\b|\bjurist/],
-  ["legal", /\bcompliance\b|\bcumplimiento normativo\b/, /\b(engineer|ingenier[oa]|sales|ventas)\b/],
-  ["aerospace-engineer", /\b(aerospace|aeronautic(al)?|aerodynamics?|aircraft|airframe|landing gear|propulsion|avionics|flight physics|flight test|stress|structures|airworthiness)\b.*\b(engineer|ingenier[oa])\b|\bingenier[oa] aeronautic/],
-  ["civil-engineer", /\b(civil|structural|construction) engineer\b|\bingenier[oa] (civil|de caminos)/],
-  ["electrical-engineer", /\belectrical (design )?engineer\b|\bingenier[oa] electric/],
-  ["mechanical-engineer", /\bmechanical (design )?engineer|\bingenier[oa] mecanic/],
-  ["hardware-engineer", /\b(hardware|electronics?|asic|fpga|rf)( design| test| validation| verification)? engineer\b|\bingenier[oa] electronic/],
-  ["hardware-engineer", /\b(telecom\w*|radio ?frecuencia|radiofrequency|rf|electronic\w*|electronica)\b.*\b(engineer|ingenier[oa])\b|\b(engineer|ingenier[oa])\b.*\b(telecom\w*|radio ?frecuencia|radiofrequency|rf|electronic\w*)\b/,
+  ["legal", /\blegal\b|\bcounsel\b|\blawyer\b|\battorney\b|\bparalegal\b|\babogad[oa]\b|\bjurist|\bavocat/],
+  ["legal", /\bcompliance\b|\bcumplimiento normativo\b/, /\b(engineer|ingeni(?:er[oa]|eur)|sales|ventas)\b/],
+  ["aerospace-engineer", /\b(aerospace|aeronautic(al)?|aerodynamics?|aircraft|airframe|landing gear|propulsion|avionics|flight physics|flight test|stress|structures|airworthiness)\b.*\b(engineer|ingeni(?:er[oa]|eur))\b|\bingeni(?:er[oa]|eur) aeronautic/],
+  ["civil-engineer", /\b(civil|structural|construction) engineer\b|\bingeni(?:er[oa]|eur) (civil|de caminos)/],
+  ["electrical-engineer", /\belectrical (design )?engineer\b|\bingeni(?:er[oa]|eur) electri/],
+  ["mechanical-engineer", /\bmechanical (design )?engineer|\bingeni(?:er[oa]|eur) mecani/],
+  ["hardware-engineer", /\b(hardware|electronics?|asic|fpga|rf)( design| test| validation| verification)? engineer\b|\bingeni(?:er[oa]|eur) electroni/],
+  ["hardware-engineer", /\b(telecom\w*|radio ?frecuencia|radiofrequency|rf|electronic\w*|electronica)\b.*\b(engineer|ingeni(?:er[oa]|eur))\b|\b(engineer|ingeni(?:er[oa]|eur))\b.*\b(telecom\w*|radio ?frecuencia|radiofrequency|rf|electronic\w*)\b/,
     /\b(software|redes|network\w*)\b/],
-  ["information-technologist", /\bit (support|specialist|technician|administrator|manager|operations|service|services|analyst|consultant)\b|\bservice desk\b|\bsoporte (it|informatico|tecnico)\b|\bmicroinformatica\b|\bdata center (technician|operator|engineer)\b|\btecnico( \w+)?( de)? (sistemas|soporte|it|helpdesk|redes|microinformatica)\b|\bsys ?admin\b|\b(systems?|sap basis|database|db|network|linux|windows|openshift|salesforce|cloud) administrator\b|\badministrador\b|\bhelp ?desk\b|\btecnico (de )?(sistemas|soporte|it|helpdesk)\b/],
+  ["information-technologist", /\bit (support|specialist|technician|administrator|manager|operations|service|services|analyst|consultant)\b|\bservice desk\b|\bsoporte (it|informatico|tecnico)\b|\bmicroinformatica\b|\bdata center (technician|operator|engineer)\b|\btecnico( \w+)?( de)? (sistemas|soporte|it|helpdesk|redes|microinformatica)\b|\bsys ?admin\b|\b(systems?|sap basis|database|db|network|linux|windows|openshift|salesforce|cloud) administrator\b|\badministrador\b|\bhelp ?desk\b|\btechnicien (support|informatique|systemes|reseaux|helpdesk)\b|\badministrat(eur|rice) (systemes|reseaux|bases de donnees)\b|\bsupport informatique\b|\btecnico (de )?(sistemas|soporte|it|helpdesk)\b/],
   ["customer-success", /\bcustomer success\b/],
-  ["recruiter", /\brecruit(er|ing|ment)\b|\btalent (acquisition|partner|sourcer)\b|\bsourcer\b|\bseleccion\b/],
-  ["human-resources", /\bhr\b|\bhrbp\b|\bhuman resources\b|\bpeople (partner|operations|ops|business partner|manager|specialist)\b|\brecursos humanos\b|\bpayroll\b|\btalent (management|development|organization|analytics|culture)\b|\bnominas?\b/],
+  ["recruiter", /\brecruit(er|ing|ment)\b|\btalent (acquisition|partner|sourcer)\b|\bsourcer\b|\bseleccion\b|\brecrut\w*|\bcharge\w* de recrutement\b/],
+  ["human-resources", /\bhr\b|\bhrbp\b|\bhuman resources\b|\bpeople (partner|operations|ops|business partner|manager|specialist)\b|\brecursos humanos\b|\bressources humaines\b|\brh\b|\bpaie\b|\bpayroll\b|\btalent (management|development|organization|analytics|culture)\b|\bnominas?\b/],
   ["marketing-operations", /\bmarketing (operations|ops|automation)\b/],
   ["marketing", /\bmarketing\b|\bseo\b|\bcontent (manager|writer|strategist)\b|\bbrand (manager|designer|lead)\b|\bcommunications? (manager|lead|specialist)\b/],
-  ["business-development", /\bbusiness development\b|\bpartnerships? (manager|lead|director)\b|\bbdr\b/],
+  ["business-development", /\bbusiness development\b|\bpartnerships? (manager|lead|director)\b|\bbdr\b|\bingenieur (d )?affaires\b|\bbusiness developer\b/],
   ["bizops-manager", /\b(business|biz) ?operations\b|\bbizops\b|\bstrategy (and |& )?operations\b/],
-  ["accountant", /\baccount(ant|ing)\b|\bcontab\w*|\bbookkeeper\b|\bauditor\b|\baudit\b|\bauditoria\b|\btax\b|\bfiscal\b|\bcontroller\b|\bcontrolling\b|\btreasury\b|\btesoreria\b/,
-    /\b(it|security|cyber|quality|calidad|clinical|document|consult\w*|sap|engineer|ingenier[oa])\b/],
-  ["customer-service", /\bsupport (agent|specialist|engineer|associate|representative)\b|\bcustomer (service|care|support)\b|\btechnical support\b|\batencion al cliente\b/],
+  ["accountant", /\baccount(ant|ing)\b|\bcontab\w*|\bcomptab\w*|\bcontroleur de gestion\b|\btresorerie\b|\bbookkeeper\b|\bauditor\b|\baudit\b|\bauditoria\b|\btax\b|\bfiscal\b|\bcontroller\b|\bcontrolling\b|\btreasury\b|\btesoreria\b/,
+    /\b(it|security|cyber|quality|calidad|clinical|document|consult\w*|sap|engineer|ingeni(?:er[oa]|eur))\b/],
+  ["customer-service", /\bsupport (agent|specialist|engineer|associate|representative)\b|\bcustomer (service|care|support)\b|\btechnical support\b|\batencion al cliente\b|\bservice client\b|\bsupport client\b/],
   // Catch-alls, counted only when nothing above matched.
-  ["software-engineer", /\b(developer|programmer|sre|devops|tester|qa|sdet)\b|\btech(nical)? lead\b|\btest (automation|analyst|engineer|manager)\b|\bquality assurance (engineer|analyst|lead|manager)\b|\b(software|data|platform|backend|frontend|ml|machine learning|ai) engineering\b|\bdesarrollador|\bprogramador|\bingenier[oa] (de )?(software|datos|sistemas|backend|frontend|devops|cloud|qa|ia)\b/],
-  ["software-engineer", /\bengineer\b|\bingenier[oa]\b|\bengineering (intern|internship|graduate|trainee)\b/, NOT_SOFTWARE],
+  ["software-engineer", /\b(developer|programmer|sre|devops|tester|qa|sdet)\b|\btech(nical)? lead\b|\btest (automation|analyst|engineer|manager)\b|\bquality assurance (engineer|analyst|lead|manager)\b|\b(software|data|platform|backend|frontend|ml|machine learning|ai) engineering\b|\bdesarrollador|\bprogramador|\bdeveloppeur|\bprogrammeur|\bingeni(?:er[oa]|eur) (de |en )?(software|datos|sistemas|backend|frontend|devops|cloud|qa|ia|logiciel|developpement|donnees|data|systemes|test|ml|machine learning|mlops|full ?stack)\b/],
+  ["software-engineer", /\bengineer\b|\bingeni(?:er[oa]|eur)\b|\bengineering (intern|internship|graduate|trainee)\b/, NOT_SOFTWARE],
   ["sales", /\bsales\b|\baccount (executive|manager|director)\b|\bkey account\b|\bsdr\b|\bventas\b|\bcomercial\b/],
   ["management-consultant", /\bconsult(ant|ing|or\w*)\b|\bsap\b|\bstrategy\b|\bestrategia\b/],
   ["financial-analyst", /\b(risk|credit|pricing|investment|m a|valuation|inversiones|finance|financial|financ\w*)\b/, /\bfinancial services\b/],
   ["bizops-manager", /\boperations (manager|analyst|specialist|lead|associate|coordinator)\b|\boperaciones\b/],
-  ["business-analyst", /\banalyst\b|\banalista\b/, /\b(laboratorio|laboratory|lab)\b/],
-  ["marketing", /\bgrowth\b|\bcomunicacion\b/],
+  ["business-analyst", /\banalyst\b|\banalista\b|\banalyste\b/, /\b(laboratorio|laboratory|lab)\b/],
+  ["marketing", /\bgrowth\b|\bcomunicacion\b|\bcommunication\b/],
   ["product-designer", /\b(ux|ui)\b/],
 ];
 // Entries from the first catch-all on count only when nothing before them did.
@@ -163,13 +168,13 @@ export function titleRoles(title, known) {
 // are roles, not levels.
 export const SENIORITIES = ["intern", "junior", "mid", "senior", "staff", "lead", "head"];
 const LEVEL_TITLES = [
-  ["intern", /\b(intern|interns|internship|becari[oa]s?|becas?|practicas|trainee|apprentice|apprenticeship|working student|werkstudent)\b/],
-  ["head", /\b(head|director|directora|vp|svp|evp|vice president|chief|cto|cio|ciso|cfo|coo|ceo|cmo|cpo)\b/],
+  ["intern", /\b(intern|interns|internship|becari[oa]s?|becas?|practicas|trainee|apprentice|apprenticeship|working student|werkstudent|stagiaire|alternance|alternant|apprenti|apprentie)\b|(?<!(?:early|seed|growth|late|later) )\bstage\b/],
+  ["head", /\b(head|director|directora|directeur|directrice|vp|svp|evp|vice president|chief|cto|cio|ciso|cfo|coo|ceo|cmo|cpo|dsi)\b/],
   ["staff", /\b(staff|principal|distinguished|fellow)\b/],
-  ["lead", /\b(lead|tech lead|team lead|leader|lider)\b/, /\blead (generation|gen)\b/],
-  ["senior", /\b(senior|sr|snr|iii)\b/],
-  ["junior", /\b(junior|jr|graduate|grad|entry level|new grad)\b/],
-  ["mid", /\b(mid level|mid|intermediate|ii)\b/],
+  ["lead", /\b(lead|tech lead|team lead|leader|lider|chef d equipe|referent technique)\b/, /\blead (generation|gen)\b/],
+  ["senior", /\b(senior|sr|snr|iii|experimente|experimentee)\b/],
+  ["junior", /\b(junior|jr|graduate|grad|entry level|new grad|debutant|debutante|jeune diplome)\b/],
+  ["mid", /\b(mid level|mid|intermediate|ii|confirme|confirmee)\b/],
 ];
 
 // The level the years a posting asks imply, for a title that names none:
@@ -199,7 +204,8 @@ export function levelAndRest(title) {
 }
 
 const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-  un: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
+  un: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
+  deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7, huit: 8, neuf: 9, dix: 10 };
 const N = `(\\d{1,2}|${Object.keys(NUMBERS).join("|")})`;
 const RANGE = `\\s*(?:\\+|plus)?\\s*(?:(?:-|to|a)\\s*${N}\\s*)?\\+?\\s*`;
 const FILLER = "(?:[a-z0-9+#/.,&()-]+\\s+){0,6}?";
@@ -209,13 +215,15 @@ const FILLER = "(?:[a-z0-9+#/.,&()-]+\\s+){0,6}?";
 const YEARS = [
   new RegExp(`\\b${N}${RANGE}(?:years?|yrs?)\\s+(?:of\\s+)?${FILLER}(?:experience|expertise|track record|background|working)\\b`, "g"),
   new RegExp(`\\b${N}${RANGE}anos\\s+(?:de\\s+)?${FILLER}(?:experiencia|trabajando|desempenando)\\b`, "g"),
+  // "3 ans d'expérience", "5 à 7 ans d'expérience professionnelle".
+  new RegExp(`\\b${N}${RANGE}ans?\\s+(?:d\\s+|de\\s+)?${FILLER}(?:experience|pratique)\\b`, "g"),
   // A "+", a range or "at least" says it is asked even with no experience word
   // ("5+ years in pricing", "3-5 years of commercial Python"); history never
   // carries one ("started 12 years ago", "15 years building").
-  new RegExp(`\\b${N}\\s*\\+\\s*(?:years?|yrs?|anos)\\b`, "g"),
-  new RegExp(`\\b${N}\\s*(?:-|to|a)\\s*${N}\\s*\\+?\\s*(?:years?|yrs?|anos)\\s+(?:of|in|de|en|as|como|working|leading|managing|building)\\b`, "g"),
-  new RegExp(`\\b(?:at least|minimum(?: of)?|a minimum of|al menos|minimo(?: de)?)\\s+${N}\\s*(?:years?|yrs?|anos)\\b`, "g"),
-  new RegExp(`\\bexperien(?:ce|cia)[\\s:,-]+(?:of\\s+|de\\s+)?(?:at least\\s+|minimum (?:of\\s+)?|a minimum of\\s+|minima (?:de\\s+)?|de al menos\\s+|al menos\\s+|mas de\\s+|over\\s+|more than\\s+)?${N}${RANGE}(?:years?|yrs?|anos)\\b`, "g"),
+  new RegExp(`\\b${N}\\s*\\+\\s*(?:years?|yrs?|anos|ans)\\b`, "g"),
+  new RegExp(`\\b${N}\\s*(?:-|to|a)\\s*${N}\\s*\\+?\\s*(?:years?|yrs?|anos|ans)\\s+(?:of|in|de|d|en|dans|as|como|comme|working|leading|managing|building)\\b`, "g"),
+  new RegExp(`\\b(?:at least|minimum(?: of| de)?|a minimum of|al menos|minimo(?: de)?|au moins|au minimum)\\s+${N}\\s*(?:years?|yrs?|anos|ans)\\b`, "g"),
+  new RegExp(`\\bexperien(?:ce|cia)[\\s:,-]+(?:of\\s+|de\\s+)?(?:at least\\s+|minimum (?:of\\s+)?|a minimum of\\s+|minima (?:de\\s+)?|de al menos\\s+|al menos\\s+|mas de\\s+|over\\s+|more than\\s+|d au moins\\s+|au moins\\s+|plus de\\s+|d\\s+)?${N}${RANGE}(?:years?|yrs?|anos|ans)\\b`, "g"),
 ];
 const count = (n) => n === undefined ? null : /^\d+$/.test(n) ? Number(n) : NUMBERS[n] ?? null;
 // Above this a figure is the company's history ("over 20 years of
@@ -253,8 +261,8 @@ export const REMOTE = /\b(remote|remoto|teletrabajo|anywhere)\b/;
 function titleWorkplace(title) {
   const t = norm(title);
   if (!t || /\b(?:not|no|non|sin) (?:fully |100 ?% )?(?:remote|remoto|teletrabajo|hybrid|hibrido)\b/.test(t)) return null;
-  const hybrid = /\b(?:hybrid|hibrid[oa])\b(?! (?:cloud|vehicles?|cars?|engines?|electric|power|plants?|systems?|solutions?)\b)/.test(t)
-    && /(?:^(?:hybrid|hibrido)\b|[(|/,]\s*(?:hybrid|hibrid[oa])\b|\b(?:hybrid|hibrido)\s*\)?$|\b(?:modelo|modalidad) hibrid[oa]\b)/.test(t);
+  const hybrid = /\b(?:hybrid|hibrid[oa]|hybride)\b(?! (?:cloud|vehicles?|cars?|engines?|electric|power|plants?|systems?|solutions?)\b)/.test(t)
+    && /(?:^(?:hybrid|hibrido|hybride)\b|[(|/,]\s*(?:hybrid|hibrid[oa]|hybride)\b|\b(?:hybrid|hibrido|hybride)\s*\)?$|\b(?:modelo|modalidad) hibrid[oa]\b)/.test(t);
   const onsite = /(?:^(?:presencial|on ?site)\b(?! seo)|[(|/,]\s*(?:presencial|on ?site)\b|\b(?:presencial|on ?site)\s*\)?$)/.test(t);
   const remote = /\b(?:remote|remoto|teletrabajo)\b/.test(t);
   if ((hybrid || onsite) && remote && /\b(?:or|o|and|y)\b|(?:remote|remoto|hybrid|hibrido)\s*\//.test(t)) return null;
@@ -274,14 +282,14 @@ export function workplaceEvidence(job, description, crawling = false) {
     ...(job.workplace_conflict && { workplace_conflict: job.workplace_conflict }) };
   const title = titleWorkplace(job.title);
   // Separate offices can have different modes. An on-site office abroad
-  // says nothing about a "Remote Spain" entry on the same board.
+  // says nothing about a "Remote France" entry on the same board.
   const places = String(job.location ?? "").split(";").map(words);
-  const spanishRemote = places.some(p => REMOTE.test(p) && /\b(spain|espana|esp)\b/.test(p));
+  const localRemote = places.some(p => REMOTE.test(p) && /\b(france|fr|fra)\b/.test(p));
   const where = places.join(" ");
-  const home = places.some(p => /^(?:home based|work from home|home office|virtual) (?:spain|espana|esp|es)$/.test(p) ||
+  const home = places.some(p => /^(?:home based|work from home|home office|virtual) (?:france|fr|fra)$/.test(p) ||
     /^home based (?:europe|emea|worldwide)$/.test(p));
   const otherArea = /\b(?:canada|americas|apac|us only|uk only|usa|united states)\b/.test(words(job.title));
-  const location = spanishRemote || (home && !otherArea) ? "remote" : /\b(hybrid|hibrid[oa])\b/.test(where) ? "hybrid"
+  const location = localRemote || (home && !otherArea) ? "remote" : /\b(hybrid|hibrid[oa])\b/.test(where) ? "hybrid"
     : /\b(onsite|on site|presencial)\b/.test(where) ? "onsite"
     : REMOTE.test(where) ? "remote" : null;
   const source = crawling ? "board" : "index";
@@ -303,12 +311,14 @@ export function workplaceOf(job) {
 // that say how the role works: "hybrid cloud", "remote monitoring" and the
 // perks ("work from anywhere four weeks a year") say nothing. A description
 // that names two ways ("remote or hybrid") gives none.
-const FEW = "(?:[1-4]|one|two|three|four|uno|dos|tres|cuatro)";
+const FEW = "(?:[1-4]|one|two|three|four|uno|dos|tres|cuatro|un|deux|trois|quatre)";
 const WAYS = {
   hybrid: [
     /\bhybrid (?:work|working|model|role|position|policy|schedule|setup|set up|arrangement|mode|format|environment|basis|way of working|opportunity|job|scheme|contract)\b/,
     /\b(?:modelo|modalidad|trabajo|regimen|esquema|formato|jornada|posicion|puesto|sistema)(?: de trabajo)? (?:hibrid[oa]|mixt[oa])\b/,
-    /\(hybrid\)|\(hibrido\)|\bworkplace type ?: hybrid\b/,
+    /\(hybrid\)|\(hibrido\)|\(hybride\)|\bworkplace type ?: hybrid\b/,
+    /\bteletravail partiel\b|\b(?:mode|modele|organisation|travail|poste|format|rythme) hybride\b/,
+    new RegExp(`\\b${FEW} jours? (?:par semaine |hebdomadaires? )?(?:de teletravail|en teletravail|sur site|au bureau|dans nos locaux)\\b`),
     new RegExp(`\\b${FEW} (?:days?|dias?) (?:a week |per week |a la semana |por semana |semanales |weekly )?(?:in|at|from|en|de) (?:the |la |our |nuestras? )?(?:office|oficinas?)\\b`),
     new RegExp(`\\b${FEW} (?:days?|dias?) (?:a week |per week |a la semana |por semana |semanales )?(?:de teletrabajo|remote|from home|of remote work|remotely)\\b`),
   ],
@@ -320,12 +330,14 @@ const WAYS = {
     /\b(?:100 ?%|totalmente|completamente|full) (?:en )?(?:remoto|teletrabajo)\b/,
     /\bteletrabajo (?:100 ?%|completo|total)\b|\bremoto 100 ?%/,
     /\b(?:modalidad|posicion|puesto)(?: de trabajo)? (?:en )?remot[oa]\b/,
+    /\b(?:100 ?%|full|entierement|totalement|complet) (?:en )?teletravail\b|\bteletravail (?:complet|total|integral|100 ?%)\b/,
   ],
   onsite: [
     /\b(?:fully|100 ?%) (?:on ?site|in office|office based)\b/,
     /\b(?:on ?site|office based|in office) (?:role|position|job|work|working|basis|model)\b/,
     /\b(?:100 ?%|totalmente) presencial\b/,
     /\b(?:modalidad|trabajo|puesto|jornada|posicion|regimen|formato)(?: de trabajo)? presencial\b/,
+    /\b(?:100 ?%|totalement|entierement) (?:sur site|en presentiel)\b|\b(?:poste|travail) (?:sur site|en presentiel)\b/,
     /\b(?:5|five|cinco) (?:days?|dias?) (?:a week |per week |a la semana |por semana )?(?:in|at|en) (?:the |la |our |nuestras? )?(?:office|oficinas?)\b/,
   ],
 };
@@ -349,21 +361,22 @@ export function workplaceAsked(text) {
 // band for the period, gross, and only one distinct figure: a text giving two
 // (one per level) gives none. A figure the text gives for another country
 // ("In Germany, the base compensation range ... is EUR 78,336 - EUR 94,003")
-// is left out, and where one names Spain only those count. Beside a total
+// is left out, and where one names France only those count. French postings
+// read the same way: "Salaire : 50 000 € - 60 000 € brut annuel". Beside a total
 // ("Base Salary: 50K - 75K EUR Total Compensation: 67K - 90K EUR") the base
 // is the one. Revenue ("500 M€ de ingresos"), project sizes ("500K€ y 5M€"),
 // net pay, perks and bonuses ("plus 650 euros al mes") and dollars are left out.
 const EUR_AMOUNT = String.raw`(\d{1,3}(?:[.,\s]\d{3})+|\d{2,3}(?:[.,]\d)?\s?k|\d{5,6}|\d{1,4}(?:[.,]\d{1,2})?)`;
 const EUR_SIGN = String.raw`(?:€|eur\b|euros?\b)`;
-const PAY_WORD = /\b(?:salario|salarial|salary|salaries|sueldo|retribucion|retribuzione|remuneracion|remuneration|compensation|pay|brutos?|bruts?|gross|lorda|ral|ote|banda|range|rango)\b/;
-const NOT_PAY = /\b(?:ingresos|revenue|revenues|facturacion|turnover|proyectos?|projects?|presupuesto|budget|million|millones|billion|inversion|funding|ronda)\b/;
+const PAY_WORD = /\b(?:salario|salarial|salary|salaries|sueldo|salaire|fixe|package|retribucion|retribuzione|remuneracion|remuneration|compensation|pay|brutos?|bruts?|gross|lorda|ral|ote|banda|range|rango)\b/;
+const NOT_PAY = /\b(?:chiffre d affaires|levee|financement|ingresos|revenue|revenues|facturacion|turnover|proyectos?|projects?|presupuesto|budget|million|millones|billion|inversion|funding|ronda)\b/;
 // Words just before a figure that make it something besides the pay.
-const EXTRA = /\b(?:plus|bonus|bono|prima|ayuda|cheque|ticket|tickets|dietas?|incentivos?|comision(?:es)?|commission|allowance|stipend)\s*(?:de\s*)?$/;
-const SPAN = String.raw`^\s*(?:(?:brutos?|bruts?|gross)\s*)?(?:\/\s*|(?:al|a la|a|per|por|each|cada|an|un|una)\s+)?`;
+const EXTRA = /\b(?:plus|bonus|bono|prima|prime|mutuelle|interessement|participation|titres? restaurant|ayuda|cheque|ticket|tickets|dietas?|incentivos?|comision(?:es)?|commission|allowance|stipend)\s*(?:de\s*)?$/;
+const SPAN = String.raw`^\s*(?:(?:brutos?|bruts?|gross)\s*)?(?:\/\s*|(?:al|a la|a|per|por|par|each|cada|an|un|una)\s+)?`;
 const PERIOD_OF = [
-  ["month", new RegExp(`${SPAN}(?:mes|month|mensual(?:es)?|monthly|mensuales)\\b`)],
-  ["hour", new RegExp(`${SPAN}(?:hora|hour|h)\\b|^\\s*(?:hourly)\\b`)],
-  ["skip", new RegExp(`${SPAN}(?:dia|day|semana|week|daily|weekly)\\b|^\\s*(?:netos?|net|neto)\\b`)],
+  ["month", new RegExp(`${SPAN}(?:mes|mois|month|mensual(?:es)?|mensuel|monthly|mensuales)\\b`)],
+  ["hour", new RegExp(`${SPAN}(?:hora|heure|hour|h)\\b|^\\s*(?:hourly)\\b`)],
+  ["skip", new RegExp(`${SPAN}(?:dia|jour|day|semaine|semana|week|daily|weekly)\\b|^\\s*(?:netos?|net|neto)\\b`)],
 ];
 const BAND = { year: [12_000, 400_000], month: [600, 30_000], hour: [6, 300] };
 // The last country named just before a figure is the one it is for.
@@ -395,7 +408,7 @@ export function payAsked(text) {
     const [floor, ceiling] = BAND[period];
     if (!(min >= floor && max <= ceiling && min <= max)) return;
     const country = [...before.slice(-90).matchAll(COUNTRY)].pop()?.[0];
-    if (country && country !== "spain" && country !== "espana") return;
+    if (country && country !== "france" && country !== "francia") return;
     // After the figure only "OTE" itself: a total named there is the next figure's.
     const variable = /\b(?:ote|on target)\b/.test(norm(after.slice(0, 30))) || VARIABLE.test(before.slice(-60));
     // "up to 75K€" is a ceiling, "desde 30.000€" a floor.
@@ -432,8 +445,8 @@ export function payAsked(text) {
 // Shop, warehouse, hospitality, guarding, driving and site trades: postings a
 // directory of tech employers does not list (Mango's shops, Prosegur's guards).
 // Only a title that reads as no role: an engineer on a building site has one.
-const FRONTLINE = /\b(vendedor|vendedora|dependient[ea]|store (manager|associate|assistant)|shop assistant|sales assistant|tienda|almacen|warehouse|mozo|carretiller[oa]|conductor|chofer|driver|camarer[oa]|cociner[oa]|chef|runner|housekeeping|recepcionista|limpieza|cleaner|vigilante|security guard|guarda|operari[oa]|operaris|peon|repartidor|cajer[oa]|soldador|electricista|fontaner[oa]|encargad[oa] de obra|jefe de obra|azafat[oa]|teleoperador|agente de alquiler|rental agent|socorrista|reponedor)\b/;
-const NOT_FRONTLINE = /\b(engineer|ingenier[oa]|developer|desarrollador|analyst|analista|data|software|it|sistemas|systems|digital|ecommerce|e commerce|supply chain|logistica|logistics)\b/;
+const FRONTLINE = /\b(vendedor|vendedora|dependient[ea]|store (manager|associate|assistant)|shop assistant|sales assistant|tienda|almacen|warehouse|mozo|carretiller[oa]|conductor|chofer|driver|camarer[oa]|cociner[oa]|chef|runner|housekeeping|recepcionista|limpieza|cleaner|vigilante|security guard|guarda|operari[oa]|operaris|peon|repartidor|cajer[oa]|soldador|electricista|fontaner[oa]|encargad[oa] de obra|jefe de obra|azafat[oa]|teleoperador|agente de alquiler|rental agent|socorrista|reponedor|vendeur|vendeuse|caissier|caissiere|magasinier|preparateur de commandes|chauffeur|livreur|serveur|serveuse|cuisinier|agent de securite|agent d entretien|agent de nettoyage|employe de magasin|conseiller de vente|manutentionnaire|cariste)\b/;
+const NOT_FRONTLINE = /\b(engineer|ingeni(?:er[oa]|eur)|developer|desarrollador|developpeur|analyst|analista|analyste|donnees|informatique|data|software|it|sistemas|systems|digital|ecommerce|e commerce|supply chain|logistica|logistics)\b/;
 export function frontline(title, roles = []) {
   const t = words(title);
   return roles.length === 0 && FRONTLINE.test(t) && !NOT_FRONTLINE.test(t);
@@ -565,13 +578,13 @@ export const KEYWORDS = [
   ["servicenow", ["servicenow"]],
   ["odoo", ["odoo"]],
   // Machine learning and AI
-  ["ai", ["ai", "artificial intelligence", "ia", "inteligencia artificial"]],
-  ["machine-learning", ["machine learning", "ml", "aprendizaje automatico", "scikit learn", "xgboost"]],
-  ["deep-learning", ["deep learning", "neural networks", "neural network", "transformers"]],
+  ["ai", ["ai", "artificial intelligence", "ia", "inteligencia artificial", "intelligence artificielle"]],
+  ["machine-learning", ["machine learning", "ml", "aprendizaje automatico", "apprentissage automatique", "scikit learn", "xgboost"]],
+  ["deep-learning", ["deep learning", "apprentissage profond", "reseaux de neurones", "neural networks", "neural network", "transformers"]],
   ["pytorch", ["pytorch"]],
   ["tensorflow", ["tensorflow", "keras"]],
   ["llm", ["llm", "llms", "large language model", "large language models", "genai", "gen ai", "generative ai",
-           "ia generativa", "rag", "retrieval augmented generation", "prompt engineering", "fine tuning", "langchain",
+           "ia generativa", "ia generative", "rag", "retrieval augmented generation", "prompt engineering", "fine tuning", "langchain",
            "llamaindex", "openai", "gpt"]],
   ["ai-agents", ["ai agents", "ai agent", "agentic", "llm agents", "multi agent", "autonomous agents", "mcp"]],
   // "chatbot" and "n8n" found nothing on 2026-11-12, in junior AI searches. Not "voice agent":
@@ -585,14 +598,14 @@ export const KEYWORDS = [
   ["inference", ["model inference", "llm inference", "inference optimization", "inference serving", "inference engine",
                  "inference infrastructure", "vllm", "model serving", "tensorrt"], { query: ["inference"] }],
   ["mlops", ["mlops", "ml ops", "ml platform", "mlflow", "kubeflow", "sagemaker", "vertex ai"]],
-  ["computer-vision", ["computer vision", "image recognition", "opencv", "vision artificial"]],
-  ["nlp", ["nlp", "natural language processing", "procesamiento de lenguaje natural"]],
+  ["computer-vision", ["computer vision", "image recognition", "opencv", "vision artificial", "vision par ordinateur"]],
+  ["nlp", ["nlp", "natural language processing", "procesamiento de lenguaje natural", "traitement automatique du langage"]],
   ["recommender-systems", ["recommender systems", "recommendation systems", "recommender system", "recommendation engine", "personalization"]],
-  ["statistics", ["statistics", "statistical", "estadistica", "a b testing", "experimentation", "causal inference", "econometrics"]],
+  ["statistics", ["statistics", "statistical", "estadistica", "statistiques", "statistique", "a b testing", "experimentation", "causal inference", "econometrics"]],
   // "robot" only as a query word: descriptions say "not a robot" in their captcha notes.
   ["robotics", ["robotics", "robotica", "ros", "autonomous driving", "slam"], { query: ["robot"] }],
   // Security and compliance
-  ["cybersecurity", ["cybersecurity", "cyber security", "ciberseguridad", "information security", "infosec",
+  ["cybersecurity", ["cybersecurity", "cyber security", "ciberseguridad", "cybersecurite", "securite informatique", "information security", "infosec",
                      "seguridad de la informacion", "security engineering", "application security", "appsec",
                      "cloud security", "devsecops", "threat detection", "vulnerability management"],
    { query: ["security", "seguridad", "cyber"] }],
@@ -611,7 +624,7 @@ export const KEYWORDS = [
                "data protection officer", "dpo", "lopd", "lopdgdd", "privacy regulations", "privacy laws"],
    { query: ["privacy", "data protection", "proteccion de datos", "gdpr", "rgpd"] }],
   // Industries
-  ["fintech", ["fintech", "financial services", "banking", "neobank", "lending", "wealth management", "banca", "capital markets"]],
+  ["fintech", ["fintech", "financial services", "services financiers", "banking", "neobank", "lending", "wealth management", "banca", "capital markets"]],
   ["payments", ["payments", "payment processing", "payment methods", "checkout", "acquiring", "card issuing", "psd2",
                 "medios de pago", "pasarela de pago"], { query: ["payment", "pagos"] }],
   ["crypto", ["crypto", "cryptocurrency", "cryptocurrencies", "blockchain", "web3", "defi", "bitcoin", "ethereum"]],
@@ -622,7 +635,7 @@ export const KEYWORDS = [
   ["healthtech", ["healthtech", "health tech", "digital health", "medtech", "medical devices", "healthcare industry",
                   "healthcare technology", "healthcare providers", "healthcare sector", "patients", "clinicians",
                   "salud digital", "sector sanitario", "pacientes"], { query: ["healthcare", "health", "salud", "sanidad"] }],
-  ["biotech", ["biotech", "life sciences", "pharma", "pharmaceutical", "drug discovery", "bioinformatics", "genomics"]],
+  ["biotech", ["biotech", "life sciences", "sciences de la vie", "pharma", "pharmaceutical", "pharmaceutique", "drug discovery", "bioinformatics", "genomics"]],
   ["edtech", ["edtech", "education technology", "e learning", "elearning", "online learning"]],
   ["ecommerce", ["ecommerce", "e commerce", "marketplace", "retail", "comercio electronico"]],
   // "Willing to travel" and travel benefits are not the industry.
@@ -638,10 +651,10 @@ export const KEYWORDS = [
   ["gaming", ["gaming", "video games", "videogames", "videojuegos", "game development", "unity3d", "unity engine",
               "unreal engine", "igaming", "betting"], { query: ["games", "unity"] }],
   ["adtech", ["adtech", "programmatic", "advertising technology", "ad tech", "martech"]],
-  ["energy", ["renewable energy", "renewables", "energias renovables", "energy transition", "solar energy", "wind energy", "utilities", "smart grid", "energy sector"]],
+  ["energy", ["renewable energy", "renewables", "energias renovables", "energies renouvelables", "transition energetique", "energy transition", "solar energy", "wind energy", "utilities", "smart grid", "energy sector"]],
   // Not bare "sustainability": "technical sustainability", "long-term sustainability".
   ["sustainability", ["environmental sustainability", "sustainability reporting", "sustainability strategy", "csrd",
-                      "sostenibilidad ambiental", "esg", "climate tech", "climate change", "decarbonization",
+                      "sostenibilidad ambiental", "developpement durable", "bilan carbone", "rse", "esg", "climate tech", "climate change", "decarbonization",
                       "decarbonisation", "net zero", "carbon emissions", "carbon accounting", "carbon footprint",
                       "circular economy"], { query: ["sustainability", "sostenibilidad", "climate", "carbon"] }],
   ["proptech", ["proptech", "real estate", "inmobiliaria"]],
@@ -654,7 +667,7 @@ export const KEYWORDS = [
              "entertainment industry", "publishing", "newsroom", "broadcasting", "broadcast"],
    { query: ["media", "streaming", "music", "entertainment"] }],
   ["saas", ["saas", "b2b saas"]],
-  ["govtech", ["govtech", "public sector", "sector publico", "administracion publica"]],
+  ["govtech", ["govtech", "public sector", "sector publico", "administracion publica", "secteur public", "service public"]],
   // Business tools and practices
   ["crm", ["crm", "hubspot", "pipedrive"]],
   ["seo", ["seo", "sem", "google ads", "ppc", "paid media", "performance marketing", "paid social"]],
@@ -663,14 +676,14 @@ export const KEYWORDS = [
   ["agile", ["scrum", "kanban", "agile"]],
   ["ux-research", ["user research", "usability testing", "ux research", "investigacion de usuarios"]],
   // Spoken languages asked for
-  ["english", ["english", "ingles"]],
-  ["spanish", ["spanish", "castellano", "espanol"]],
+  ["english", ["english", "ingles", "anglais"]],
+  ["spanish", ["spanish", "castellano", "espanol", "espagnol"]],
   ["catalan", ["catalan", "catala"]],
-  ["french", ["french", "frances"]],
-  ["german", ["german", "aleman"]],
-  ["italian", ["italian", "italiano"]],
-  ["portuguese", ["portuguese", "portugues"]],
-  ["dutch", ["dutch", "neerlandes"]],
+  ["french", ["french", "frances", "francais"]],
+  ["german", ["german", "aleman", "allemand"]],
+  ["italian", ["italian", "italiano", "italien"]],
+  ["portuguese", ["portuguese", "portugues", "portugais"]],
+  ["dutch", ["dutch", "neerlandes", "neerlandais"]],
 ];
 
 const formsOf = ([, forms, x]) => [...forms, ...(x?.query ?? [])];

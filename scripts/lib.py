@@ -126,38 +126,31 @@ PERSPECTIVES = ("employee", "offer")
 COMPANY_TYPES = ("product", "consultancy", "no-tech")
 REMOTE_POLICIES = ("remote", "hybrid", "office")
 
-# Levels.fyi writes locations as "City, XX, Spain" with ISO 3166-2 region
-# codes; Spain Tech Radar writes the community's Spanish name. Both
-# normalize to these codes.
+# Levels.fyi writes locations as "City, XX, France" with ISO 3166-2:FR région
+# codes (IDF, ARA...); others write the région's name. Both normalize to these
+# codes, the same ones api/_classify.js reads postings with.
 REGIONS = {
-    "AN": "Andalusia", "AR": "Aragon", "AS": "Asturias", "CB": "Cantabria",
-    "CE": "Ceuta", "CL": "Castile and León", "CM": "Castilla-La Mancha",
-    "CN": "Canary Islands", "CT": "Catalonia", "EX": "Extremadura",
-    "GA": "Galicia", "IB": "Balearic Islands", "MD": "Community of Madrid",
-    "ML": "Melilla", "MU": "Region of Murcia", "NC": "Navarre",
-    "PV": "Basque Country", "RI": "La Rioja", "VC": "Valencian Community",
+    "IDF": "Île-de-France", "ARA": "Auvergne-Rhône-Alpes", "BFC": "Bourgogne-Franche-Comté",
+    "BRE": "Brittany", "CVL": "Centre-Val de Loire", "COR": "Corsica", "GES": "Grand Est",
+    "HDF": "Hauts-de-France", "NOR": "Normandy", "NAQ": "Nouvelle-Aquitaine",
+    "OCC": "Occitanie", "PDL": "Pays de la Loire", "PAC": "Provence-Alpes-Côte d'Azur",
 }
-COMUNIDADES = {
-    "andalucia": "AN", "andalusia": "AN", "aragon": "AR", "asturias": "AS",
-    "principado de asturias": "AS", "cantabria": "CB", "ceuta": "CE",
-    "castilla y leon": "CL", "castile and leon": "CL", "castilla-la mancha": "CM",
-    "castilla la mancha": "CM", "canarias": "CN", "canary islands": "CN",
-    "islas canarias": "CN", "cataluna": "CT", "catalunya": "CT",
-    "catalonia": "CT", "extremadura": "EX", "galicia": "GA",
-    "illes balears": "IB", "islas baleares": "IB", "baleares": "IB",
-    "balearic islands": "IB", "comunidad de madrid": "MD", "madrid": "MD",
-    "community of madrid": "MD", "melilla": "ML", "region de murcia": "MU",
-    "murcia": "MU", "navarra": "NC", "comunidad foral de navarra": "NC",
-    "navarre": "NC", "pais vasco": "PV", "euskadi": "PV",
-    "basque country": "PV", "la rioja": "RI", "comunitat valenciana": "VC",
-    "comunidad valenciana": "VC", "valencia": "VC", "valencian community": "VC",
+REGION_ALIASES = {
+    "ile de france": "IDF", "paris region": "IDF", "region parisienne": "IDF", "paris": "IDF",
+    "auvergne rhone alpes": "ARA", "rhone alpes": "ARA", "lyon": "ARA",
+    "bourgogne franche comte": "BFC", "burgundy franche comte": "BFC",
+    "bretagne": "BRE", "brittany": "BRE", "centre val de loire": "CVL",
+    "corse": "COR", "corsica": "COR", "grand est": "GES", "alsace": "GES",
+    "hauts de france": "HDF", "normandie": "NOR", "normandy": "NOR",
+    "nouvelle aquitaine": "NAQ", "occitanie": "OCC", "occitania": "OCC",
+    "pays de la loire": "PDL", "provence alpes cote d azur": "PAC", "paca": "PAC",
+    "cote d azur": "PAC",
 }
-# Misspellings observed in Levels.fyi's own city field, keyed by the
+# Misspellings observed in a source's own city field, keyed by the
 # normalized raw string.
 CITY_FIXES = {
-    "1a coruna": "A Coruna",
-    "a coruna": "A Coruna",
-    "la coruna": "A Coruna",
+    "paris la defense": "La Défense",
+    "la defense": "La Défense",
 }
 
 
@@ -169,15 +162,15 @@ def _norm_words(text) -> str:
 
 
 def region_code(text) -> str | None:
-    """"CT", or "Cataluña", or "Catalonia", to "CT". None if unknown."""
+    """"IDF", or "Île-de-France", or "Paris Region", to "IDF". None if unknown."""
     raw = str(text or "").strip()
-    if re.fullmatch(r"[A-Za-z]{2}", raw) and raw.upper() in REGIONS:
+    if re.fullmatch(r"[A-Za-z]{2,3}", raw) and raw.upper() in REGIONS:
         return raw.upper()
-    return COMUNIDADES.get(_norm_words(raw))
+    return REGION_ALIASES.get(_norm_words(raw))
 
 
 def split_location(where) -> tuple[str | None, str | None]:
-    """"Barcelona, CT, Spain" to ("Barcelona", "CT")."""
+    """"Lyon, ARA, France" to ("Lyon", "ARA")."""
     parts = [part.strip() for part in str(where or "").split(",")]
     if not parts or not parts[0]:
         return None, None

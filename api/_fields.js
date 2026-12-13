@@ -82,6 +82,6 @@ export function formFields(K, form, { requiredClass = null } = {}) {
 export function asQuestion(K, [key, label, required, type, options = [], extra = {}]) {
   const q = K.question(key, label, required, type, options, "application", extra);
   if (type === "checkbox" && q.category === "consent") return { ...q, type: "consent" };
-  if (/verification|verificaci|one-time|c[oó]digo de/i.test(`${key} ${label}`)) return { ...q, who: "person", category: "email-code" };
+  if (/verification|verificaci|v[ée]rification|one-time|c[oó]digo de|code de/i.test(`${key} ${label}`)) return { ...q, who: "person", category: "email-code" };
   return q;
 }

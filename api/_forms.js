@@ -119,7 +119,7 @@ export function htmlText(html) {
 
 // Who answers a question. Categories only the person may decide, from the label
 // (and, for a box to tick, its options); the question classifier, cut
-// down, with Spanish forms. Order matters: the first match names the category.
+// down, with Spanish and French forms. Order matters: the first match names the category.
 // What agents wrote in report_application after sending on a board: first the
 // ones whose form the server cannot read (November 2026: 871 forms asked for on
 // SmartRecruiters, SuccessFactors and Phenom in a week, 25 applications sent),
@@ -151,7 +151,7 @@ const BOARD_NOTES = {
     "After Submit the site may go to /email_verification_needed: the application completes only when the link " +
       "emailed to the applicant is opened, more often on a second application with the same email. Until then it " +
       "is uncertain, not sent: open the link with the mail access the person gave you, or ask them to.",
-    "\"You already applied for this job\" (\"Ya has solicitado este trabajo\") after Submit means an earlier " +
+    "\"You already applied for this job\" (\"Vous avez déjà postulé\", \"Ya has solicitado este trabajo\") after Submit means an earlier " +
       "application is on file: do not submit again.",
     "Close the cookie banner before Submit: with it open the click may do nothing. The salary field is a slider " +
       "with an \"Edit number\" input.",
@@ -184,22 +184,22 @@ const BOARD_NOTES = {
 };
 
 const QUESTION_CATEGORIES = [
-  ["bot-check", /\bare you (a |an )?(human|robot|bot|ai|artificial intelligence)\b|\bnot a robot\b|\b(completed|written|filled|submitted) (by|with|using) (an? )?(ai|bot|automated)\b|\b(used?|using) (an? )?(ai|chatgpt|llm)\b.{0,40}\b(questionnaire|application|answers?|form)\b|\beres (un )?(robot|humano)\b/],
-  ["work-authorization", /\b(authoriz|authoris)\w* to work\b|\bwork (authoriz|authoris)|\bright to work\b|\blegally (able|allowed|entitled) to work\b|\b(entitled|eligible|permitted) to work\b|\bwork(ing)? permit\b|\bpermit to work\b|\bpermiso de trabajo\b|\bautorizaci\w* (para|de) trabaj/],
-  ["sponsorship", /\bsponsor|\bvisa\b|\bh 1b\b|\bimmigration\b|\bpatrocinio\b/],
-  ["citizenship", /\bcitizen|\bnationality\b|\bpermanent resident\b|\bgreen card\b|\bnacionalidad\b|\bciudadan/],
+  ["bot-check", /\bare you (a |an )?(human|robot|bot|ai|artificial intelligence)\b|\bnot a robot\b|\b(completed|written|filled|submitted) (by|with|using) (an? )?(ai|bot|automated)\b|\b(used?|using) (an? )?(ai|chatgpt|llm)\b.{0,40}\b(questionnaire|application|answers?|form)\b|\beres (un )?(robot|humano)\b|\bje ne suis pas un robot\b|\betes vous (un )?(humain|robot)\b/],
+  ["work-authorization", /\b(authoriz|authoris)\w* to work\b|\bwork (authoriz|authoris)|\bright to work\b|\blegally (able|allowed|entitled) to work\b|\b(entitled|eligible|permitted) to work\b|\bwork(ing)? permit\b|\bpermit to work\b|\bpermiso de trabajo\b|\bautorizaci\w* (para|de) trabaj|\bautorisation de travail\b|\bautorise\w* a travailler\b|\btitre de sejour\b|\bpermis de travail\b/],
+  ["sponsorship", /\bsponsor|\bvisa\b|\bh 1b\b|\bimmigration\b|\bpatrocinio\b|\bparrainage\b/],
+  ["citizenship", /\bcitizen|\bnationality\b|\bpermanent resident\b|\bgreen card\b|\bnacionalidad\b|\bciudadan|\bnationalite\b/],
   ["clearance", /\bclearance\b|\btop secret\b|\bpublic trust\b/],
-  ["criminal-history", /\bconvict|\bfelony\b|\bmisdemeanou?r\b|\bcriminal\b|\bbackground check\b|\bantecedentes penales\b/],
-  ["compensation", /\bsalar|\bcompensation\b|\bremuneraci|\bretribuci|\bbase pay\b|\bpay (expectation|range|requirement)|\b(expected|desired) (pay|ote)\b|\bcurrent (pay|package)\b|\bsueldo\b/],
-  ["demographic", /\bgender\b|\brace\b|\bracial\b|\bethnic|\bhispanic\b|\blatin[oax]\b|\bpronoun|\bsexual orientation\b|\blgbt|\btransgender\b|\bgenero\b|\betnia\b/],
+  ["criminal-history", /\bconvict|\bfelony\b|\bmisdemeanou?r\b|\bcriminal\b|\bbackground check\b|\bantecedentes penales\b|\bcasier judiciaire\b/],
+  ["compensation", /\bsalar|\bcompensation\b|\bremuneraci|\bretribuci|\bbase pay\b|\bpay (expectation|range|requirement)|\b(expected|desired) (pay|ote)\b|\bcurrent (pay|package)\b|\bsueldo\b|\bpretentions?\b|\bpackage (actuel|souhaite)\b/],
+  ["demographic", /\bgender\b|\brace\b|\bracial\b|\bethnic|\bhispanic\b|\blatin[oax]\b|\bpronoun|\bsexual orientation\b|\blgbt|\btransgender\b|\bgenero\b|\betnia\b|\bsexe\b|\bcivilite\b/],
   ["veteran", /\bveteran\b|\bmilitary service\b|\barmed forces\b/],
-  ["disability", /\bdisabilit|\bdiscapacidad\b|\baccommodation|\badjustments?\b|\baccessib(le|ility)\b/],
-  ["consent", /\bconsent|\bgdpr\b|\bprivacy (policy|notice)\b|\bdata (processing|protection|transfer|retention)\b|\bterms (and|&) conditions\b|\bi (agree|acknowledge|certify|attest)\b|\bcertify\b|\battest\b|\backnowledg|\bconsentimiento\b|\bacepto\b|\bproteccion de datos\b|\bpolitica de privacidad\b|\btalent (pool|community)\b|\bfuture (job )?opportunities\b/],
+  ["disability", /\bdisabilit|\bdiscapacidad\b|\bhandicap\b|\brqth\b|\baccommodation|\badjustments?\b|\baccessib(le|ility)\b/],
+  ["consent", /\bconsent|\bgdpr\b|\bprivacy (policy|notice)\b|\bdata (processing|protection|transfer|retention)\b|\bterms (and|&) conditions\b|\bi (agree|acknowledge|certify|attest)\b|\bcertify\b|\battest\b|\backnowledg|\bconsentimiento\b|\bacepto\b|\bproteccion de datos\b|\bpolitica de privacidad\b|\bj accepte\b|\bpolitique de confidentialite\b|\bprotection des donnees\b|\brgpd\b|\btalent (pool|community)\b|\bfuture (job )?opportunities\b/],
 ];
 
-const TICK = /^(i )?(agree|acknowledge|accept|confirm|consent|acepto|confirmo)/;
+const TICK = /^(i )?(agree|acknowledge|accept|confirm|consent|acepto|confirmo|j accepte|je confirme)/;
 
-const SEX_OPTION = /^(hombre|mujer|male|female|man|woman|masculino|femenino|non binary|no binario)$/;
+const SEX_OPTION = /^(hombre|mujer|male|female|man|woman|masculino|femenino|non binary|no binario|homme|femme|non binaire|monsieur|madame)$/;
 
 export function questionWho(label, options = []) {
   // An aside such as "(e.g. GitHub)" or "(if yes, ...)" is not what is asked.
@@ -969,8 +969,8 @@ const EIGHTFOLD_TYPES = { text: "text", textarea: "textarea", dropdown: "select"
   radio: "select", "section-radio": "select", checkbox: "multiselect", "file-input": "file", phone: "phone",
   date: "date", number: "number" };
 
-// Postings here are in Spain: neither the US nor Canada, so "other" and "all" apply.
-const EIGHTFOLD_HERE = new Set(["all", "other", "es", "spain", "emea", "europe", "eu"]);
+// Postings here are in France: neither the US nor Canada, so "other" and "all" apply.
+const EIGHTFOLD_HERE = new Set(["all", "other", "fr", "france", "emea", "europe", "eu"]);
 
 const forHere = (list) => !Array.isArray(list) || !list.length || list.some((c) => EIGHTFOLD_HERE.has(String(c).toLowerCase()));
 
@@ -2151,7 +2151,7 @@ export function gravityQuestions(page) {
 // EPAM (careers.epam.com): the posting's apply wizard is a form the page defines in __NEXT_DATA__
 // (cmsApplyWizardModal.anonymous_form: no account), with conditions on the person's country and on their own answers,
 // and the privacy consents by country (applicationFlowData.apply_forms_consents). A condition on the country is
-// decided for Spain (the posting's country); one on an answer becomes shown_if.
+// decided for the posting's own country; one on an answer becomes shown_if.
 const EPAM_TYPES = { text: "text", email: "email", phone: "phone", select: "select", selectAsync: "text", number: "number",
   radio: "select", file: "file", textarea: "textarea", checkbox: "checkbox" };
 
@@ -2214,7 +2214,7 @@ export function revolutQuestions(data) {
     ...(on("phone_number") ? [question("phone", "Phone number", required("phone_number"), "phone")] : []),
     ...(on("current_company") ? [question("current_company", "Current company", required("current_company"), "text")] : []),
     ...(on("preferred_work_location") ? [question("locations", "Preferred work locations", required("preferred_work_location"), "multiselect",
-      places.filter((l) => /^Spain\b/.test(l)).concat(places.filter((l) => !/^Spain\b/.test(l))))] : []),
+      places.filter((l) => /^France\b/.test(l)).concat(places.filter((l) => !/^France\b/.test(l))))] : []),
     ...(on("resume") ? [question("resume", "CV / Resume", s.is_resume_field_optional !== true, "file")] : []),
     ...(on("portfolio_link") ? [question("links", "Links to your Github, portfolio, etc.", required("portfolio_link"), "url")] : []),
     ...(on("work_experience") ? [question("experience", "Experience (position, company, dates)", required("work_experience"), "list")] : []),
@@ -2222,7 +2222,7 @@ export function revolutQuestions(data) {
   for (const section of records(p.questions.sections))
     for (const q of records(section.questions)) {
       const where = Array.isArray(q.locations) ? q.locations.map(String) : [];
-      if (where.length && !where.some((l) => /^Spain\b/.test(l))) continue;
+      if (where.length && !where.some((l) => /^France\b/.test(l))) continue;
       out.push(question(String(q.internal_data_id ?? q.title), String(q.title ?? "").trim(), q.optional !== true,
                         REVOLUT_TYPES[q.internal_data_type] ?? "text", records(q.options).map((o) => String(o.option ?? "").trim()).filter(Boolean)));
     }
