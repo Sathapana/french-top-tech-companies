@@ -185,7 +185,7 @@ WRAPPED = [re.compile(p, re.I) for p in (
     r"^(.+?)[ -](?:jobs|careers|stellenportal)$")]
 # "Wiz, Inc.", "Drees & Sommer SE", "Campmany Abogados, SLP": the company's legal form.
 LEGAL = re.compile(r",?\s+(?:inc|llc|l\.l\.c|ltd|limited|gmbh|ag|se|plc|corp|s\.?l\.?[pu]?|s\.?a\.?u?|b\.?v)\.?$", re.I)
-NAME_UA = "spanishtoptechcompanies-boards/1 (+https://french-top-tech-companies.vercel.app; names the employer of a job board)"
+NAME_UA = "frenchtoptechcompanies-boards/1 (+https://french-top-tech-companies.vercel.app; names the employer of a job board)"
 # Seconds before asking: Workable refuses anything faster (see remote_boards.mjs).
 NAME_PAUSE = {"workable": 2.5}
 

@@ -1,5 +1,5 @@
 // /api/v1/jobs.json: the open postings, today, at the companies the site lists
-// whose job board is known, kept to the ones a person in Spain could take.
+// whose job board is known, kept to the ones a person in France could take.
 // The MCP server's job tools search it, so an agent can apply without
 // installing anything. Postings only: titles, links, locations, stated pay,
 // and what api/_classify.js reads of each (roles and level from the title,
@@ -57,10 +57,11 @@ import { classify, frontline, payAsked } from "../api/_classify.js";
 import { isViterbit, viterbitApplyUrl, viterbitFields } from "../api/_viterbit.js";
 
 export const VERSION = 1;
-/** lib/ats location classes for an office in Spain, or remote from it.
+/** lib/ats location classes for an office in France (Île-de-France is
+ * "paris"), or remote from France or from Europe.
  * Its "europe" is an office in another European country, or remote from one
  * of them, unless the place is Europe as a whole ("Home based - EMEA"). */
-export const SPAIN_CLASSES = new Set(["spain", "remote-spain", "remote-europe"]);
+export const FRANCE_CLASSES = new Set(["paris", "france", "remote-france", "remote-europe"]);
 /** An office that names no place, only remoteness: "Remote", "Distributed",
  * "Home based - Worldwide". lib/ats calls any remote office it cannot place
  * remote-global, "Remote India" and "Sydney" on a remote posting included. */
@@ -134,8 +135,8 @@ export function ownerOf(job, board, slugOf) {
 const officesOf = (job) => job.locationsRaw.flatMap((v) => v.split(/\s*[;|]\s*/)).map((v) => v.trim()).filter(Boolean);
 
 /**
- * The posting's location classes when a person living in Spain could take it,
- * else null: an office in Spain, remote from Spain or from Europe, or remote
+ * The posting's location classes when a person living in France could take it,
+ * else null: an office in France, remote from France or from Europe, or remote
  * with no place named at all. Each office is classed on its own by lib/ats's
  * analyzeLocation, as its gates do (jobLocationClasses), with two corrections:
  * an office naming only remoteness is remote-global (lib/ats reads "Home
@@ -145,7 +146,7 @@ const officesOf = (job) => job.locationsRaw.flatMap((v) => v.split(/\s*[;|]\s*/)
  * remote from that office, so it counts only when every office is placeless
  * or Europe-wide.
  */
-export function openToSpain(job, analyzeLocation) {
+export function openToFrance(job, analyzeLocation) {
   const hints = { workplaceType: job.workplaceType };
   const offices = officesOf(job).map((office) => {
       const { locationClass, country } = analyzeLocation([office], hints);
@@ -157,12 +158,11 @@ export function openToSpain(job, analyzeLocation) {
     });
   // job.locationClass is one office's class, or one lib/ats read from the
   // title or the board's published country, which the offices do not show.
-  // Its "other" for Recruitee's "Barcelona, Catalunya [Cataluña], Spain" says
-  // nothing the offices do not.
+  // Its "other" for an office the offices already show says nothing more.
   const fromElsewhere = !offices.some((o) => o.raw === job.locationClass)
     && !["other", "unknown"].includes(job.locationClass);
   const classes = [...new Set([...offices.map((o) => o.cls), ...(fromElsewhere ? [job.locationClass] : [])])];
-  if (offices.some((o) => SPAIN_CLASSES.has(o.cls))) return classes;
+  if (offices.some((o) => FRANCE_CLASSES.has(o.cls))) return classes;
   if (["remote-us", "remote-canada"].includes(job.locationClass) || ELSEWHERE_TITLE.test(job.title)) return null;
   const open = offices.some((o) => o.placeless) && offices.every((o) => o.placeless || o.europeWide);
   return open ? classes : null;
@@ -181,16 +181,16 @@ function salary(comp) {
 }
 
 /** One index entry from lib/ats's normalized Job, or null when nobody
- * in Spain could take it. `location` is lib/ats's ranking/location module,
+ * in France could take it. `location` is lib/ats's ranking/location module,
  * `known` the role slugs data.json has, which the posting's roles come from. */
 export function entry(job, board, slug, location, known = new Set()) {
-  const classes = openToSpain(job, location.analyzeLocation);
+  const classes = openToFrance(job, location.analyzeLocation);
   if (!classes) return null;
   // A board that is here for its remote postings (data/remote-boards.json)
-  // mostly belongs to an employer nobody reported a salary in Spain for: a
-  // bare "Remote" there is usually remote in the United States, so the
-  // posting has to name Spain or Europe.
-  if (board.remote && !classes.some((c) => SPAIN_CLASSES.has(c))) return null;
+  // mostly belongs to an employer with no office in France: a bare "Remote"
+  // there is usually remote in the United States, so the posting has to name
+  // France or Europe.
+  if (board.remote && !classes.some((c) => FRANCE_CLASSES.has(c))) return null;
   const row = {
     id: `${job.ats}:${job.board}:${job.externalId}`,
     company: board.name,
@@ -210,9 +210,9 @@ export function entry(job, board, slug, location, known = new Set()) {
     department: null,
     posted_at: job.postedAt ?? null,
     // The board's pay fields, else a yearly euro figure the description gives,
-    // on a posting with an office in Spain or remote from it.
+    // on a posting with an office in France or remote from it.
     salary: salary(job.compensation)
-      ?? (classes.some((c) => c === "spain" || c === "remote-spain") ? payAsked(job.descriptionText) : null),
+      ?? (classes.some((c) => c === "paris" || c === "france" || c === "remote-france") ? payAsked(job.descriptionText) : null),
   };
   // Read here because the description is: it is not stored.
   const read = classify(row, job.descriptionText, known);
@@ -290,12 +290,12 @@ export async function crawl(boardsList, data, ats, opts = {}) {
     while (queue.length) {
       const item = queue.shift();
       if (Date.now() > deadline) { failAll(item, "timeout", "crawl time limit reached"); continue; }
-      // A posting the list already places where nobody in Spain could take
+      // A posting the list already places where nobody in France could take
       // it is not worth the request for its text: SmartRecruiters' boards of
       // global employers list thousands, read one request at a time.
       const result = await discoverJobs([item.company], undefined, { wanted: (job) => {
-        const classes = openToSpain(job, location.analyzeLocation);
-        return Boolean(classes) && (!item.board.remote || classes.some((c) => SPAIN_CLASSES.has(c)));
+        const classes = openToFrance(job, location.analyzeLocation);
+        return Boolean(classes) && (!item.board.remote || classes.some((c) => FRANCE_CLASSES.has(c)));
       } });
       const issue = result.issues[0];
       if (issue && throttled(issue) && strikes + 1 >= HOST_STRIKES) {
@@ -628,7 +628,7 @@ async function main() {
     const boardsList = JSON.parse(readFileSync(opts.boards, "utf8"));
     const data = JSON.parse(readFileSync(opts.data, "utf8"));
     // Says who is asking: this crawl is the site's.
-    process.env.ATS_USER_AGENT ??= `spanishtoptechcompanies-jobs/${VERSION} (+${SITE}; daily job index)`;
+    process.env.ATS_USER_AGENT ??= `frenchtoptechcompanies-jobs/${VERSION} (+${SITE}; daily job index)`;
     process.env.ATS_LOG_LEVEL ??= "error";
     const bb = await import("../lib/ats/sources/browserbase.js");
     const direct = existsSync(opts.browser) ? JSON.parse(readFileSync(opts.browser, "utf8")) : [];

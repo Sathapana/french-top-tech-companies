@@ -9,10 +9,10 @@
 //   node scripts/boards.mjs --all --resume  # continue an interrupted --all run
 //   node scripts/boards.mjs --render        # a browser reads pages whose HTML links no board
 //
-// The rules live in lib/ats/presets/spain.js: a board is kept when it is the
+// The rules live in lib/ats/presets/france.js: a board is kept when it is the
 // company's own (its site or careers page links it, or its postings name it),
-// even with nothing in Spain today ("dormant"), so the daily crawl sees the day
-// it posts here; among several, the one with most postings in Spain wins. Each candidate is probed through the same adapters and
+// even with nothing in France today ("dormant"), so the daily crawl sees the day
+// it posts here; among several, the one with most postings in France wins. Each candidate is probed through the same adapters and
 // polite client the daily crawl uses, so a full run makes thousands of requests
 // and takes most of an hour. The default run only probes companies that have no
 // board and were not found boardless in the last RECHECK_DAYS, which
@@ -44,13 +44,13 @@ process.env.ATS_MIN_INTERVAL_MS ??= "700";
 process.env.ATS_WORKDAY_MAX_POSTINGS ??= "60";
 process.env.ATS_LOG_LEVEL ??= "error";
 process.env.ATS_USER_AGENT ??=
-  "spanishtoptechcompanies-boards/1 (+https://french-top-tech-companies.vercel.app; finds the job boards of listed companies)";
+  "frenchtoptechcompanies-boards/1 (+https://french-top-tech-companies.vercel.app; finds the job boards of listed companies)";
 if (Number(process.env.ATS_MIN_INTERVAL_MS) < 500) process.env.ATS_MIN_INTERVAL_MS = "500";
 
 const { fetchText } = await import("../lib/ats/sources/http.js");
 const { adapterFor, resolveBoards } = await import("../lib/ats/sources/registry.js");
 const { nowIso } = await import("../lib/ats/util/hash.js");
-const spain = await import("../lib/ats/presets/spain.js");
+const france = await import("../lib/ats/presets/france.js");
 
 const { values } = parseArgs({
   options: {
@@ -160,7 +160,7 @@ async function openBrowser() {
 
 // The engineers' row of each company, in the table shape readSiteSnapshot reads.
 const cells = readJson(values.cells);
-const snapshot = spain.readSiteSnapshot(readJson(values.data),
+const snapshot = france.readSiteSnapshot(readJson(values.data),
   { "software-engineer": { fields: cells.fields, cells: { "|": cells.cells["software-engineer||"] ?? [] } } });
 const careers = existsSync(values.careers) ? readJson(values.careers) : {};
 for (const company of snapshot.companies) {
@@ -210,7 +210,7 @@ for (const company of companies) {
   // The probe is abandoned, not cancelled, so its last requests may still finish.
   let timer;
   const report = await Promise.race([
-    spain.probeCompany(company, snapshot.rules, deps),
+    france.probeCompany(company, snapshot.rules, deps),
     new Promise((resolve) => {
       timer = setTimeout(() => resolve({ name: company.name, candidates: [], kept: null, timedOut: true }), Number(values.timeout) * 1000);
     }),
@@ -224,7 +224,7 @@ for (const company of companies) {
 
 await browser?.close();
 
-const preset = spain.assemblePreset(reports);
+const preset = france.assemblePreset(reports);
 const slugOf = new Map(snapshot.companies.map((company) => [company.name, company.levelsSlug]));
 const kept = new Map(preset.companies.map((entry) => [entry.name, entry]));
 for (const report of reports) {
@@ -240,9 +240,9 @@ for (const report of reports) {
   // has led to Bending Spoons' since Bending Spoons bought it. A careers.json
   // entry marked `shared` takes it anyway: a subsidiary that posts on its
   // parent's board (Minsait on Indra's), its postings listed under both.
-  const key = spain.boardKey({ ats: entry.ats, board: entry.board, region: entry.region ?? "global" });
+  const key = france.boardKey({ ats: entry.ats, board: entry.board, region: entry.region ?? "global" });
   const shared = careers[slug]?.shared === true;
-  const holder = !shared && Object.keys(boards).find((other) => other !== slug && spain.boardKey({ region: "global", ...boards[other] }) === key);
+  const holder = !shared && Object.keys(boards).find((other) => other !== slug && france.boardKey({ region: "global", ...boards[other] }) === key);
   if (holder) {
     delete boards[slug];
     none[slug] = today;
@@ -264,4 +264,4 @@ if (learned.length) {
   writeFileSync(values.browser, `${JSON.stringify([...new Set([...browserHosts, ...learned])].sort(), null, 2)}\n`);
   process.stderr.write(`Hosts that needed the cloud browser, added to ${values.browser}: ${learned.join(", ")}\n`);
 }
-console.log(JSON.stringify({ dataAsOf: snapshot.rules.dataAsOf, probed: reports.length, boards: lines.length, ...spain.summarize(reports, preset) }, null, 2));
+console.log(JSON.stringify({ dataAsOf: snapshot.rules.dataAsOf, probed: reports.length, boards: lines.length, ...france.summarize(reports, preset) }, null, 2));

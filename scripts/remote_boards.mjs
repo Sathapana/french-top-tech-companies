@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Finds job boards of employers the site does not list that someone in Spain
+// Finds job boards of employers the site does not list that someone in France
 // could work for, and writes the candidates scripts/remote_levels.py judges.
-// A company gets into the daily crawl without a salary in Spain on file when
-// it has a posting open to Spain (an office or hybrid job in Spain, or remote
-// work naming Spain or Europe) and one of those is in a technical role
+// A company gets into the daily crawl on its postings alone when
+// it has a posting open to France (an office or hybrid job in France, or remote
+// work naming France or Europe) and one of those is in a technical role
 // (TECH_ROLES) or states its pay, read as the daily crawl reads it (the
 // board's pay fields, or a euro figure the description gives), or Levels.fyi
-// knows the company and has a salary of its in Spain.
+// knows the company and has a salary of its in France (salary phase).
 //
 //   node scripts/remote_boards.mjs                    # every ATS below
 //   node scripts/remote_boards.mjs --ats ashby,lever
@@ -38,7 +38,7 @@ import { gunzipSync } from "node:zlib";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CC = "https://data.commoncrawl.org/cc-index/collections";
-const UA = "spanishtoptechcompanies-boards/1 (+https://french-top-tech-companies.vercel.app; finds job boards with postings open to Spain)";
+const UA = "frenchtoptechcompanies-boards/1 (+https://french-top-tech-companies.vercel.app; finds job boards with postings open to France)";
 
 /** ATS -> the SURT prefixes its boards live under, and where the board is:
  * the first path segment, or the host's first label. */
@@ -143,7 +143,7 @@ export function rotated(list, day = Math.floor(Date.now() / 86_400_000)) {
 }
 
 /** The roles that let a board in with no salary on file: a posting in one of
- * them, open to Spain, makes its employer one for this site ("meteria
+ * them, open to France, makes its employer one for this site ("meteria
  * cualquier empresa", 2026-12-12). Software, data, IT, security and hardware.
  * Product, design, presales and project management are left out of the test,
  * not of the crawl: read off a title they are also an interior designer and
@@ -291,14 +291,14 @@ async function main() {
     if (day !== "no") boards[id.slice(0, at)]?.add(id.slice(at + 1));
   }
 
-  const { loadAts, entry, openToSpain, SPAIN_CLASSES } = await import(pathToFileURL(join(ROOT, "scripts/jobs.mjs")).href);
+  const { loadAts, entry, openToFrance, FRANCE_CLASSES } = await import(pathToFileURL(join(ROOT, "scripts/jobs.mjs")).href);
   const ats = await loadAts();
   const known = new Set(JSON.parse(readFileSync(values.data, "utf8")).roles.map((role) => role.slug));
   const toEntry = (job, board) => entry(job, board, null, ats.location, known);
   // SmartRecruiters, Rippling and BambooHR take a request per posting for
   // its text, most of a run: only a posting whose place the list gives as
-  // open to Spain is worth one.
-  const wanted = (job) => Boolean(openToSpain(job, ats.location.analyzeLocation)?.some((c) => SPAIN_CLASSES.has(c)));
+  // open to France is worth one.
+  const wanted = (job) => Boolean(openToFrance(job, ats.location.analyzeLocation)?.some((c) => FRANCE_CLASSES.has(c)));
   const deadline = Date.now() + Number(values.minutes) * 60_000;
   const results = await Promise.all(kinds.map(async (kind) => {
     let list = rotated([...boards[kind]].filter((board) => !listed.has(key({ ats: kind, board }))).sort());

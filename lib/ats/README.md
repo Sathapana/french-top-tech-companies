@@ -9,7 +9,7 @@ each, and `jsonld` for career sites of the employer's own making that publish ea
 posting's schema.org JobPosting, its boards written by hand, see
 `sources/jsonld.js`), a polite HTTP client with a per-host interval, the
 location classifier and the rules that decide which board belongs to a company
-(`presets/spain.js`).
+(`presets/france.js`).
 
 Used by `scripts/jobs.mjs` (daily open postings, `/api/v1/jobs.json`) and
 `scripts/boards.mjs` (`data/boards.json`). External dependencies: `zod` and
@@ -20,9 +20,9 @@ Used by `scripts/jobs.mjs` (daily open postings, `/api/v1/jobs.json`) and
 
 Eightfold and Oracle boards carry two values each, `host/domain`
 (`astrazeneca.eightfold.ai/astrazeneca.com`) and `host/site`
-(`jpmc.fa.oraclecloud.com/CX_1001`), and are searched for `Spain` (or
+(`jpmc.fa.oraclecloud.com/CX_1001`), and are searched for `France` (or
 `company.query`). Both searches are fuzzy, so every posting keeps its own
-locations and the caller decides what is in Spain. Neither publishes its
+locations and the caller decides what is in France. Neither publishes its
 application form, so `job_questions` returns their apply URL.
 
 MIT licensed; see LICENSE in this folder.
