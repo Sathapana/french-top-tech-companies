@@ -63,8 +63,8 @@ export const extraFilters = {
   exclude_companies: listOf("Company names or slugs. Excluding a brand covers shared postings."),
   languages: listOf("Every language must be mentioned in the posting. A mention may be optional.", 8),
   posted_within_days: { type: "integer", minimum: 1, maximum: 365, description: "Published within this many days of the index date. Undated postings are excluded." },
-  location_scope: { ...choice("auto", "local", "spain", "international"), default: "auto",
-    description: "With a city or region, local requires it. Spain also includes nationwide remote jobs. International adds potential European and global matches. Auto includes nationwide when workplace is remote." },
+  location_scope: { ...choice("auto", "local", "france", "international"), default: "auto",
+    description: "With a city or region, local requires it. France also includes nationwide remote jobs. International adds potential European and global matches. Auto includes nationwide when workplace is remote." },
   contract_type: choice("permanent", "temporary", "internship", "freelance"),
   schedule: choice("full_time", "part_time"),
   visa_sponsorship: choice("yes", "no"),
@@ -228,9 +228,11 @@ export function ageFields(p) {
     ...(p.lastRead && { board_last_read_at: p.lastRead }) };
 }
 
-// Geography outside Spain is only a possible match. Use evidence and age
-// before spreading equally relevant results across companies.
-const geo = { city: 2, region: 2, spain: 2, remote_spain: 1 };
+// Geography outside France is only a possible match. Use evidence and age
+// before spreading equally relevant results across companies. With no place
+// asked (mcp.js wherever()), Paris and remote work open to France come first.
+const geo = { city: 2, region: 2, france: 2, remote_france: 1,
+              paris: 3, remote: 3, remote_europe: 2, other_france: 1 };
 const pay = { minimum: 2, maximum: 1, estimate: 0 };
 const freshnessRank = p => p.lastRead ? 3 : p.longOpen ? 2 : p.older ? 1 : 0;
 function compareFit(a, b) {
@@ -279,17 +281,17 @@ export function jobConditions(job) {
     return found.length === 1 ? found[0][0] : undefined;
   };
   const contract_type = unique({
-    permanent: /\b(permanent (contract|position|employment)|contrato indefinido|contratacion indefinida)\b/,
-    temporary: /\b(temporary (contract|position)|fixed term|contrato temporal)\b/,
-    internship: /\b(internship|intern|contrato en practicas)\b/,
-    freelance: /\b(freelance|freelancer|independent contractor|autonomo)\b/,
+    permanent: /\b(permanent (contract|position|employment)|cdi|contrat a duree indeterminee)\b/,
+    temporary: /\b(temporary (contract|position)|fixed term|cdd|contrat a duree determinee|interim)\b/,
+    internship: /\b(internship|intern|stage|stagiaire|alternance|apprentissage|contrat de professionnalisation)\b/,
+    freelance: /\b(freelance|freelancer|independent contractor|independant|portage salarial)\b/,
   }) ?? ({ permanent: "permanent", temporary: "temporary" })[words(job.employmentType)];
-  const schedule = unique({ full_time: /\b(full ?time|jornada completa)\b/, part_time: /\b(part ?time|media jornada|jornada parcial)\b/ });
+  const schedule = unique({ full_time: /\b(full ?time|temps plein|temps complet)\b/, part_time: /\b(part ?time|temps partiel|mi temps)\b/ });
   const visa_sponsorship = unique({
-    yes: /\b(we (offer|provide) visa sponsorship|(?<!no )visa sponsorship (is )?(available|provided)|(?<!no )ofrecemos patrocinio de visado)\b/,
-    no: /\b(no visa sponsorship|visa sponsorship (is )?(unavailable|not (available|provided|offered))|cannot (provide|offer) visa sponsorship|(do not|don t|dont) (offer|provide) visa sponsorship|no ofrecemos patrocinio de visado)\b/,
+    yes: /\b(we (offer|provide) visa sponsorship|(?<!no )visa sponsorship (is )?(available|provided))\b/,
+    no: /\b(no visa sponsorship|visa sponsorship (is )?(unavailable|not (available|provided|offered))|cannot (provide|offer) visa sponsorship|(do not|don t|dont) (offer|provide) visa sponsorship)\b/,
   });
-  const days = [...text.matchAll(/\b([0-7]) (?:days?|dias?) (?:a |per |por |a la )?(?:week|semana) (?:in (?:the )?office|en (?:la )?oficina)\b/g)];
+  const days = [...text.matchAll(/\b([0-7]) (?:days?|jours?) (?:a |per |par )?(?:week|semaine) (?:in (?:the )?office|au bureau|sur site)\b/g)];
   const office_days = days.length === 1 ? Number(days[0][1]) : undefined;
   return Object.fromEntries(Object.entries({ contract_type, schedule, visa_sponsorship, office_days })
     .filter(([, v]) => v !== undefined));

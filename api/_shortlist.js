@@ -105,7 +105,9 @@ export function shortlistTools({ jobIndex, jobQuestions, formAccess, stats, sele
       measure: out => ({ result_count: out.matches }),
     },
     salary_benchmark: {
-      define: () => ({ title: "Benchmark an annual base offer", description: "Compare annual gross EUR base pay with reported salaries in Spain. No employer or personal details needed.",
+      // Off while data.json has no salaries, as are the other salary tools (api/mcp.js).
+      available: (env, data) => data?.salaries !== false,
+      define: () => ({ title: "Benchmark an annual base offer", description: "Compare annual gross EUR base pay with reported salaries in France. No employer or personal details needed.",
         inputSchema: { type: "object", required: ["base_eur", "role"], properties: {
           base_eur: { type: "integer", minimum: 1 }, ...selection,
         } } }),

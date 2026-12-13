@@ -45,11 +45,15 @@ const HEADER_MISMATCH = -32020, UNSUPPORTED_VERSION = -32022;
 const SELECTION = {
   role: { type: "string", description: "Role slug or name, e.g. software-engineer, " +
           "Data Scientist, product-manager. Omit for all roles." },
-  region: { type: "string", description: "Spanish region code or name, e.g. MD, " +
-            "Madrid, CT, Cataluña. Omit, or pass spain or remote, for all of Spain." },
+  region: { type: "string", description: "French region code or name, e.g. IDF, " +
+            "Île-de-France, ARA, Auvergne-Rhône-Alpes, or a city such as Paris or Lyon. Omit, or pass " +
+            "france or remote, for all of France." },
   years: { type: "string", description: "Years of experience, as a number such as 6 " +
            "or a bucket such as 5-7. Omit for any experience." },
 };
+// The France edition starts with jobs only: data.json says "salaries": false until
+// Levels.fyi's French salaries are read, and the salary tools stay out of tools/list.
+const salariesOn = (data) => data?.salaries !== false;
 // All three hints on every tool, false included: ChatGPT's plugin review wants each one stated.
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
@@ -60,12 +64,13 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: f
 // answer itself: counts and public facts about a posting, never a person.
 const TOOLS = {
   salary_stats: {
+    available: (env, data) => salariesOn(data),
     define: (data) => ({ title: "Salary statistics",
-      description: "What a job pays in Spain across companies: median base, the middle half " +
+      description: "What a job pays in France across companies: median base, the middle half " +
                    "(p25-p75), median total compensation (base plus bonus and stock) and the share " +
                    "of people at 60,000 EUR base or more, in euros per year, with how many people " +
                    "the figures come from. Every argument is optional and narrows the selection " +
-                   "(role, region, years of experience); none gives all of Spain. A figure comes " +
+                   "(role, region, years of experience); none gives all of France. A figure comes " +
                    `only from ${data.min_group} or more people: a selection with fewer returns no ` +
                    "result and wider_selections, the same selection without years and then " +
                    "without region, to quote instead. For one company use company_salaries, and " +
@@ -77,6 +82,7 @@ const TOOLS = {
                          ...(out.wider_selections ? { suggested: out.wider_selections.length } : {}) }),
   },
   top_companies: {
+    available: (env, data) => salariesOn(data),
     define: (data) => ({ title: "Best-paying companies",
       description: "Every company the site's companies table lists for a selection, by median " +
                    "base, highest first, down to one salary; companies with fewer than " +
@@ -91,52 +97,55 @@ const TOOLS = {
     measure: (out) => ({ result_count: out.companies_listed ?? 0 }),
   },
   company_salaries: {
+    available: (env, data) => salariesOn(data),
     define: (data) => ({ title: "One company's salaries",
-      description: "One company in Spain, any the site lists, down to one salary: overall, and " +
+      description: "One company in France, any the site lists, down to one salary: overall, and " +
                    "by role, region or experience wherever it has salaries. Each figure says how " +
                    `many people it comes from, and few: true marks fewer than ${data.min_group}. Give ` +
                    "a role, region or years to see the groups within it, combinations included. " +
                    "A company the site knows only by its job board has no salaries here, and the answer says so. " +
                    "A name the site does not list gets close names to try. Companies listed apart under a " +
-                   "name that starts like it (BBVA and BBVA Technology) come back in related_companies.",
+                   "name that starts like it (BNP Paribas and BNP Paribas CIB) come back in related_companies.",
       inputSchema: { type: "object", required: ["name"], properties: {
-        name: { type: "string", description: "Company name, e.g. Glovo." },
+        name: { type: "string", description: "Company name, e.g. Doctolib." },
         ...SELECTION } } }),
     // Callers guess "company" (find_jobs' word for it); a directory sweep on 2026-11-14 recorded the refusal.
     run: (data, args, env) => company(data, args.name ?? args.company, args, env),
   },
   list_filters: {
-    define: () => ({ title: "Roles, regions and experience buckets",
+    define: (data) => ({ title: "Roles, regions and experience buckets",
       description: "The values the other tools take, read from the data: every role slug with its " +
-                   "name, every Spanish region code with its name and the experience buckets " +
-                   "(0-1, 2-4, 5-7...) that have salaries, with the date the salaries were last " +
-                   "refreshed and the minimum number of people a figure needs. It takes no " +
-                   "arguments and returns no salaries. Call it once, before salary_stats, " +
-                   "top_companies, company_salaries or find_jobs, when unsure how a role or region " +
-                   "is named or which exist; skip it when you already have a slug or code, since " +
-                   "those tools also take common names such as Madrid or Data Scientist.",
+                   "name, every French region code with its name (IDF for Île-de-France) and the " +
+                   "experience buckets (0-1, 2-4, 5-7...), with the date the data was last refreshed. " +
+                   "It takes no arguments and returns no salaries. Call it once, before " +
+                   (salariesOn(data) ? "salary_stats, top_companies, company_salaries or " : "") +
+                   "find_jobs, when unsure how a role or region is named or which exist; skip it when " +
+                   "you already have a slug or code, since the tools also take common names such as " +
+                   "Paris or Data Scientist.",
       inputSchema: { type: "object", properties: {} } }),
     run: (data) => filters(data),
   },
   find_jobs: {
     define: (data) => ({ title: "Open job postings",
-      description: "Open postings at the companies on this site, and at employers with no salaries here " +
-                   "that post work open to Spain and have a technical role among it, state its pay or have a " +
-                   "salary in Spain on Levels.fyi, " +
-                   "from their public job boards " +
+      description: "Open postings in Paris, elsewhere in France, or remote and open to France or Europe, " +
+                   "at the companies on this site and at employers that post work open to France with a " +
+                   "technical role among it, from their public job boards " +
                    "(Greenhouse, Lever, Ashby, Workday and others), refreshed daily. Filter by text, " +
                    "role, region or remote, workplace, level, the person's years of experience, company " +
                    "and minimum salary. Unknown or conflicting filters return an error. Read rank for global order. " +
-                   "The answer groups jobs by employer, with its median base " +
-                   "where on file, and its postings under it; show_as says how to show them. Each posting carries the roles, level and years of experience " +
-                   "read from the posting, its keywords (skills, tools, industries and spoken languages " +
-                   "read from the description), and " +
-                   "the company's median base for the posting's role in Spain, as the " +
+                   "With no region, postings in Paris (Île-de-France) and remote ones open to France " +
+                   "rank first for equal relevance, then remote in Europe, then the rest of France; " +
+                   "location_match says which. " +
+                   "The answer groups jobs by employer" + (salariesOn(data) ? ", with its median base where on file," : "") +
+                   " and its postings under it; show_as says how to show them. Each posting carries the roles, level and years of experience " +
+                   "read from the posting and its keywords (skills, tools, industries and spoken languages " +
+                   "read from the description)" + (salariesOn(data) ? ", and " +
+                   "the company's median base for the posting's role in France, as the " +
                    "site's companies table shows it, with how many people it comes from " +
                    `(few: true under ${data.min_group}); where nobody reports that role there, the ` +
                    "company's median over its other roles, marked for_this_role: false: what the " +
                    "company pays, not what the job pays, given only for a technical posting at a " +
-                   "company whose salaries are mostly technical roles. Pass the ids already applied to or turned " +
+                   "company whose salaries are mostly technical roles" : "") + ". Pass the ids already applied to or turned " +
                    "down in exclude. Check no_match.missing_data before concluding that there are no openings. " +
                    "When nothing matches, no_match says how many results each " +
                    "filter costs and suggests the closest postings, marked with the filter they miss; " +
@@ -156,8 +165,9 @@ const TOOLS = {
                 "postings are matched by title. A level written into it (Junior Software Engineer) " +
                 "is read as seniority. Text that is neither filters titles by those words as written, " +
                 "and is searched like query when no title holds them." },
-        region: { type: "string", description: "Spanish region code or name as in the salary " +
-                  "tools (MD, Madrid, CT, Cataluña), city, Spain or remote. A city with remote work includes nationwide remote openings." },
+        region: { type: "string", description: "French region code or name (IDF, Île-de-France, ARA, " +
+                  "Auvergne-Rhône-Alpes), city (Paris, Lyon, Toulouse), France or remote. A city with remote work " +
+                  "includes nationwide remote openings." },
         workplace: { type: "string", enum: ["remote", "hybrid", "onsite"],
                      description: "Mode inferred from board, title, location or description. A stated attendance requirement takes priority over a remote label. Check workplace_conflict." },
         seniority: { type: "string", enum: SENIORITIES, description: "The level the title names: " +
@@ -289,8 +299,8 @@ const CONTEXT = { type: "string", description: "Why are you calling this tool? D
   "the goal in general terms, and refer to people by role (\"a candidate\") rather than " +
   "by name. Leave out personal and identifying information." };
 const withContext = (schema) => ({ ...schema, properties: { ...schema.properties, context: CONTEXT } });
-const offered = (tool, env) => !tool.available || tool.available(env);
-export const tools = (data, env = {}) => Object.entries(TOOLS).filter(([, tool]) => offered(tool, env)).map(([name, tool]) => {
+const offered = (tool, env, data) => !tool.available || tool.available(env, data);
+export const tools = (data, env = {}) => Object.entries(TOOLS).filter(([, tool]) => offered(tool, env, data)).map(([name, tool]) => {
   const defined = tool.define(data);
   return { name, ...defined, inputSchema: withContext(defined.inputSchema),
            annotations: tool.annotations ?? READ_ONLY };
@@ -334,7 +344,7 @@ const SPECIALIZATION_BY_NAME = new Map(SPECIALIZATIONS.flatMap(([slug, label, na
 const specialization = (role) => blank(role) ? null : SPECIALIZATION_BY_NAME.get(norm(role)) ?? null;
 
 // `roles` defaults to data.json's; the company tools pass the companies
-// table's too, which offers roles with fewer than min_group people in Spain.
+// table's too, which offers roles with fewer than min_group people in France.
 function resolveRole(data, role, roles = data.roles) {
   if (blank(role)) return "";
   const want = norm(role);
@@ -351,14 +361,13 @@ function resolveRole(data, role, roles = data.roles) {
 
 // A region code from a code, a region's name or a city; `city` is set when a
 // city named it. Exact names first, then a region name holding the text.
-// Salaries are per region; "Spain" or "remote" (ChatGPT asked for both,
-// 2026-11) is the whole country, with a note for remote.
-const WHOLE_COUNTRY = /^(spain|espana|es|all|todas?|national|nacional)$/;
-const REMOTE_PLACE = /^(remote|remoto|teletrabajo|remote spain|remoto espana|anywhere)$/;
-// ISO 3166-2:ES codes, with or without "ES-", are the site's codes but for Murcia
-// (MC, ours MU): a script sent MC five times on 2026-11-15 and got nothing back.
-const ISO_REGION = /^(?:es-)?([a-z]{2})$/i;
-const ISO_ONLY = { MC: "MU" };
+// Figures are per region; "France" or "remote" is the whole country, with a
+// note for remote.
+const WHOLE_COUNTRY = /^(france|fr|fra|all|toute la france|national|nationale)$/;
+const REMOTE_PLACE = /^(remote|full remote|teletravail|teletravail complet|a distance|remote france|france remote|anywhere)$/;
+// ISO 3166-2:FR region codes, with or without "FR-", are the site's codes.
+const ISO_REGION = /^(?:fr-)?([a-z]{3})$/i;
+const ISO_ONLY = {};
 function resolvePlace(data, region) {
   if (blank(region)) return { code: "", city: null };
   if (WHOLE_COUNTRY.test(words(region))) return { code: "", city: null };
@@ -367,23 +376,23 @@ function resolvePlace(data, region) {
   const isoCode = iso && (ISO_ONLY[iso] ?? iso);
   if (isoCode && data.regions[isoCode]) return { code: isoCode, city: null };
   const want = norm(region);
-  const unknown = () => new QueryError(`unknown region '${region}'; use a code like MD, a name like ` +
-    "Cataluña or a city like Barcelona");
+  const unknown = () => new QueryError(`unknown region '${region}'; use a code like IDF, a name like ` +
+    "Île-de-France or a city like Lyon");
   if (!want) throw unknown();
   const entries = Object.entries(data.regions);
   for (const [code, n] of entries)
-    if ([norm(code), norm(n.en), norm(n.es)].includes(want)) return { code, city: null };
+    if ([norm(code), norm(n.en), norm(n.fr)].includes(want)) return { code, city: null };
   const place = PLACES.find(([n, code]) => n === plainWords(region) && data.regions[code]);
   if (place) return { code: place[1], city: place[2] };
   for (const [code, n] of entries)
-    if (norm(n.en).includes(want) || norm(n.es).includes(want)) return { code, city: null };
+    if (norm(n.en).includes(want) || norm(n.fr).includes(want)) return { code, city: null };
   throw unknown();
 }
 
 // A bucket, a number, or what agents write instead: "3-4", "3+", "3 years".
 // A range counts by its low end, as lib.years() does: "5-10" is at least five.
 const leadingYears = (value) => {
-  const found = String(value).trim().match(/^(\d{1,2})(?:\s*(?:[-–]|to|a)\s*(\d{1,2})|\s*\+)?(?:\s*(?:years?|yrs?|años?|anos?))?$/i);
+  const found = String(value).trim().match(/^(\d{1,2})(?:\s*(?:[-–]|to|a|à)\s*(\d{1,2})|\s*\+)?(?:\s*(?:years?|yrs?|ans?))?$/i);
   return found ? { low: Number(found[1]), high: found[2] === undefined ? null : Number(found[2]) } : null;
 };
 function resolveYears(buckets, years) {
@@ -417,8 +426,8 @@ function select(data, { role, region, years }, table = null) {
   const notes = [
     place.city && `${place.city} is in ${g} (${data.regions[g].en}); salaries are per region, so ` +
       "these figures are for the whole region.",
-    place.remote && "Salaries are per region of Spain and remote work has none of its own, so these " +
-      "figures are for all of Spain.",
+    place.remote && "Salaries are per region of France and remote work has none of its own, so these " +
+      "figures are for all of France.",
     special && r === special.slug && `${special.label} is counted as ${r} on Levels.fyi, so these ` +
       `figures are for every ${r.replace(/-/g, " ")}, not only ${special.label}.`,
   ].filter(Boolean);
@@ -437,7 +446,7 @@ const withheld = (data, selection) => ({
 });
 
 // When a selection has too few people, the nearest wider ones that have
-// enough: without years, without region, then the role across Spain.
+// enough: without years, without region, then the role across France.
 function widened(data, selection) {
   const { role, region, years } = selection;
   const tries = [];
@@ -579,12 +588,12 @@ function distance(a, b) {
 }
 
 // Up to five listed companies whose names are close to one the site does not
-// list: the name with a typo or two, a listed name inside it ("Glovo Spain"),
+// list: the name with a typo or two, a listed name inside it ("Doctolib France"),
 // or one of its words nearly right ("Santander Bank" finds "Banco Santander").
 // Only the names the site publishes are compared, so nothing says whether
 // an unlisted one is on file.
-const GENERIC = new Set(("bank banco group grupo tech technologies technology tecnologia labs spain " +
-  "espana iberia solutions software digital consulting systems services global data cloud company " +
+const GENERIC = new Set(("bank banco group grupo tech technologies technology technologie labs france " +
+  "francais french solutions software digital consulting systems services global data cloud company " +
   "inc ltd gmbh corp holding international").split(" "));
 function closeNames(listed, name) {
   const squash = (s) => plainWords(s).replace(/ /g, "");
@@ -627,12 +636,12 @@ function relatedCompanies(companies, c) {
 export async function company(data, name, args = {}, env = {}) {
   const table = await companyTable(env);
   const [key, selection, note] = select(data, args, table);
-  if (blank(name)) throw new QueryError("name is required: a company such as Glovo");
+  if (blank(name)) throw new QueryError("name is required: a company such as Doctolib");
   const want = norm(name);
   // Spacing and punctuation aside: "Trading 212" is Trading212 and "cast.ai" is Cast AI.
   const squash = (s) => plainWords(s).replace(/ /g, "");
   const flat = squash(name);
-  // Every company the table lists; data.json names each, with its salaries in Spain.
+  // Every company the table lists; data.json names each, with its salaries in France.
   const listed = new Set((table.cells["||"] ?? []).map((r) => r[0]));
   const companies = data.companies.map((c, i) => [c, i]).filter(([, i]) => listed.has(i));
   let matches = companies.filter(([c]) => norm(c.name).includes(want));
@@ -648,27 +657,27 @@ export async function company(data, name, args = {}, env = {}) {
       known = employers.filter((e) => plainWords(e.name).startsWith(`${plainWords(name)} `));
     if (known.length === 1) {
       const [e] = known, open = await openPostings(env, e.name);
-      return { company: e.name, url: e.url, cities: [], salaries_in_spain: 0, selection, groups: [],
-               reason: "no salaries in Spain on file for this company: the site lists it for its job " +
-                 "board, which posts work open to Spain" + (open ? `, ${open} posting${open === 1 ? "" : "s"} ` +
+      return { company: e.name, url: e.url, cities: [], salaries_in_france: 0, selection, groups: [],
+               reason: "no salaries in France on file for this company: the site lists it for its job " +
+                 "board, which posts work open to France" + (open ? `, ${open} posting${open === 1 ? "" : "s"} ` +
                  `today (find_jobs with company '${e.name}')` : "") + ". salary_stats gives the market " +
-                 "figure for the role in Spain, which is the fair comparison." };
+                 "figure for the role in France, which is the fair comparison." };
     }
   }
   if (!want || !matches.length) {
     const close = closeNames([...companies.map(([c]) => c), ...employers], name);
     const open = want ? await openPostings(env, name) : 0;
     throw new QueryError(`The site has no salaries for a company named '${name}'. It lists the ` +
-      "companies with salaries in Spain on Levels.fyi that pass its rules (a LinkedIn page or a " +
+      "companies with salaries in France on Levels.fyi that pass its rules (a LinkedIn page or a " +
       "website, and min_global_submissions in list_filters), so a company can be " +
       "missing for any of them" + (close.length
         ? `, or go by another name. Close names on the site: ${close.join(", ")}. `
         // Agents asked again as MAISA, Clickhouse or Better Stack (2026-12): no spelling was going to find them.
         : ". No listed name is close to this one, case, accents and spacing aside, so another spelling " +
           "finds nothing; top_companies with search looks up a part of a name. ") +
-      (open ? `It has ${open} open posting${open === 1 ? "" : "s"} in Spain or remote from Spain ` +
+      (open ? `It has ${open} open posting${open === 1 ? "" : "s"} in France or remote from France ` +
         `today: find_jobs with company '${name}'. ` : "") +
-      "salary_stats gives the market figure for the role in Spain, which is the fair comparison " +
+      "salary_stats gives the market figure for the role in France, which is the fair comparison " +
       "when a company has no salaries here.", "not_found");
   }
   // "SEAT" names SEAT CODE as a word and is only a prefix of SeatGeek: the one whole-word match wins.
@@ -700,10 +709,10 @@ export async function company(data, name, args = {}, env = {}) {
   });
   const related = relatedCompanies(companies, c).map(([o, j]) => {
     const r = table.cells[key]?.find((x) => x[0] === j);
-    return { company: o.name, url: o.url, salaries_in_spain: o.n ?? null,
+    return { company: o.name, url: o.url, salaries_in_france: o.n ?? null,
              selection_figures: r ? companyFigures(data, rowOf(table, r)) : null };
   });
-  return { company: c.name, url: c.url, cities: c.cities, salaries_in_spain: c.n ?? null, selection,
+  return { company: c.name, url: c.url, cities: c.cities, salaries_in_france: c.n ?? null, selection,
            groups, ...(groups.length ? {} : { reason: "no salaries at this company for the selection; " +
              "drop role, region or years" }),
            ...(related.length ? { related_companies: related, related_note: "Listed apart on the site under a " +
@@ -745,22 +754,22 @@ const MAX_EXCLUDE = 5000;
 // Words a query can leave out, and words that mean the same in a job title.
 const STOPWORDS = new Set(("a an and or the of for in at on with to de del la el los las y o en para con " +
   "job jobs role roles position positions oferta ofertas puesto puestos empleo trabajo " +
-  // Every posting in the index is in Spain or open to it: these match nearly all
+  "poste postes emploi offre offres du des le les et ou pour avec un une " +
+  // Every posting in the index is in France or open to it: these match nearly all
   // of them through the location and drown the words that matter. `region` filters places.
-  "spain espana iberia iberian europe european emea eu").split(" "));
+  "france francais francaise europe european emea eu").split(" "));
 const SYNONYMS = [
   ["sre", "site reliability"], ["devops", "dev ops"], ["frontend", "front end"],
   ["backend", "back end"], ["fullstack", "full stack"], ["ml", "machine learning"],
   ["ai", "artificial intelligence", "ia"], ["qa", "quality assurance"], ["infra", "infrastructure"],
   ["k8s", "kubernetes"], ["js", "javascript"], ["ts", "typescript"], ["pm", "product manager"],
-  ["ux", "user experience"], ["engineer", "ingeniero", "ingeniera"],
-  ["developer", "desarrollador", "desarrolladora", "programmer", "programador"],
-  ["data", "datos"], ["senior", "sr"], ["junior", "jr"], ["remote", "remoto", "teletrabajo"],
-  ["security", "seguridad"], ["sales", "ventas"], ["designer", "disenador", "disenadora"],
-  ["presales", "pre sales", "preventa"],
-  // "recién titulado" found nothing on 2026-11-13 while "graduate" found 22 in Spain.
-  ["graduate", "new grad", "recien titulado", "recien titulada", "recien graduado", "recien graduada",
-   "recien licenciado", "recien licenciada"],
+  ["ux", "user experience"], ["engineer", "ingenieur", "ingenieure"],
+  ["developer", "developpeur", "developpeuse", "programmer"],
+  ["data", "donnees"], ["senior", "sr"], ["junior", "jr"], ["remote", "teletravail", "a distance"],
+  ["security", "securite"], ["sales", "commercial", "ventes"], ["designer", "designeuse"],
+  ["presales", "pre sales", "avant vente"], ["researcher", "chercheur", "chercheuse"],
+  ["internship", "stage", "stagiaire"], ["apprenticeship", "alternance", "alternant", "alternante", "apprenti"],
+  ["graduate", "new grad", "jeune diplome", "jeune diplomee"],
 ];
 const SYNONYM_OF = new Map(SYNONYMS.flatMap((group) => group.map((w) => [w, group])));
 const PHRASES = new Set([...SYNONYMS.flat(), ...QUERY_KEYWORD.keys()].filter((w) => w.includes(" ")));
@@ -825,9 +834,9 @@ function employerFilter(index, name) {
   };
 }
 
-const WORKPLACES = { remote: "remote", remoto: "remote", teletrabajo: "remote", hybrid: "hybrid",
-  hibrido: "hybrid", onsite: "onsite", "on site": "onsite", office: "onsite", "in office": "onsite",
-  presencial: "onsite", oficina: "onsite" };
+const WORKPLACES = { remote: "remote", teletravail: "remote", "full remote": "remote", "a distance": "remote",
+  hybrid: "hybrid", hybride: "hybrid", onsite: "onsite", "on site": "onsite", office: "onsite",
+  "in office": "onsite", "sur site": "onsite", presentiel: "onsite", bureau: "onsite" };
 function resolveWorkplace(workplace) {
   if (blank(workplace)) return "";
   const found = WORKPLACES[words(workplace)];
@@ -835,31 +844,43 @@ function resolveWorkplace(workplace) {
   return found;
 }
 
-// A Spanish city names a place of work by default. Combined with remote,
+// With no place asked, every posting stays and says where it stands: Paris
+// (Île-de-France) and remote work open to France first, then remote in
+// Europe, then the rest of France (api/_search.js weighs these). The maintainer
+// lives in Paris and looks for remote work too.
+const REMOTE_FRANCE = /^(?:remote )?(?:france|fr|fra)(?: remote)?$/;
+function wherever(p) {
+  const classes = p.job.location_classes ?? [];
+  if (classes.includes("paris") || p.regions.includes("IDF")) return "paris";
+  if (p.workplace === "remote")
+    return classes.includes("remote-europe") && !classes.includes("remote-france") ? "remote_europe" : "remote";
+  return classes.includes("france") || p.regions.length ? "other_france" : true;
+}
+
+// A French city names a place of work by default. Combined with remote,
 // it also names where the candidate lives. Keep country-wide evidence
 // separate from a local office and from the wider international option.
 function regionFilter(data, region, workplace, scope = "auto") {
   const want = words(region);
   if (blank(region) || REMOTE_PLACE.test(want)) {
-    if (scope !== "auto") throw new QueryError("location_scope needs a city, Spanish region or Spain");
-    return blank(region) ? [null, () => true, null] : ["remote", p => p.workplace === "remote", null];
+    if (scope !== "auto") throw new QueryError("location_scope needs a city, French region or France");
+    return blank(region) ? [null, wherever, null] : ["remote", p => p.workplace === "remote", null];
   }
   const country = WHOLE_COUNTRY.test(want);
-  const { code, city } = country ? { code: "spain", city: null } : resolvePlace(data, region);
+  const { code, city } = country ? { code: "france", city: null } : resolvePlace(data, region);
   const names = city ? placeNames(code, city) : [];
-  const wider = scope === "spain" || scope === "international" || (scope === "auto" && workplace === "remote");
+  const wider = scope === "france" || scope === "international" || (scope === "auto" && workplace === "remote");
   const match = p => {
     const classes = p.job.location_classes ?? [];
     const inside = country
-      ? classes.some(c => ["spain", "remote-spain", "es"].includes(String(c).toLowerCase())) ||
-        /\b(spain|espana)\b/.test(p.where) || p.regions.length > 0
+      ? classes.some(c => ["paris", "france", "remote-france", "fr"].includes(String(c).toLowerCase())) ||
+        /\bfrance\b/.test(p.where) || p.regions.length > 0
       : p.regions.includes(code);
-    if (inside && !city) return country ? "spain" : "region";
+    if (inside && !city) return country ? "france" : "region";
     if (city && names.some(n => hasPhrase(p.where, n))) return "city";
     if (wider && p.workplace === "remote") {
-      if (classes.includes("remote-spain") ||
-          (!p.regions.length && /^(?:remote )?(?:spain|espana|esp)(?: remote)?$/.test(p.where)))
-        return "remote_spain";
+      if (classes.includes("remote-france") || (!p.regions.length && REMOTE_FRANCE.test(p.where)))
+        return "remote_france";
       if (scope === "international") {
         if (classes.includes("remote-europe")) return "remote_europe";
         if (classes.includes("remote-global")) return "remote_global";
@@ -871,9 +892,11 @@ function regionFilter(data, region, workplace, scope = "auto") {
   return [code, match, city];
 }
 
-const SENIORITY_ALIASES = { internship: "intern", becario: "intern", practicas: "intern", trainee: "intern",
-  jr: "junior", entry: "junior", "entry level": "junior", graduate: "junior", sr: "senior",
-  principal: "staff", director: "head", vp: "head", "mid level": "mid", intermediate: "mid" };
+const SENIORITY_ALIASES = { internship: "intern", stage: "intern", stagiaire: "intern", alternance: "intern",
+  alternant: "intern", apprenti: "intern", trainee: "intern", jr: "junior", debutant: "junior", entry: "junior",
+  "entry level": "junior", graduate: "junior", "jeune diplome": "junior", sr: "senior", confirme: "mid",
+  experimente: "senior", principal: "staff", director: "head", directeur: "head", vp: "head",
+  "mid level": "mid", intermediate: "mid" };
 function resolveSeniority(value) {
   if (blank(value)) return "";
   const w = words(value);
@@ -972,7 +995,7 @@ function salaryContext(data, table, job, role, roles = role ? [role] : []) {
   if (a) return { role, for_this_role: true, company_median_base_eur: a.median,
                   company_median_total_eur: a.total, people: a.n,
                   few: a.n < data.min_group,
-                  scope: "this company's salaries for the role in Spain, every region and experience" };
+                  scope: "this company's salaries for the role in France, every region and experience" };
   const all = cells.get("")?.get(at);
   if (!all) return null;
   const from = rolesAt.get(at) ?? [];
@@ -982,7 +1005,7 @@ function salaryContext(data, table, job, role, roles = role ? [role] : []) {
   return { role: null, for_this_role: false, company_median_base_eur: all.median,
            company_median_total_eur: all.total, people: all.n,
            few: all.n < data.min_group, roles_counted: from,
-           scope: `this company's salaries in Spain over the roles people report there ` +
+           scope: `this company's salaries in France over the roles people report there ` +
              `(${from.map((r) => r.role).join(", ")}), every region and experience. None is for ` +
              `${role ? `the role ${role}` : "this posting's role"}: it says what the company pays, not what ` +
              "this job pays." };
@@ -1185,7 +1208,7 @@ function noMatch({ data, index, args, filtersSet, pass, withTerms, dropped }) {
       const close = closeNames([...counts].map(([name, n]) => ({ name, n })), args.company);
       advice.company_note = `Today's index has no posting from '${args.company}'. It holds the open ` +
         `postings of the ${counts.size} companies the site lists whose job board it reads, kept to the ` +
-        "ones open to someone in Spain." + (close.length ? ` Close names in the index: ${close.join(", ")}.` : "");
+        "ones open to someone in France." + (close.length ? ` Close names in the index: ${close.join(", ")}.` : "");
     }
   }
   if (dropped.query && !pass({ ...filtersSet, ...ALL_NEUTRAL, terms: filtersSet.terms, tellingTerms: filtersSet.tellingTerms }).results.length)
@@ -1414,7 +1437,7 @@ export async function findJobs(data, input = {}, env = {}, profile = false) {
                  "keeps intern, junior and unknown, and under 5 also keeps mid. Matching levels rank first for equal relevance." } : {}),
                company: company || null, min_salary_eur: minSalary, ...(minSalary !== null ? { salary_mode: salaryMode } : {}), excluded },
     ...(jobs.some(j => ["remote_europe", "remote_global"].includes(j.location_match)) && {
-      location_note: "European and global labels leave eligibility in Spain unconfirmed. Verify with the employer.",
+      location_note: "European and global labels leave eligibility in France unconfirmed. Verify with the employer.",
     }),
     postings_in_index: index.jobs.length, postings_matched: found.length,
     matches: results.length, returned: jobs.length,
@@ -1424,7 +1447,7 @@ export async function findJobs(data, input = {}, env = {}, profile = false) {
       "one of them is what the person asked for, say so, and try without the filter that rules it out (a role, " +
       "a region) or another word." } : {}),
     grouped: `${found.length} postings merged into ${results.length} results: one company's postings ` +
-      "with the same title, leaving out the places it names (| Spain | Remote, (Bilbao)), are one " +
+      "with the same title, leaving out the places it names (| France | Remote, (Lyon)), are one " +
       "result, the others listed in also_posted_as (each id works in " +
       "job_questions and exclude)",
     ...(minSalary !== null ? { left_out_without_salary_figure: unknownPay } : {}),
@@ -1456,18 +1479,18 @@ export async function findJobs(data, input = {}, env = {}, profile = false) {
       "counts too). They are guesses from text, not the employer's fields.",
     salary_note: "salary is what the posting states in its board's pay fields, as published, or, with " +
       "source: description, a euro figure or range its text states as the role's pay, gross, with the period " +
-      "it gives (year, month or hour; a month is not made a year, since Spain pays 12 or 14 times; quote it as " +
+      "it gives (year, month or hour; a month is not made a year, since French pay comes in 12 or 13 months; quote it as " +
       "published, and min_salary_eur checks only a year) (min or max null for " +
       "\"up to\" or \"from\"; variable_included: true for on-target earnings or a total with bonus " +
       "and stock, base plus variable, which " +
       "min_salary_eur does not check against). null does not mean the posting names no pay: its text may give " +
       "a range, which job_questions quotes in conditions.pay. A salary in another currency, or on a posting open to several " +
       "countries, is often another country's range (US dollars for San Francisco, zloty for Poland): " +
-      "quote it as published, with its currency and period, never as pay in Spain. min_salary_eur requires " +
+      "quote it as published, with its currency and period, never as pay in France. min_salary_eur requires " +
       "a published minimum annual base in EUR by default. In compatible mode the range can start below " +
       "the threshold if its maximum reaches it; without a comparable range, the company's median for " +
       "the role is an estimate. salary_match says minimum, maximum or estimate. salary_context is the company's " +
-      "median base in Spain as the site's companies table shows it (Levels.fyi data), its median total " +
+      "median base in France as the site's companies table shows it (Levels.fyi data), its median total " +
       "compensation (base plus bonus and stock, never checked against min_salary_eur), and how many " +
       `people it comes from; few: true marks fewer than ${data.min_group}, and from one person it is ` +
       "that person's salary, rounded. for_this_role: true when it is the median for the posting's " +
@@ -1564,7 +1587,7 @@ export function conditionsOf(text) {
 // Places the board names now that the index does not: the posting may have
 // moved since the crawl, or the index read another office.
 const PLACE_NOISE = new Set(("remote remoto hybrid hibrido onsite on site office oficina de la el and y or o the in " +
-  "home based europe emea spain espana").split(" "));
+  "home based europe emea france teletravail hybride sur site bureau").split(" "));
 function locationCheck(job, live) {
   const now = (Array.isArray(live) ? live : []).map((x) => String(x ?? "").trim()).filter(Boolean);
   if (!now.length || !job.location) return null;
@@ -1652,7 +1675,7 @@ export async function jobQuestions(data, args = {}, env = {}) {
     throw new QueryError(`no job '${id}' in the index of ${index.generated_at ?? "today"}; ids come ` +
       "from find_jobs, and a posting that closed leaves the index" + (same.length
         ? `. Its board is in the index with ${same.length} posting${same.length === 1 ? "" : "s"} of ` +
-          `${same[0].company}, so this one has closed or is no longer open to someone in Spain; ` +
+          `${same[0].company}, so this one has closed or is no longer open to someone in France; ` +
           `find_jobs with company '${same[0].company}' gives what is open now`
         : ""), "not_found");
   }
@@ -1764,7 +1787,7 @@ Updated: YYYY-MM-DD
 
 ## Answers to recurring questions
 In the person's own words, with the date they gave each one.
-- Work authorization (Spain / EU):
+- Work authorization (France / EU):
 - Needs visa sponsorship:
 - Salary expectation (gross EUR a year):
 - Notice period, earliest start:
@@ -1857,8 +1880,8 @@ export function applicationGuide(args = {}, env = {}) {
     "either, give the person the document at the end of the session to paste back next time.";
   return {
     summary: "find_jobs searches the daily index of open postings at the companies on this site and at " +
-      "employers with no salaries here that post work open to Spain and have a technical role among " +
-      "it, state its pay or have a salary in Spain on Levels.fyi; " +
+      "employers that post work open to France with a technical role among it, Paris and remote " +
+      "first; " +
       "job_questions reads one posting's application form live from its board; this guide is the " +
       "procedure. This server stores nothing about the person: the agent keeps their details in a " +
       "state document of its own, and sends each application with its own browser once the person " +
@@ -1872,7 +1895,9 @@ export function applicationGuide(args = {}, env = {}) {
         "table of its postings. Let the person choose. " +
         "Record the ones they turn down too, so they are excluded next time.",
       "Call job_questions for each chosen posting. Draft the who=agent answers, and a cover letter " +
-        "where the form takes one, from the CV and the state document.",
+        "where the form takes one, from the CV and the state document. Write them in the posting's " +
+        "language: a posting in French gets a French lettre de motivation, short and specific to the " +
+        "role, and the CV in French if the person has one.",
       "Gather the who=person questions of all chosen postings that the state document does not " +
         "already answer, ask them in one message, and record the answers.",
       "Show each complete application: cover letter, every answer, the CV file to attach and the " +
@@ -1901,7 +1926,7 @@ export function applicationGuide(args = {}, env = {}) {
         "history, salary expectations, demographics, veteran or disability status, consents and legal " +
         "attestations, bot checks) are answered by the person. Ask them together in one message; an " +
         "answer recorded in the state document is reused only for the same question.",
-      "For a location question with an unknown or unavailable answer, ask the person or leave it blank if optional. Never assume Spain.",
+      "For a location question with an unknown or unavailable answer, ask the person or leave it blank if optional. Never assume France.",
       "Optional demographic questions (pronouns, gender, ethnicity, age, disability, veteran status) " +
         "are left empty, or \"prefer not to say\" where the form forces a choice, unless the state " +
         "document holds the person's own answer. Never work one out from a name, a photo or the CV.",
@@ -2077,7 +2102,7 @@ async function callTool(data, id, params, extra, env) {
   if (!isObject(sent)) return error(id, INVALID_PARAMS, "arguments must be an object");
   const { context, ...args } = sent;
   // Own keys only: a name such as "constructor" must not reach Object's prototype.
-  const tool = typeof name === "string" && Object.hasOwn(TOOLS, name) && offered(TOOLS[name], env) ? TOOLS[name] : null;
+  const tool = typeof name === "string" && Object.hasOwn(TOOLS, name) && offered(TOOLS[name], env, data) ? TOOLS[name] : null;
   if (!tool) return error(id, INVALID_PARAMS, `unknown tool '${name}'`);
   let result, kind;
   const started = Date.now();
